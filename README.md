@@ -6,7 +6,7 @@
 
 Устанавливай только один вариант: общую сборку либо отдельные модули. Не удаляй старую установку перед обновлением: имя и namespace сохранены, чтобы не потерять данные.
 
-- [ChatGPT Tools](https://raw.githubusercontent.com/closertoreal/userscripts/main/chatgpt_tools.user.js) — сборка 0.9.10.
+- [ChatGPT Tools](https://raw.githubusercontent.com/closertoreal/userscripts/main/chatgpt_tools.user.js) — сборка 0.9.11.
 - [Go / Next](https://raw.githubusercontent.com/closertoreal/userscripts/main/chatgpt_go.user.js) — 1.7.4.
 - [Auto-next](https://raw.githubusercontent.com/closertoreal/userscripts/main/chatgpt_auto_next.user.js) — 1.3.20.
 - [Статус вкладки](https://raw.githubusercontent.com/closertoreal/userscripts/main/chatgpt_tab_status.user.js) — 1.2.3.
@@ -30,3 +30,7 @@
 ## Исправление отправки Go / Next
 
 Go 1.7.4 / Tools 0.9.10: поиск однозначно распознанной штатной кнопки в соседней области композера, устойчивость к нормализации абзацев, отдельные структурные причины отказа. Нет повторного клика без подтверждения. Остальные модули не изменены. Проверка реального интерфейса остаётся необходимой.
+
+## Ручная проверка обновления
+
+ChatGPT Tools 0.9.11: пункт «Обновить скрипт» в меню Tampermonkey и кнопка в разделе «Диагностика» открывают стабильный адрес установки сборки из main. Подтверждение обновления выполняет Tampermonkey; после установки обнови вкладку. Модули и разрешения не изменены.
