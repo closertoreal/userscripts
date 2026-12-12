@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         ChatGPT — статус ответа во вкладке
 // @namespace    local.chatgpt.tab-status
-// @version      1.2.3
+// @version      1.2.4
 // @description  Статусы ответа, настраиваемый звук и мигающие оповещения во вкладках ChatGPT.
 // @match        https://chatgpt.com/*
 // @match        https://chat.openai.com/*
@@ -56,7 +56,7 @@
   let pending = null, audio = null, previousStop = null, ignoredStop = null;
   let lastUser = null, lastAssistant = null, startingAssistant = null, sendAt = 0, source = '', seenBusy = false, fallbackRunning = false, userAt = 0;
   let diagnosticUntil = 0, diagnosticState = 'running', iconBlocked = false, lastError = '', scanCount = 0;
-  const VERSION = '1.2.3';
+  const VERSION = '1.2.4';
   const icons = new Map(), iconCache = new Map();
   let ownedIcon = null;
   let runSerial=0, runToken='', initialAnswerKey=null, initialAnswerText='';
@@ -199,12 +199,12 @@
     if(savedAction(path)) storeAction(false,path);
   }
   // Manual action is also available for an already completed, loaded chat.
-  // Never override a live generation or an automatic blocking marker.
+  // A manual visual mark may override awaiting, but never a live generation.
   function canMarkAction() {
-    if(!currentChat()||state==='running'||state==='awaiting'||stopButton()) return false;
+    if(!currentChat()||state==='running'||stopButton()) return false;
     const pair=currentPair();
-    if(streaming(pair.assistant)||pair.inProgress||waitingMarker(pair.assistant?.el))return false;
-    return state==='action'||state==='viewed'||state==='done'||(state==='idle'&&!!pair.assistant&&pair.matching&&pair.ready);
+    if(streaming(pair.assistant)||pair.inProgress)return false;
+    return state==='action'||state==='awaiting'||state==='viewed'||state==='done'||(state==='idle'&&!!pair.assistant&&pair.matching&&pair.ready);
   }
   const CONTROL_POSITION_KEY='tab-status-control-position-v1';
   const savedPosition=gmRead(CONTROL_POSITION_KEY,null);
@@ -391,7 +391,7 @@
       const sh=actionControl.attachShadow({mode:'open'});
       sh.innerHTML=`<style>
       :host{position:fixed;top:54px;left:16px;display:block;z-index:2147483001;pointer-events:none;color-scheme:light dark;font:13px/1.35 system-ui,sans-serif;color:var(--text-primary,CanvasText)}*{box-sizing:border-box}[hidden]{display:none!important}.workspace-bar{display:flex;align-items:center;gap:3px;flex-wrap:wrap;width:max-content;max-width:calc(100vw - 16px);pointer-events:auto}button,a.task-icon{border:0;background:transparent;color:inherit;font:inherit;border-radius:8px;cursor:pointer;min-height:32px;min-width:32px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;padding:4px 7px;white-space:nowrap}button:hover,a.task-icon:hover{background:color-mix(in srgb,currentColor 8%,transparent)}button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #6489DA;outline-offset:2px}button:disabled{opacity:.42;cursor:default}button[aria-pressed=true]{background:color-mix(in srgb,#A21CAF 12%,transparent);color:var(--text-primary,CanvasText)}.workspace-bar svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}.grip{cursor:grab;touch-action:none;opacity:.65}.task-box{pointer-events:auto;background:var(--main-surface-primary,Canvas);color:var(--text-primary,CanvasText);width:min(360px,calc(100vw - 16px));max-width:calc(100vw - 16px);max-height:var(--task-max-height,calc(100vh - 100px));display:flex;flex-direction:column;overflow:hidden;border-radius:12px;box-shadow:0 6px 24px #0002,0 0 0 1px #8882;margin-top:8px;padding:0}.task-content{overflow:auto;min-height:0;flex:1;padding:12px}.task-resize{align-self:flex-end;min-height:20px!important;min-width:24px!important;height:20px;padding:0 4px!important;cursor:nwse-resize;touch-action:none;flex:none;opacity:.65}.task-resize svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round}.task-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.task-count,.task-muted{font-size:11px;color:var(--text-secondary,GrayText)}.task-table{table-layout:fixed;width:100%;border-collapse:collapse}.task-table th{text-align:left;font-size:11px;color:var(--text-secondary,GrayText);font-weight:500;padding:5px 3px}.task-table th:first-child{width:40%}.task-table td{border-top:1px solid #8882;padding:8px 3px;vertical-align:top;overflow-wrap:anywhere}.task-name{font-weight:550;overflow-wrap:anywhere}.task-actions{display:flex;gap:2px}.task-icon{min-width:28px!important;min-height:28px!important;padding:3px!important;font-size:14px}.task-field{display:flex;gap:5px;align-items:center}.task-field input[type=checkbox]{width:24px;height:24px;flex:none;accent-color:#438528}.task-field input[type=text]{min-width:0;width:100%;border:0;border-bottom:1px solid #8884;background:transparent;color:inherit;font:inherit;padding:5px 2px}.task-field input::placeholder{color:var(--text-secondary,GrayText);opacity:1}.task-history{background:color-mix(in srgb,currentColor 4%,transparent)}.task-history-item{padding:5px;display:flex;align-items:flex-start;gap:3px}.task-history-text{flex:1;min-width:0;overflow-wrap:anywhere;padding-top:5px}.task-history-undo,.task-history-delete{flex:none}.task-history-delete:hover{color:#b91c1c}.task-notice{font-size:12px;overflow-wrap:anywhere}.task-notice:empty{display:none}.task-archive{font-size:12px;color:var(--text-secondary,GrayText);margin-top:5px}@media(max-width:520px){.task-box{margin-top:44px}}#cg-tab-settings-button{color:light-dark(#74488b,#c6a5d7)}
-      </style><div class="workspace-bar"><button type="button" class="grip" title="Переместить панель" aria-label="Переместить панель"><svg viewBox="0 0 24 24"><path d="M9 5h.01M15 5h.01M9 12h.01M15 12h.01M9 19h.01M15 19h.01" stroke-width="3"/></svg></button><button type="button" id="cg-tab-manual" aria-label="Надо подумать" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20l-7 2v-5l-3-3v-4a10 10 0 1 1 10 10zM9 9a3 3 0 1 1 5 2c-2 1-2 2-2 3M12 17h.01"/></svg></button><button id="cg-tab-settings-button" type="button" title="Настройки уведомлений" aria-label="Настройки уведомлений"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M19 5l-2 2M7 17l-2 2"/></svg></button><button id="cg-tab-rename" type="button" title="Переименовать вкладку" aria-label="Переименовать вкладку"><svg viewBox="0 0 24 24"><path d="m4 16 12-12 4 4L8 20H4zM14 6l4 4"/></svg></button><button id="cg-tab-task-toggle" type="button" title="Задачи по чатам" aria-label="Задачи по чатам" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="m3 6 2 2 3-4m-5 9 2 2 3-4m-5 9 2 2 3-4M11 6h10M11 13h10M11 20h10"/></svg></button><span id="cg-workspace-auto-slot"></span></div><section class="task-box" aria-label="Задачи по чатам" hidden><div class="task-content"></div><button type="button" class="task-resize" aria-label="Изменить размеры окна задач" title="Изменить размеры окна задач (перетащи угол или используй стрелки)"><svg viewBox="0 0 16 16"><path d="M4 13L13 4M8 13l5-5M12 13l1-1"/></svg></button></section>`;
+      </style><div class="workspace-bar"><button type="button" class="grip" title="Переместить панель" aria-label="Переместить панель"><svg viewBox="0 0 24 24"><path d="M9 5h.01M15 5h.01M9 12h.01M15 12h.01M9 19h.01M15 19h.01" stroke-width="3"/></svg></button><button type="button" id="cg-tab-manual" aria-label="Надо подумать" aria-pressed="false"><span aria-hidden="true" style="font:18px/1 Apple Color Emoji,Segoe UI Emoji,Noto Color Emoji,sans-serif">🤔</span></button><button id="cg-tab-settings-button" type="button" title="Настройки уведомлений" aria-label="Настройки уведомлений"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M19 5l-2 2M7 17l-2 2"/></svg></button><button id="cg-tab-rename" type="button" title="Переименовать вкладку" aria-label="Переименовать вкладку"><svg viewBox="0 0 24 24"><path d="m4 16 12-12 4 4L8 20H4zM14 6l4 4"/></svg></button><button id="cg-tab-task-toggle" type="button" title="Задачи по чатам" aria-label="Задачи по чатам" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="m3 6 2 2 3-4m-5 9 2 2 3-4m-5 9 2 2 3-4M11 6h10M11 13h10M11 20h10"/></svg></button><span id="cg-workspace-auto-slot"></span></div><section class="task-box" aria-label="Задачи по чатам" hidden><div class="task-content"></div><button type="button" class="task-resize" aria-label="Изменить размеры окна задач" title="Изменить размеры окна задач (перетащи угол или используй стрелки)"><svg viewBox="0 0 16 16"><path d="M4 13L13 4M8 13l5-5M12 13l1-1"/></svg></button></section>`;
       taskBox=sh.querySelector('.task-box');taskContent=sh.querySelector('.task-content');bindTaskResize(sh.querySelector('.task-resize'));taskToggle=sh.getElementById('cg-tab-task-toggle');taskToggle.onclick=()=>{taskExpanded=taskBox.hidden;gmWrite(OPEN_KEY,taskExpanded);syncTaskExpansion();updateWorkspaceInventory();positionActionControl();};
       sh.getElementById('cg-tab-rename').onclick=()=>{renameTab();updateWorkspaceInventory();};
       bindControlDrag(sh);
@@ -415,8 +415,12 @@
     // can be invoked without a pointer event inside the document.
     if(state==='done'&&foreground()) acknowledge();
     if(!canMarkAction()) { alert('Отметка доступна в сохранённом чате после завершения ответа.'); return; }
-    if(!storeAction(state!=='action')) { alert('Не удалось сохранить отметку. Открой сохранённый чат.'); return; }
-    setState(state==='action'?'viewed':'action');
+    const removing=state==='action';
+    if(!storeAction(!removing)) { alert('Не удалось сохранить отметку. Открой сохранённый чат.'); return; }
+    // Keep the automatic wait signal independent of the manual visual state.
+    // On removal, restore the waiting state if the completed answer still requires action.
+    const pair=currentPair();
+    setState(removing?(pair.matching&&pair.ready&&waitingMarker(pair.assistant?.el)?'awaiting':'viewed'):'action');
   }
   function renderTitle() {
     if(appliedTitle===null||document.title!==appliedTitle) baseTitle=document.title;
@@ -477,8 +481,8 @@
       <label class="check"><input id="activeSound" type="checkbox">Звук и в активной вкладке</label>
       <p>Прослушивание работает по нажатию, даже если уведомления выключены. Громкость зависит также от микшера системы.</p><hr>
       <label class="check"><input id="blink" type="checkbox">Мигание заголовка вкладки</label><label for="intensity">Интенсивность уведомлений</label><select id="intensity"><option value="quiet">Без мигания · значок</option><option value="brief">Кратко · 6 секунд</option><option value="persistent">До просмотра</option></select><label for="titleMode">Подпись вкладки</label><select id="titleMode"><option value="name">Название · статус в значке</option><option value="both">Статус и название</option><option value="status">Только статус</option><option value="active">Название активной, статус фоновых</option></select><label class="check"><input id="allTabs" type="checkbox">Оповещать во всех вкладках ChatGPT</label>
-      <hr><div class="line"><button id="renameTab" type="button">Переименовать вкладку</button><button id="resetTitle" type="button">Сбросить имя</button></div><div class="line"><button id="manualAction" type="button">⚒ Надо подумать</button></div><p id="tabInfo"></p>
-      <p>Пурпурная отметка — ручная, после просмотра. Снимается вручную или при новой генерации; не запускает оповещения. Синяя точка — непрочитанный ответ; после просмотра значок приглушается. Красное ожидание — до нового запроса в исходном чате. Другие вкладки не меняют свой цвет и не дублируют звук. Настройки сохраняются автоматически.</p><p id="message" role="status" aria-live="polite"></p></section></div>`;
+      <hr><div class="line"><button id="renameTab" type="button">Переименовать вкладку</button><button id="resetTitle" type="button">Сбросить имя</button></div><div class="line"><button id="manualAction" type="button">🤔 Надо подумать</button></div><p id="tabInfo"></p>
+      <p>Пурпурная отметка 🤔 — ручная, доступна также при ожидании действия. Снимается вручную или при новой генерации; сама не запускает звук. Синяя точка — непрочитанный ответ; после просмотра значок приглушается. Красное ожидание — до нового запроса в исходном чате или ручной отметки; при её снятии ожидание возвращается, если ответ всё ещё требует действия. Другие вкладки не меняют свой цвет и не дублируют звук. Настройки сохраняются автоматически.</p><p id="message" role="status" aria-live="polite"></p></section></div>`;
     document.documentElement.append(settingsHost);
     const el=id=>sh.getElementById(id);
     for(const id of ['done','awaiting']) for(const [key,m] of Object.entries(MELODIES)) { const opt=document.createElement('option');opt.value=key;opt.textContent=m.name;el(id).append(opt); }
@@ -492,7 +496,7 @@
       el('renameTab').disabled=!currentChat();
       el('resetTitle').disabled=!currentChat()||!readAlias();
       el('manualAction').disabled=!canMarkAction();
-      el('manualAction').textContent=state==='action'?'⚒ Снять отметку':'⚒ Надо подумать';
+      el('manualAction').textContent=state==='action'?'🤔 Снять отметку':'🤔 Надо подумать';
       el('manualAction').style.color=state==='action'?'#A21CAF':'';
       el('tabInfo').textContent=readAlias()?'Имя вкладки: '+readAlias():'Используется исходное имя чата.';
     };
@@ -519,6 +523,7 @@
     c.fillStyle = ICON_COLORS[s];
     c.beginPath(); c.arc(16, 16, s==='done'?9:s==='viewed'?12:15, 0, 2 * Math.PI); c.fill();
     if(s==='done'){const url=canvas.toDataURL('image/png');iconCache.set(s,url);return url;}
+    if(s==='action'){c.font='24px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillStyle='#fff';c.fillText('🤔',16,17);const url=canvas.toDataURL('image/png');iconCache.set(s,url);return url;}
     c.strokeStyle = s === 'running' ? '#40320A' : '#fff'; c.lineWidth = 3; c.lineCap = 'round'; c.lineJoin = 'round';
     c.beginPath();
     if (s === 'running') {
@@ -527,16 +532,6 @@
       c.moveTo(8, 16); c.lineTo(14, 22); c.lineTo(24, 10);
     } else if (s === 'awaiting') {
       c.moveTo(16, 7); c.lineTo(16, 17); c.moveTo(16, 23); c.lineTo(16, 23.1);
-    } else if (s === 'action') {
-      // Crossed hammer and wrench, high-contrast monochrome at favicon size.
-      c.lineWidth=2.4;
-      c.moveTo(8,24); c.lineTo(19,13);
-      c.moveTo(19,13); c.lineTo(17,9); c.lineTo(20,6);
-      c.lineTo(20,10); c.lineTo(23,12); c.lineTo(26,9);
-      c.lineTo(26,13); c.lineTo(23,16); c.lineTo(19,13);
-      c.moveTo(24,24); c.lineTo(12,12);
-      c.moveTo(6,11); c.lineTo(12,5); c.lineTo(17,10);
-      c.lineTo(11,16); c.closePath();
     } else if (s === 'viewed') {
       c.moveTo(6, 16); c.quadraticCurveTo(16, 4, 26, 16);
       c.quadraticCurveTo(16, 28, 6, 16); c.closePath();
@@ -709,7 +704,7 @@
     }
     // A finished historical/rail answer can be mounted after the status script starts.
     // Require a matched, explicit completed pair and quiet marker; do not infer a stop from a partial response.
-    if (!stop && !stream && state!=='running' && state!=='stopped' && state!=='awaiting' && !cancelled && pair.ready && waitingMarker(assistant?.el)) {
+    if (!stop && !stream && state!=='running' && state!=='stopped' && state!=='awaiting' && state!=='action' && !cancelled && pair.ready && waitingMarker(assistant?.el)) {
       const token=assistantKey;
       if (waitCandidate!==token) { waitCandidate=token; waitSince=now; }
       else if (waitSince!==null && now-waitSince>=quietMs) {
