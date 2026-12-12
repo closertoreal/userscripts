@@ -6,7 +6,7 @@
 
 Устанавливай только один вариант: общую сборку либо отдельные модули. Не удаляй старую установку перед обновлением: имя и namespace сохранены, чтобы не потерять данные.
 
-- [ChatGPT Tools](https://raw.githubusercontent.com/closertoreal/userscripts/main/chatgpt_tools.user.js) — сборка 0.9.11.
+- [ChatGPT Tools](https://raw.githubusercontent.com/closertoreal/userscripts/main/chatgpt_tools.user.js) — сборка 0.9.12.
 - [Go / Next](https://raw.githubusercontent.com/closertoreal/userscripts/main/chatgpt_go.user.js) — 1.7.4.
 - [Auto-next](https://raw.githubusercontent.com/closertoreal/userscripts/main/chatgpt_auto_next.user.js) — 1.3.20.
 - [Статус вкладки](https://raw.githubusercontent.com/closertoreal/userscripts/main/chatgpt_tab_status.user.js) — 1.2.3.
@@ -34,3 +34,7 @@ Go 1.7.4 / Tools 0.9.10: поиск однозначно распознанно�
 ## Ручная проверка обновления
 
 ChatGPT Tools 0.9.11: пункт «Обновить скрипт» в меню Tampermonkey и кнопка в разделе «Диагностика» открывают стабильный адрес установки сборки из main. Подтверждение обновления выполняет Tampermonkey; после установки обнови вкладку. Модули и разрешения не изменены.
+
+## Первое включение модуля с GM-хранилищем
+
+ChatGPT Tools 0.9.12: при первом включении можно перенести настройки из совместимой резервной копии либо начать без переноса. Пустой файл не требуется. Выбор запоминается; существующие записи и старое хранилище не удаляются. Перед включением отключи отдельный старый скрипт; после выбора обнови вкладки. Импорт через раздел «Данные» и проверка версии/конфликтов сохранены. Для позднего импорта сначала выключи модуль и обнови вкладки.
