@@ -40,15 +40,15 @@
   },
   "tools": {
     "name": "chatgpt_tools",
-    "old": "0.9.10",
-    "new": "0.9.11",
-    "source_sha": "b5b62ec7039b7d594585760a15e2ac3df5c7756d8026d218df991affab60031b",
-    "source_bytes": 495994,
-    "source_fnv": "b6bb09d7",
-    "sha": "fbf733e4a87975d24f8bb74c1bd1d7a3fdbfb6718723afba55fe2d8b21a451b3",
-    "bytes": 496272,
-    "fnv": "598821da",
-    "gitsha": "e50ec222ac4847a28fa8e43c94052d0146a0f307",
-    "lines": 5846
+    "old": "0.9.11",
+    "new": "0.9.12",
+    "source_sha": "fbf733e4a87975d24f8bb74c1bd1d7a3fdbfb6718723afba55fe2d8b21a451b3",
+    "source_bytes": 496272,
+    "source_fnv": "598821da",
+    "sha": "dc5b92b1bca109f50f8fb9b3085177ce9f7580367b978f3c654dfe025c10b788",
+    "bytes": 498599,
+    "fnv": "f530ad31",
+    "gitsha": "46d82993ec5fb994f3babb78383b083f368832e2",
+    "lines": 5851
   }
 }
