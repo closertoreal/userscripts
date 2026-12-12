@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         ChatGPT: кнопки «го» и «next»
 // @namespace    https://chatgpt.com/
-// @version      1.7.3
+// @version      1.7.4
 // @description  Кнопки «го» и «next» слева от поля ввода, адаптивное положение и отправка одним нажатием.
 // @match        https://chatgpt.com/*
 // @match        https://chat.openai.com/*
@@ -111,6 +111,11 @@
     return value.replace(/[\u200B-\u200D\uFEFF]/g, '').trim();
   }
 
+  // React/ProseMirror may reserialize the same paragraphs with different blank lines.
+  const normalizedCommand = s => s.replace(/\r\n?/g, '\n').replace(/\u00a0/g, ' ').split('\n').map(l=>l.trim()).filter(Boolean).join('\n');
+  const commandMatches = (el, command) => !!el && normalizedCommand(readText(el))===normalizedCommand(command);
+  const textShape = el => {const t=el?readText(el):'';return {length:t.length,lines:t.split('\n').length,nonemptyLines:t.split('\n').filter(l=>l.trim()).length};};
+
   function warn(button, command, message) {
     clearTimeout(warningTimers.get(button));
     button.dataset.warning = 'true';
@@ -181,30 +186,58 @@
     // execCommand генерирует события редактирования, понятные ProseMirror.
     let inserted = false;
     try { inserted = document.execCommand('insertText', false, command); } catch (_) { /* fallback below */ }
-    if (!inserted || readText(editor) !== command) {
+    if (!commandMatches(editor, command) && !readText(editor)) {
       editor.textContent = command;
       editor.dispatchEvent(new InputEvent('input', { bubbles: true, data: command, inputType: 'insertText' }));
     }
-    return readText(editor) === command;
+    return commandMatches(editor, command);
   }
 
-  const SEND_EXPLICIT = 'button[data-testid="send-button"],button[data-testid="composer-send-button"],button[data-testid="composer-submit-button"],button[data-composer-submit-button],button[aria-label="Send" i],button[aria-label="Send prompt" i],button[aria-label="Send message" i],button[aria-label="Отправить" i],button[aria-label="Отправить сообщение" i],button[aria-label="Отправить запрос" i],button[title="Send" i],button[title="Отправить" i]';
-  const stopLike = el => /stop|cancel|voice|microphone|dictat|останов|прекрат|отмен|голос|микрофон|диктов/i.test(['data-testid','aria-label','title','data-tooltip','data-state-label'].map(a=>el.getAttribute(a)||'').join(' '));
-  const visibleControl = el => !!el && el.isConnected && !el.closest('[hidden],[aria-hidden="true"]') && el.getClientRects().length>0 && getComputedStyle(el).visibility!=='hidden' && getComputedStyle(el).display!=='none';
+  const CONTROL = 'button,[role="button"],input[type="submit"]';
+  const SEND_EXPLICIT = '#composer-submit-button,[data-testid="send-button"],[data-testid="composer-send-button"],[data-testid="composer-submit-button"],[data-composer-submit-button],[data-composer-send-button]';
+  const SEND_LABEL = /^(?:send(?: (?:message|prompt|request))?|submit(?: (?:message|prompt|request))?|отправить(?: (?:сообщение|запрос|промпт))?)$/iu;
+  const STOP_LABEL = /^(?:stop(?: (?:generating|streaming|response|generation|answer))?|cancel generation|остановить(?: (?:генерацию|ответ|выполнение|генерацию ответа))?|прекратить(?: (?:генерацию|ответ))?)$/iu;
+  const labels = el => ['aria-label','title','data-tooltip','data-state-label'].map(a=>(el.getAttribute(a)||'').trim());
+  const stopLike = el => /stop|cancel|voice|microphone|dictat|останов|прекрат|отмен|голос|микрофон|диктов/i.test([el.getAttribute('data-testid')||'',...labels(el)].join(' '));
+  const runningControl = el => el.matches('[data-testid="stop-button"],[data-testid="composer-stop-button"]')||labels(el).some(v=>STOP_LABEL.test(v))||(el.matches(SEND_EXPLICIT)&&stopLike(el));
+  const explicitSend = el => el.matches(SEND_EXPLICIT)||labels(el).some(v=>SEND_LABEL.test(v));
+  const visibleControl = el => !!el && el.isConnected && !el.closest('[hidden],[aria-hidden="true"],[inert]') && el.getClientRects().length>0 && getComputedStyle(el).visibility!=='hidden' && getComputedStyle(el).display!=='none';
   const enabledControl = el => visibleControl(el)&&!el.disabled&&!el.matches(':disabled')&&el.getAttribute('aria-disabled')!=='true';
-  let sendDiagnostic={version:'1.7.3',state:'idle',controls:[]};
-  function getSendButton(form) {
-    // Include native controls associated with the form through the HTML form attribute.
-    const scope=form.closest('[data-type="unified-composer"],#composer-background,#composer')||form;
-    const all=[...new Set([...form.querySelectorAll('button'),...Array.from(form.elements).filter(el=>el.localName==='button'),...scope.querySelectorAll(SEND_EXPLICIT+',#composer-submit-button')])].filter(el=>el!==button&&el!==nextButton&&visibleControl(el));
-    const structuralLabel=v=>/^(?:send|submit|stop|cancel|voice|microphone|dictat|отправ|останов|прекрат|отмен|голос|микрофон|диктов)[a-zа-яё -]{0,40}$/iu.test(v||'')?v:v?'[redacted]':'';
-    sendDiagnostic.controls=all.map(el=>({id:el.id||'',testid:el.getAttribute('data-testid')||'',label:structuralLabel(el.getAttribute('aria-label')),title:structuralLabel(el.getAttribute('title')),type:el.type,disabled:!enabledControl(el),stopLike:stopLike(el)}));
-    if(all.some(el=>stopLike(el)&&(el.id==='composer-submit-button'||el.matches('[data-testid="stop-button"]')||/stop|останов|прекрат/i.test(el.getAttribute('aria-label')||''))))return null;
-    const eligible=all.filter(el=>!stopLike(el));
-    const explicit=eligible.filter(el=>el.matches(SEND_EXPLICIT));
-    if(explicit.length)return explicit.length===1&&enabledControl(explicit[0])?explicit[0]:null;
-    const native=eligible.filter(el=>el.id==='composer-submit-button'||(el.type==='submit'&&el.form===form&&el.hasAttribute('type')));
-    return native.length===1&&enabledControl(native[0])?native[0]:null;
+  let sendDiagnostic={version:'1.7.4',state:'idle',controls:[],scopes:[],polls:0};
+  function getSendButton(form, editor) {
+    // The composer may place its action row beside, not inside, the editor form.
+    // Only expand to a nearby ancestor containing the same editor; no page-wide click.
+    const own=el=>el.form===form||(form.contains(el)&&el.closest('form')===form);
+    const otherEditor=scope=>[...scope.querySelectorAll(EDITOR_SELECTORS.join(','))].some(el=>el!==editor&&visible(el)&&!editor.contains(el)&&!el.contains(editor));
+    const near=el=>{const a=editor.getBoundingClientRect(),b=el.getBoundingClientRect();return Math.max(a.left-b.right,b.left-a.right,0)<=120&&Math.max(a.top-b.bottom,b.top-a.bottom,0)<=160;};
+    const safe=el=>el!==button&&el!==nextButton&&!el.closest('[data-turn-key],[data-final-response]')&&visibleControl(el);
+    const related=[...form.elements].filter(el=>el.matches(CONTROL));
+    const found=new Set();sendDiagnostic.controls=[];sendDiagnostic.scopes=[];
+    const structuralLabel=v=>SEND_LABEL.test(v)||STOP_LABEL.test(v)?v:v?'[redacted]':'';
+    function record(all,depth){
+      sendDiagnostic.scopes.push({depth,visibleControls:all.length});
+      for(const el of all){if(found.has(el))continue;found.add(el);sendDiagnostic.controls.push({depth,tag:el.localName,id:el.id||'',testid:el.getAttribute('data-testid')||'',label:structuralLabel(el.getAttribute('aria-label')||''),title:structuralLabel(el.getAttribute('title')||''),type:el.type||'',attributes:el.getAttributeNames().filter(a=>/^(?:data-|aria-)/.test(a)).slice(0,20),disabled:!enabledControl(el),stopLike:stopLike(el),explicit:explicitSend(el)});}
+    }
+    function select(all,allowNative){
+      if(all.some(runningControl)){sendDiagnostic.reason='generation-active';return {terminal:true};}
+      const eligible=all.filter(el=>!stopLike(el));
+      const explicit=eligible.filter(explicitSend);
+      const candidates=explicit.length?explicit:allowNative?eligible.filter(el=>own(el)&&el.type==='submit'&&el.hasAttribute('type')):[];
+      if(!candidates.length)return {};
+      if(candidates.length!==1){sendDiagnostic.reason='ambiguous-send-controls';return {terminal:true};}
+      if(!enabledControl(candidates[0])){sendDiagnostic.reason='send-disabled';return {terminal:true};}
+      sendDiagnostic.reason='send-found';return {terminal:true,button:candidates[0]};
+    }
+    const local=[...new Set([...form.querySelectorAll(CONTROL),...related])].filter(el=>safe(el)&&own(el));
+    const groups=[local];record(local,0);let boundary=false;
+    for(let depth=1,scope=form.parentElement;scope&&depth<=6&&scope!==document.body&&scope!==document.documentElement;depth++,scope=scope.parentElement){
+      if(otherEditor(scope)){boundary=true;break;}
+      const all=[...scope.querySelectorAll(CONTROL)].filter(el=>safe(el)&&!found.has(el)&&!el.closest('form')&&!el.form&&near(el));
+      record(all,depth);groups.push(all);
+    }
+    if(groups.some(all=>all.some(runningControl))){sendDiagnostic.reason='generation-active';return null;}
+    for(let i=0;i<groups.length;i++){const result=select(groups[i],i===0);if(result.terminal)return result.button||null;}
+    sendDiagnostic.reason=boundary?'another-editor-in-scope':'no-identified-send-control';return null;
   }
   function publishSendDiagnostic(state) {
     sendDiagnostic.state=state;
@@ -219,45 +252,50 @@
       event.preventDefault();
       event.stopPropagation();
       if (busy) return;
-
+      sendDiagnostic={version:'1.7.4',state:'idle',controls:[],scopes:[],polls:0,command:caption};
       const editor = findEditor();
       const form = editor?.closest('form');
-      if (!editor || !form) return warn(button, caption, 'Поле ввода не найдено');
-      if (readText(editor)) return warn(button, caption, 'В поле уже есть черновик. Он не изменён.');
-
+      if (!editor || !form) {publishSendDiagnostic('editor-not-found');return warn(button, caption, 'Поле ввода не найдено');}
+      if (readText(editor)) {publishSendDiagnostic('draft-present');return warn(button, caption, 'В поле уже есть черновик. Он не изменён.');}
       busy = true;
       button.dataset.busy = 'true';
+      const initialRoute=location.pathname;
+      let attempted=false,activeEditor=editor,activeForm=form,userEdited=false;
+      const markUserEdit=e=>{if(e.isTrusted&&(e.target===activeEditor||activeEditor.contains(e.target)))userEdited=true;};
       try {
-        if (!insertCommand(editor, command)) return warn(button, caption, `Не удалось вставить текст команды «${caption}»`);
-
+        const inserted=insertCommand(editor, command);
+        sendDiagnostic.insertedShape=textShape(editor);
+        if(!inserted){publishSendDiagnostic('insert-mismatch');return warn(button, caption, 'Не удалось вставить текст команды полностью');}
+        document.addEventListener('input',markUserEdit,true);
         publishSendDiagnostic('waiting-native');
-        const initialRoute=location.pathname;
-        let attempted=false,activeEditor=editor,activeForm=form;
+        let failure='native-not-found';
         for (let i=0;i<40;i++) {
-          await delay(100);
-          if(location.pathname!==initialRoute)break;
+          await delay(100);sendDiagnostic.polls=i+1;
+          if(location.pathname!==initialRoute){failure='route-changed';break;}
+          if(userEdited){failure='user-edited';break;}
           if(!activeForm.isConnected||!activeEditor.isConnected){
             const replacement=findEditor(), replacementForm=replacement?.closest('form');
-            if(!replacementForm||readText(replacement)!==command)break;
+            if(!replacementForm||!commandMatches(replacement,command)){failure='editor-replaced';break;}
             activeEditor=replacement;activeForm=replacementForm;
           }
-          if(readText(activeEditor)!==command)break;
-          const send=getSendButton(activeForm);
+          sendDiagnostic.currentShape=textShape(activeEditor);
+          if(!commandMatches(activeEditor,command)){failure='editor-changed';break;}
+          const send=getSendButton(activeForm,activeEditor);
           if(!send)continue;
-          // Notify tracking modules immediately before the single native click.
           document.dispatchEvent(new CustomEvent('cg-go-send-intent'));
           attempted=true;publishSendDiagnostic('clicked');send.click();break;
         }
-        if(!attempted){publishSendDiagnostic('native-not-found');return warn(button,caption,`Текст команды «${caption}» вставлен. Штатная отправка недоступна.`);}
+        if(!attempted){publishSendDiagnostic(failure);return warn(button,caption,'Команда не отправлена автоматически. Проверь поле ввода.');}
         // A dispatched click is not confirmation. Never automatically click twice.
         for(let i=0;i<50;i++){
           await delay(100);
           const current=activeEditor.isConnected?activeEditor:findEditor();
           if(current&&readText(current)===''){publishSendDiagnostic('editor-cleared');return;}
-          if(current&&readText(current)!==command)break;
+          if(current&&!commandMatches(current,command))break;
         }
         publishSendDiagnostic('unconfirmed');warn(button,caption,'Отправка не подтверждена; повтор заблокирован. Проверь поле ввода.');
       } finally {
+        document.removeEventListener('input',markUserEdit,true);
         busy = false;
         delete button.dataset.busy;
       }
