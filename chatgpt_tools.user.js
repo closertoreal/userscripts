@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         ChatGPT Tools
 // @namespace    local.chatgpt.tools
-// @version      0.9.18
+// @version      0.9.19
 // @description  Модульное управление ChatGPT; предварительная сборка, исходники закладок пока недоступны.
 // @match        https://*/*
 // @match        http://*/*
@@ -42,7 +42,7 @@
 (() => {
 'use strict';
 if (window.top!==window.self) return;
-const VERSION='0.9.18', MANIFEST=[{"id": "files", "title": "Копирование и скачивание", "icon": "⇩", "version": "1.4.8", "file": "chatgpt_file_actions_1.4.8.txt", "gm": false, "marker": "[data-cg-file-actions-instance]", "available": true, "scope": "chat", "runAt": "document-start", "name": "ChatGPT — действия с файлами", "namespace": "local.chatgpt.fileactions", "sha256": "b6b53dcf3cf251035fda3a8c2f76a218ad8b4bf730e9260e72f133fafdaff2a0", "menuCalls": ["File Actions 1.4.8 — диагностика"], "bytes": 43376}, {"id": "newchat", "title": "Новый чат в новой вкладке", "icon": "↗", "version": "1.0.0", "file": "chatgpt_new_chat_tab_1.0.0.txt", "gm": false, "marker": "", "available": true, "scope": "chat", "runAt": "document-start", "name": "ChatGPT - Новый чат в новой вкладке", "namespace": "local.chatgpt.new-chat-tab", "sha256": "8956841db8b4eeb77fd6974ee2166743d0f0c2134b03d17c8e634db4f35469d9", "menuCalls": [], "bytes": 2442}, {"id": "status", "title": "Статус ответа во вкладке", "icon": "◉", "version": "1.2.8", "file": "chatgpt_tab_status.user.js", "gm": true, "marker": "[data-cg-tab-status-installed]", "available": true, "scope": "chat", "runAt": "document-idle", "name": "ChatGPT — статус ответа во вкладке", "namespace": "local.chatgpt.tab-status", "sha256": "70f74a4abf7fb46558ec78da258ceae96057e464c1d61325cd7b3dbff12fb1f8", "menuCalls": ["Переименовать вкладку", "Нужно действие / снять отметку", "Настройки уведомлений: звук, мелодии, мигание", "Вернуть кнопки уведомлений под заголовок", "Звук: включить", "Звук: выключить", "Проверить звук (после клика в чате)", "Проверить индикатор (8 секунд)", "Диагностика: скопировать состояние"], "bytes": 110815}, {"id": "go", "title": "Кнопки «го» и next", "icon": "»", "version": "1.7.4", "file": "chatgpt_go.user.js", "gm": false, "marker": "#tm-chatgpt-go-style,#tm-chatgpt-next-button", "available": true, "scope": "chat", "runAt": "document-idle", "name": "ChatGPT: кнопки «го» и «next»", "namespace": "https://chatgpt.com/", "sha256": "e604df01200831b500c3dfb75072042fdc80e17bfd45a5bbaf468cf2555c5166", "menuCalls": [], "bytes": 19902}, {"id": "auto", "title": "Авто-next", "icon": "↻", "version": "1.3.21", "file": "chatgpt_auto_next.user.js", "gm": false, "marker": "[data-cg-auto-next-installed]", "available": true, "scope": "chat", "runAt": "document-idle", "name": "ChatGPT — авто-next после ответа", "namespace": "local.chatgpt.auto-next", "sha256": "46dc5cdf2fc008fc3c5c07c19d167a9fe7114d6afbbc42be59dbd8b0113df494", "menuCalls": ["Авто-next: включить (1–20 повторов)", "Авто-next: включить до результата", "Авто-next: выключить", "Авто-next: состояние", "Авто-next: показать панель справа", "Авто-next: вернуть панель под заголовок", "Авто-next: снять разметку двух сообщений", "Авто-next: скачать расширенную диагностику (JSON)", "Авто-next: скопировать расширенную диагностику", "Авто-next: скопировать диагностику"], "bytes": 82958}, {"id": "comments", "title": "На будущее · комментарии", "icon": "✎", "version": "1.2.3", "file": "chatgpt_comments_v123.txt", "gm": true, "marker": "#gpt-threads-root", "available": true, "scope": "chat", "runAt": "document-idle", "name": "ChatGPT · Комментарии к абзацам и ветки", "namespace": "local.chatgpt.inline-threads", "sha256": "11c6ccddcb4f11088d89c1bf53c21b32343abb1a7300f25f6a2014aa9926b809", "menuCalls": ["На будущее: открыть список", "Комментарии: прежний интерфейс (перезагрузка)", "На будущее: диагностика", "На будущее: простой интерфейс (перезагрузка)", "Комментарии: диагностика производительности", "Комментарии: список и история", "Комментарии: перенести в поле ввода", "Комментарии: экспорт JSON", "Исследование: открыть / закрыть панель"], "bytes": 160141}, {"id": "time", "title": "Время сообщений", "icon": "◷", "version": "1.4.16", "file": "chatgpt_message_timestamps_1.4.16.txt", "gm": false, "marker": "#cgpt-clock-debug", "available": true, "scope": "chat", "runAt": "document-idle", "name": "ChatGPT — время сообщений", "namespace": "local.chatgpt.timestamps", "sha256": "0ae18fc620417d4bd7dcfa31dd5adaf8c88962d6237163d9ae9165e4ffb4fa20", "menuCalls": [], "bytes": 54033}, {"id": "html", "title": "Сохранение внешнего HTML", "icon": "▤", "version": "1.4.0", "file": "chatgpt_save_external_html_v1.4.0.txt", "gm": true, "marker": "#tm-save-external-html-v1", "available": true, "scope": "all-http", "runAt": "document-idle", "name": "ChatGPT — сохранить внешний HTML", "namespace": "local.chatgpt.ntd", "sha256": "85ef7a2da7c2633b24711636f2452e4cc3f1bdc91b4f9dc3f95b477b22b082c7", "menuCalls": ["HTML: сохранить открытый документ", "HTML: последний отчёт", "HTML: последняя сверка папки"], "bytes": 42792}, {"id": "bookmarks", "title": "Место чтения и закладки", "icon": "⚑", "version": "1.0.2", "file": null, "gm": true, "marker": "", "available": false, "scope": "chat", "runAt": "document-idle", "reason": "Отдельный скрипт в GitHub: chatgpt_reading_bookmarks.user.js. Используется вместе со сборкой без миграции данных."}];
+const VERSION='0.9.19', MANIFEST=[{"id": "files", "title": "Копирование и скачивание", "icon": "⇩", "version": "1.4.8", "file": "chatgpt_file_actions_1.4.8.txt", "gm": false, "marker": "[data-cg-file-actions-instance]", "available": true, "scope": "chat", "runAt": "document-start", "name": "ChatGPT — действия с файлами", "namespace": "local.chatgpt.fileactions", "sha256": "b6b53dcf3cf251035fda3a8c2f76a218ad8b4bf730e9260e72f133fafdaff2a0", "menuCalls": ["File Actions 1.4.8 — диагностика"], "bytes": 43376}, {"id": "newchat", "title": "Новый чат в новой вкладке", "icon": "↗", "version": "1.0.0", "file": "chatgpt_new_chat_tab_1.0.0.txt", "gm": false, "marker": "", "available": true, "scope": "chat", "runAt": "document-start", "name": "ChatGPT - Новый чат в новой вкладке", "namespace": "local.chatgpt.new-chat-tab", "sha256": "8956841db8b4eeb77fd6974ee2166743d0f0c2134b03d17c8e634db4f35469d9", "menuCalls": [], "bytes": 2442}, {"id": "status", "title": "Статус ответа во вкладке", "icon": "◉", "version": "1.2.9", "file": "chatgpt_tab_status.user.js", "gm": true, "marker": "[data-cg-tab-status-installed]", "available": true, "scope": "chat", "runAt": "document-idle", "name": "ChatGPT — статус ответа во вкладке", "namespace": "local.chatgpt.tab-status", "sha256": "4ed0974316986aea25aee12ec66035c412c725710592f3a4718be92e3b80c75f", "menuCalls": ["Переименовать вкладку", "Нужно действие / снять отметку", "Настройки уведомлений: звук, мелодии, мигание", "Вернуть кнопки уведомлений под заголовок", "Звук: включить", "Звук: выключить", "Проверить звук (после клика в чате)", "Проверить индикатор (8 секунд)", "Диагностика: скопировать состояние"], "bytes": 116458}, {"id": "go", "title": "Кнопки «го» и next", "icon": "»", "version": "1.7.4", "file": "chatgpt_go.user.js", "gm": false, "marker": "#tm-chatgpt-go-style,#tm-chatgpt-next-button", "available": true, "scope": "chat", "runAt": "document-idle", "name": "ChatGPT: кнопки «го» и «next»", "namespace": "https://chatgpt.com/", "sha256": "e604df01200831b500c3dfb75072042fdc80e17bfd45a5bbaf468cf2555c5166", "menuCalls": [], "bytes": 19902}, {"id": "auto", "title": "Авто-next", "icon": "↻", "version": "1.3.21", "file": "chatgpt_auto_next.user.js", "gm": false, "marker": "[data-cg-auto-next-installed]", "available": true, "scope": "chat", "runAt": "document-idle", "name": "ChatGPT — авто-next после ответа", "namespace": "local.chatgpt.auto-next", "sha256": "46dc5cdf2fc008fc3c5c07c19d167a9fe7114d6afbbc42be59dbd8b0113df494", "menuCalls": ["Авто-next: включить (1–20 повторов)", "Авто-next: включить до результата", "Авто-next: выключить", "Авто-next: состояние", "Авто-next: показать панель справа", "Авто-next: вернуть панель под заголовок", "Авто-next: снять разметку двух сообщений", "Авто-next: скачать расширенную диагностику (JSON)", "Авто-next: скопировать расширенную диагностику", "Авто-next: скопировать диагностику"], "bytes": 82958}, {"id": "comments", "title": "На будущее · комментарии", "icon": "✎", "version": "1.2.3", "file": "chatgpt_comments_v123.txt", "gm": true, "marker": "#gpt-threads-root", "available": true, "scope": "chat", "runAt": "document-idle", "name": "ChatGPT · Комментарии к абзацам и ветки", "namespace": "local.chatgpt.inline-threads", "sha256": "11c6ccddcb4f11088d89c1bf53c21b32343abb1a7300f25f6a2014aa9926b809", "menuCalls": ["На будущее: открыть список", "Комментарии: прежний интерфейс (перезагрузка)", "На будущее: диагностика", "На будущее: простой интерфейс (перезагрузка)", "Комментарии: диагностика производительности", "Комментарии: список и история", "Комментарии: перенести в поле ввода", "Комментарии: экспорт JSON", "Исследование: открыть / закрыть панель"], "bytes": 160141}, {"id": "time", "title": "Время сообщений", "icon": "◷", "version": "1.4.16", "file": "chatgpt_message_timestamps_1.4.16.txt", "gm": false, "marker": "#cgpt-clock-debug", "available": true, "scope": "chat", "runAt": "document-idle", "name": "ChatGPT — время сообщений", "namespace": "local.chatgpt.timestamps", "sha256": "0ae18fc620417d4bd7dcfa31dd5adaf8c88962d6237163d9ae9165e4ffb4fa20", "menuCalls": [], "bytes": 54033}, {"id": "html", "title": "Сохранение внешнего HTML", "icon": "▤", "version": "1.4.0", "file": "chatgpt_save_external_html_v1.4.0.txt", "gm": true, "marker": "#tm-save-external-html-v1", "available": true, "scope": "all-http", "runAt": "document-idle", "name": "ChatGPT — сохранить внешний HTML", "namespace": "local.chatgpt.ntd", "sha256": "85ef7a2da7c2633b24711636f2452e4cc3f1bdc91b4f9dc3f95b477b22b082c7", "menuCalls": ["HTML: сохранить открытый документ", "HTML: последний отчёт", "HTML: последняя сверка папки"], "bytes": 42792}, {"id": "bookmarks", "title": "Место чтения и закладки", "icon": "⚑", "version": "1.0.2", "file": null, "gm": true, "marker": "", "available": false, "scope": "chat", "runAt": "document-idle", "reason": "Отдельный скрипт в GitHub: chatgpt_reading_bookmarks.user.js. Используется вместе со сборкой без миграции данных."}];
 const factories={
 "files": function(api){
   const {GM_getValue,GM_setValue,GM_listValues,GM_deleteValue,GM_addValueChangeListener,GM_removeValueChangeListener,GM_registerMenuCommand,__moduleDiagnostics,__moduleCommand,setTimeout,setInterval,requestAnimationFrame,MutationObserver,ResizeObserver,IntersectionObserver}=api;
@@ -833,7 +833,7 @@ const factories={
   let pending = null, audio = null, previousStop = null, ignoredStop = null;
   let lastUser = null, lastAssistant = null, startingAssistant = null, sendAt = 0, source = '', seenBusy = false, fallbackRunning = false, userAt = 0;
   let diagnosticUntil = 0, diagnosticState = 'running', iconBlocked = false, lastError = '', scanCount = 0;
-  const VERSION = '1.2.8';
+  const VERSION = '1.2.9';
   const icons = new Map(), iconCache = new Map();
   let ownedIcon = null;
   let runSerial=0, runToken='', initialAnswerKey=null, initialAnswerText='';
@@ -1160,7 +1160,7 @@ const factories={
   function inboxStyle(){
     if(document.getElementById('cg-tab-inbox-style'))return;
     const style=document.createElement('style');style.id='cg-tab-inbox-style';
-    style.textContent="\n[data-cg-inbox-toolbar],[data-cg-inbox-archive]{flex:none;min-width:0;color:var(--text-primary,CanvasText);font-family:var(--cg-inbox-font,inherit);font-size:var(--cg-inbox-font-size,inherit);line-height:var(--cg-inbox-line-height,inherit);font-weight:var(--cg-inbox-font-weight,inherit)}\n[data-cg-inbox-section]{width:100%;display:flex;align-items:center;gap:6px;border:0;border-radius:6px;background:transparent;color:inherit;padding:6px 8px;font:inherit;font-weight:var(--cg-inbox-heading-weight,600);font-size:var(--cg-inbox-heading-size,inherit);cursor:pointer;text-align:start}\n[data-cg-inbox-section]:hover,[data-cg-inbox-check]:hover,[data-cg-inbox-archive-row] button:hover{background:color-mix(in srgb,currentColor 8%,transparent)}\n[data-cg-inbox-section] svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.75;flex:none}\n[data-cg-inbox-section][aria-expanded=false] svg{transform:rotate(-90deg)}\n[data-cg-inbox-section]:focus-visible,[data-cg-inbox-check]:focus-visible,[data-cg-inbox-archive-row] button:focus-visible,[data-cg-inbox-split]:focus-visible{outline:2px solid currentColor;outline-offset:1px}\n[data-cg-inbox-summary]{font-size:inherit;color:var(--text-secondary,GrayText);padding:0 8px}\n[data-cg-inbox-summary]:empty{display:none}\n[data-cg-inbox-check-parent]{position:relative!important}\n[data-cg-inbox-check]{position:absolute;z-index:2;margin:0!important;left:var(--cg-check-left,4px);top:var(--cg-check-top,50%);transform:translateY(-50%);width:24px;height:24px;border:0;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;background:transparent;color:var(--text-secondary,GrayText);cursor:pointer;padding:3px;box-sizing:border-box}\n[data-cg-inbox-check] svg,[data-cg-inbox-status] svg,[data-cg-inbox-archive-row] button svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}\n[data-cg-inbox-check][aria-checked=false] path{display:none}\n[data-cg-inbox-check]:disabled,[data-cg-inbox-archive-row] button:disabled{opacity:.4;cursor:default}\na[data-cg-inbox-row]{padding-inline-start:32px!important}\na[data-cg-inbox-processed=true]{text-decoration:line-through;color:var(--text-secondary,GrayText)}\n[data-cg-inbox-hidden=true],[data-cg-inbox-wrapper-hidden=true],[data-cg-inbox-viewport-hidden=true],[data-cg-inbox-archive] [hidden]{display:none!important}\n[data-cg-inbox-status]{display:inline-flex;align-items:center;justify-content:center;flex:none;color:var(--text-secondary,GrayText);width:16px;height:16px;margin-inline-start:4px;pointer-events:none}\n[data-cg-inbox-viewport]{max-height:var(--cg-inbox-active-max,none)!important;min-height:0!important;height:auto!important;overflow-y:auto!important;flex:none!important;align-content:start!important;justify-content:flex-start!important;overscroll-behavior:contain}\n[data-cg-inbox-compact-group]{height:auto!important;min-height:0!important;display:flex!important;flex-direction:column!important;justify-content:flex-start!important;align-content:start!important}\n[data-cg-inbox-compact-row]{position:relative!important;inset:auto!important;transform:none!important;flex:none!important}\n[data-cg-inbox-split]{display:flex;align-items:center;justify-content:center;height:10px;width:100%;cursor:row-resize;touch-action:none;border:0;background:transparent;color:var(--text-secondary,GrayText);padding:0}\n[data-cg-inbox-split]::before{content:'';width:100%;height:1px;background:color-mix(in srgb,currentColor 25%,transparent)}\n[data-cg-inbox-split]:hover::before,[data-cg-inbox-split]:focus-visible::before{height:3px;background:currentColor}\n[data-cg-inbox-archive-list]{overflow-y:auto;overscroll-behavior:contain;max-height:var(--cg-inbox-archive-max,none)}\n[data-cg-inbox-archive-row]{display:flex;align-items:center;gap:4px;height:var(--cg-inbox-row-height,32px);min-height:var(--cg-inbox-row-height,32px);padding:0 4px;box-sizing:border-box}\n[data-cg-inbox-archive-row] a{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text-secondary,GrayText);text-decoration:line-through;font:inherit}\n[data-cg-inbox-archive-row] button{flex:none;width:24px;height:24px;min-height:0;border:0;border-radius:6px;background:transparent;color:inherit;cursor:pointer;padding:3px;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box}\n[data-cg-inbox-empty]{padding:6px 8px;color:var(--text-secondary,GrayText)}\n";
+    style.textContent="\n[data-cg-inbox-toolbar],[data-cg-inbox-archive]{flex:none;min-width:0;color:var(--text-primary,CanvasText);font-family:var(--cg-inbox-font,inherit);font-size:var(--cg-inbox-font-size,inherit);line-height:var(--cg-inbox-line-height,inherit);font-weight:var(--cg-inbox-font-weight,inherit)}\n[data-cg-inbox-section]{width:100%;display:flex;align-items:center;gap:6px;border:0;border-radius:6px;background:transparent;color:inherit;padding:6px 8px;font:inherit;font-weight:var(--cg-inbox-heading-weight,600);font-size:var(--cg-inbox-heading-size,inherit);cursor:pointer;text-align:start}\n[data-cg-inbox-section]:hover,[data-cg-inbox-check]:hover,[data-cg-inbox-archive-row] button:hover{background:color-mix(in srgb,currentColor 8%,transparent)}\n[data-cg-inbox-section] svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.75;flex:none}\n[data-cg-inbox-section][aria-expanded=false] svg{transform:rotate(-90deg)}\n[data-cg-inbox-section]:focus-visible,[data-cg-inbox-check]:focus-visible,[data-cg-inbox-archive-row] button:focus-visible,[data-cg-inbox-split]:focus-visible{outline:2px solid currentColor;outline-offset:1px}\n[data-cg-inbox-summary]{font-size:inherit;color:var(--text-secondary,GrayText);padding:0 8px}\n[data-cg-inbox-summary]:empty{display:none}\n[data-cg-inbox-check-parent]{position:relative!important}\n[data-cg-inbox-check]{position:absolute;z-index:2;margin:0!important;left:var(--cg-check-left,4px);top:var(--cg-check-top,50%);transform:translateY(-50%);width:24px;height:24px;border:0;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;background:transparent;color:var(--text-secondary,GrayText);cursor:pointer;padding:3px;box-sizing:border-box}\n[data-cg-inbox-check] svg,[data-cg-inbox-status] svg,[data-cg-inbox-archive-row] button svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}\n[data-cg-inbox-check][aria-checked=false] path{display:none}\n[data-cg-inbox-check]:disabled,[data-cg-inbox-archive-row] button:disabled{opacity:.4;cursor:default}\na[data-cg-inbox-row]{padding-inline-start:32px!important}\na[data-cg-inbox-processed=true]{text-decoration:line-through;color:var(--text-secondary,GrayText)}\n[data-cg-inbox-hidden=true],[data-cg-inbox-wrapper-hidden=true],[data-cg-inbox-viewport-hidden=true],[data-cg-inbox-archive] [hidden]{display:none!important}\n[data-cg-inbox-status]{display:inline-flex;align-items:center;justify-content:center;flex:none;color:var(--text-secondary,GrayText);width:16px;height:16px;margin-inline-start:4px;pointer-events:none}\n[data-cg-inbox-viewport]{max-height:var(--cg-inbox-active-max,none)!important;min-height:0!important;height:auto!important;overflow-y:auto!important;flex:none!important;align-content:start!important;justify-content:flex-start!important;overscroll-behavior:contain}\n[data-cg-inbox-compact-group]{height:auto!important;min-height:0!important;display:flex!important;flex-direction:column!important;justify-content:flex-start!important;align-content:start!important}\n[data-cg-inbox-compact-row]{position:relative!important;inset:auto!important;transform:none!important;translate:none!important;grid-row:auto!important;flex:none!important}\n[data-cg-inbox-split]{display:flex;align-items:center;justify-content:center;height:10px;width:100%;cursor:row-resize;touch-action:none;border:0;background:transparent;color:var(--text-secondary,GrayText);padding:0}\n[data-cg-inbox-split]::before{content:'';width:100%;height:2px;background:color-mix(in srgb,currentColor 48%,transparent)}\n[data-cg-inbox-split]:hover::before,[data-cg-inbox-split]:focus-visible::before{height:3px;background:currentColor}[data-cg-inbox-split][aria-disabled=true]{cursor:default}\n[data-cg-inbox-archive-list]{display:flex;flex-direction:column;gap:var(--cg-inbox-row-gap,0px);overflow-y:auto;overscroll-behavior:contain;max-height:var(--cg-inbox-archive-max,none)}\n[data-cg-inbox-archive-row]{display:flex;flex:none;align-items:center;gap:4px;height:var(--cg-inbox-row-height,32px);min-height:var(--cg-inbox-row-height,32px);padding:0 4px;box-sizing:border-box}\n[data-cg-inbox-archive-row] a{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text-secondary,GrayText);text-decoration:line-through;font:inherit}\n[data-cg-inbox-archive-row] button{flex:none;width:24px;height:24px;min-height:0;border:0;border-radius:6px;background:transparent;color:inherit;cursor:pointer;padding:3px;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box}\n[data-cg-inbox-empty]{padding:6px 8px;color:var(--text-secondary,GrayText)}\n";
     (document.head||root).append(style);
   }
   const INBOX_STATUS_PATHS={running:'M12 6v6l4 2 M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20',awaiting:'M12 7v6m0 4h.01 M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20',action:BRAIN_PATH,done:'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20 M7 12l3 3 7-7',viewed:'M2 12s4-6 10-6 10 6 10 6-4 6-10 6-10-6-10-6m10-3a3 3 0 1 0 0 6 3 3 0 0 0 0-6',stopped:'M9 5v14m6-14v14'};
@@ -1189,23 +1189,60 @@ const factories={
     sh.querySelector('.back').onclick=e=>{if(e.target===sh.querySelector('.back'))close();};sh.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();close();}});root.append(host);sh.querySelector('[aria-pressed=true]')?.focus();
   }
   function nativeInboxLinks(side){return [...side.querySelectorAll('a[href]')].filter(a=>!a.closest('[data-cg-inbox-archive]')).map(link=>({link,id:inboxId(link)})).filter(x=>x.id);}
-  function inboxContainer(side,links){
-    if(!links.length){const prior=inboxBars.get(side)?.container;return prior?.isConnected?prior:side;}
-    let parent=links[0].link.parentElement;
-    while(parent&&parent!==side&&!links.every(x=>parent.contains(x.link)))parent=parent.parentElement;
-    if(parent&&links.length===1&&parent!==side&&parent.parentElement&&side.contains(parent.parentElement))parent=parent.parentElement;
-    return parent&&side.contains(parent)?parent:side;
-  }
+  function inboxOwn(el){return !!el.closest('[data-cg-inbox-toolbar],[data-cg-inbox-archive]');}
   function isLoadMore(el){
     const t=(el.getAttribute('aria-label')||el.getAttribute('title')||el.textContent||'').trim();
     return /^(показать (?:ещ[её]|больше)(?: чатов)?|загрузить (?:ещ[её]|больше)(?: чатов)?|show more(?: chats)?|load more(?: chats)?|view more)$/iu.test(t);
   }
+  const INBOX_CONTROLS='button,[role="button"],a[href],input,select,textarea,[role="link"],[role="menuitem"]';
+  const INBOX_BOUNDARY='h1,h2,h3,h4,h5,h6,[role="heading"],nav,header,footer,form,aside,main,[role="navigation"],[role="list"],ul,ol';
+  function inboxLoadGroup(el){
+    if(el.matches(INBOX_CONTROLS))return isLoadMore(el);
+    if(el.querySelector(INBOX_BOUNDARY))return false;
+    const controls=[...el.querySelectorAll(INBOX_CONTROLS)].filter(c=>!inboxOwn(c));
+    return controls.length===1&&isLoadMore(controls[0])&&isLoadMore(el);
+  }
+  function inboxRowControl(el){
+    if(inboxMenuControl(el))return true;
+    if(!el.matches('button,[role="button"]')||isLoadMore(el))return false;
+    const label=[el.getAttribute('aria-label'),el.getAttribute('title'),el.getAttribute('data-testid')].filter(Boolean).join(' ');
+    if(/(?:history[-_ ]?item|chat[-_ ]?item|conversation[-_ ]?item).*?(?:menu|options|more|actions)|(?:меню|действия)\s+(?:для\s+)?(?:чата|беседы)/iu.test(label))return true;
+    return !label&&/^(?:…|⋯|\.\.\.)?$/.test(el.textContent.trim())&&!!el.querySelector('svg');
+  }
+  function inboxControlInRow(control,container){
+    for(let p=control.parentElement;p&&p!==container.parentElement;p=p.parentElement){
+      const links=nativeInboxLinks(p);
+      if(links.length>1)return false;
+      if(links.length===1)return p!==container||!p.matches(INBOX_BOUNDARY);
+    }
+    return false;
+  }
   function safeViewport(side,container){
     const historyNav=container===side&&side.matches('nav[aria-label="Chat history" i],nav[aria-label="История чатов" i]');
     if(!container.parentElement||(!historyNav&&(container===side||!side.contains(container.parentElement))))return false;
-    for(const a of container.querySelectorAll('a[href]'))if(!inboxId(a))return false;
-    for(const b of container.querySelectorAll('button,[role="button"],input,select,textarea'))if(!b.closest('a[href]')&&!b.hasAttribute('data-cg-inbox-check')&&!inboxMenuControl(b)&&!isLoadMore(b))return false;
+    for(const a of container.querySelectorAll('a[href]'))if(!inboxOwn(a)&&!inboxId(a)&&!isLoadMore(a))return false;
+    for(const b of container.querySelectorAll(INBOX_CONTROLS)){
+      if(inboxOwn(b)||b.closest('a[href]')||b.hasAttribute('data-cg-inbox-check')||isLoadMore(b))continue;
+      if(b.matches('button,[role="button"]')&&nativeInboxLinks(b).length===1)continue;
+      if(inboxRowControl(b)&&inboxControlInRow(b,container))continue;
+      return false;
+    }
     return true;
+  }
+  function inboxContainer(side,links){
+    if(!links.length){const prior=inboxBars.get(side)?.container;return prior?.isConnected?prior:side;}
+    let parent=links[0].link.parentElement;
+    while(parent&&parent!==side&&!links.every(x=>parent.contains(x.link)))parent=parent.parentElement;
+    if(!parent||!side.contains(parent))return side;
+    // Include a native pagination sibling, but never expand to unrelated sidebar controls.
+    if(links.length===1){const link=links[0].link,slot=inboxRowWrapper(link,inboxRows.get(link),side,side)||link;parent=slot.parentElement&&side.contains(slot.parentElement)?slot.parentElement:parent;}
+    for(let p=parent.parentElement;p&&p!==side&&side.contains(p);p=p.parentElement){
+      if(!safeViewport(side,p))break;
+      const siblings=[...p.children].filter(el=>el!==parent&&!inboxOwn(el));
+      if(siblings.length&&!siblings.every(inboxLoadGroup))break;
+      parent=p;
+    }
+    return parent;
   }
   function inboxStyleValue(el,key,value){if(el.style.getPropertyValue(key)!==value)el.style.setProperty(key,value);}
   function clearInboxViewport(el){if(!el)return;el.removeAttribute('data-cg-inbox-viewport');el.removeAttribute('data-cg-inbox-viewport-hidden');el.style.removeProperty('--cg-inbox-active-max');}
@@ -1225,8 +1262,8 @@ const factories={
       const stop=()=>{document.removeEventListener('pointermove',move,true);document.removeEventListener('pointerup',end,true);document.removeEventListener('pointercancel',end,true);bar.drag=null;bar.ratio=null;};
       const end=e=>{if(bar.drag?.id!==e.pointerId)return;if(bar.ratio!==null)gmWrite(INBOX_SPLIT,bar.ratio);stop();renderInbox();};
       bar.stopDrag=stop;
-      split.addEventListener('pointerdown',e=>{if(e.button!==0||!bar.viewport||bar.drag)return;bar.drag={id:e.pointerId,y:e.clientY,ratio:splitRatio()};document.addEventListener('pointermove',move,true);document.addEventListener('pointerup',end,true);document.addEventListener('pointercancel',end,true);e.preventDefault();});
-      split.addEventListener('keydown',e=>{if(!['ArrowUp','ArrowDown'].includes(e.key))return;e.preventDefault();gmWrite(INBOX_SPLIT,Math.max(.15,Math.min(.85,splitRatio()+(e.key==='ArrowDown'?.05:-.05))));renderInbox();});
+      split.addEventListener('pointerdown',e=>{if(e.button!==0||bar.split.getAttribute('aria-disabled')==='true'||bar.drag)return;bar.drag={id:e.pointerId,y:e.clientY,ratio:splitRatio()};document.addEventListener('pointermove',move,true);document.addEventListener('pointerup',end,true);document.addEventListener('pointercancel',end,true);e.preventDefault();});
+      split.addEventListener('keydown',e=>{if(bar.split.getAttribute('aria-disabled')==='true'||!['ArrowUp','ArrowDown'].includes(e.key))return;e.preventDefault();gmWrite(INBOX_SPLIT,Math.max(.15,Math.min(.85,splitRatio()+(e.key==='ArrowDown'?.05:-.05))));renderInbox();});
     }
     const viewport=safeViewport(side,container)?container:null;
     if(bar.viewport!==viewport){clearInboxViewport(bar.viewport);bar.viewport=viewport;}
@@ -1237,8 +1274,17 @@ const factories={
       inboxAttr(viewport,'data-cg-inbox-viewport','');
     }else{
       // Do not constrain the entire native navigation if its structure has no safe chat-only container.
-      if(bar.el.parentElement!==container)container.prepend(bar.el);
-      if(bar.archive.parentElement!==container)container.append(bar.archive);
+      const direct=[...container.children].filter(el=>!inboxOwn(el)&&(inboxId(el)||nativeInboxLinks(el).length));
+      if(direct.length){
+        const first=direct[0];let last=direct.at(-1),next=last.nextElementSibling;
+        while(next&&(inboxOwn(next)||inboxLoadGroup(next))){if(!inboxOwn(next))last=next;next=next.nextElementSibling;}
+        const firstCheck=inboxRows.get(first)?.check,anchor=firstCheck?.parentElement===container?firstCheck:first;
+        if(bar.el.nextElementSibling!==anchor)anchor.before(bar.el);
+        if(last.nextElementSibling!==bar.archive)last.after(bar.archive);
+      }else{
+        if(bar.el.parentElement!==container)container.prepend(bar.el);
+        if(bar.archive.parentElement!==container)container.append(bar.archive);
+      }
     }
     return bar;
   }
@@ -1247,16 +1293,19 @@ const factories={
     const outer=bar.side.closest('#stage-sidebar,#stage-slideover-sidebar,[data-testid="sidebar"]')||bar.side.parentElement||bar.side;
     const available=Math.max(80,Math.min(innerHeight,outer.getBoundingClientRect().bottom||innerHeight)-bar.el.getBoundingClientRect().top-bar.el.offsetHeight-bar.processed.offsetHeight-16);
     bar.available=available;
-    const showSplit=!!active&&sections.active&&sections.processed;
-    if(bar.split.hidden===showSplit)bar.split.hidden=!showSplit;
+    if(bar.split.hidden)bar.split.hidden=false;
+    const adjustable=sections.active&&sections.processed;
+    inboxAttr(bar.split,'aria-disabled',String(!adjustable));
+    inboxAttr(bar.split,'title',!adjustable?'Раскрой обе области для изменения высоты':active?'Перетащи вверх или вниз':'Активный список не распознан: регулируется только «Отработано»');
+    bar.layoutReason=active?'native-viewport':'archive-only: unsafe active viewport';
     inboxAttr(bar.split,'aria-valuenow',String(Math.round(ratio*100)));
     if(active)inboxAttr(active,'data-cg-inbox-viewport-hidden',String(!sections.active&&!active.querySelector('h1,h2,h3,[role="heading"]')));
     const aNeed=sections.active&&active?active.scrollHeight:0,bNeed=sections.processed?bar.list.scrollHeight:0;
     let aMax=sections.active?(sections.processed?available*ratio:available):0;
-    let bMax=sections.processed?(sections.active&&active?available-aMax:available):0;
-    if(aNeed<aMax){bMax+=aMax-aNeed;aMax=aNeed;}
+    let bMax=sections.processed?(sections.active?available-aMax:available):0;
+    if(active&&aNeed<aMax){bMax+=aMax-aNeed;aMax=aNeed;}
     if(bNeed<bMax){aMax+=bMax-bNeed;bMax=bNeed;}
-    if(active)inboxStyleValue(active,'--cg-inbox-active-max',Math.max(32,Math.floor(aMax))+'px');
+    if(active)inboxStyleValue(active,'--cg-inbox-active-max',!sections.active&&active.querySelector('h1,h2,h3,[role="heading"]')?'none':Math.max(32,Math.floor(aMax))+'px');
     inboxStyleValue(bar.archive,'--cg-inbox-archive-max',Math.max(32,Math.floor(bMax))+'px');
   }
   function renderArchive(bar,records,expanded){
@@ -1284,10 +1333,21 @@ const factories={
   }
   // Ascend through nested, exclusively owned row wrappers, not unrelated groups.
   function inboxRowWrapper(link,entry,side,container){
-    const owned=node=>{if(node===link||node===entry.check)return true;if(node.nodeType===3)return !node.textContent.trim();if(node.nodeType!==1)return true;if(inboxMenuSibling(node))return true;if(node.matches('svg,[aria-hidden="true"]')&&!node.querySelector('a,button,input,[role="button"]'))return true;return node.matches('div,span,li,[role="listitem"]')&&[...node.childNodes].every(owned);};
+    const owned=node=>{
+      if(node===link||node===entry?.check||node===entry?.badge)return true;
+      if(node.nodeType===3)return !node.textContent.trim()||/^(?:…|⋯|\.\.\.)$/.test(node.textContent.trim());
+      if(node.nodeType!==1)return true;
+      if(inboxOwn(node)||node.matches(INBOX_BOUNDARY)||isLoadMore(node))return false;
+      if(node.matches(INBOX_CONTROLS))return inboxRowControl(node);
+      if(node.matches('svg,[aria-hidden="true"],.sr-only,.visually-hidden,[hidden]')&&!node.querySelector(INBOX_CONTROLS))return true;
+      // Row internals may be arbitrary noninteractive wrappers (e.g. article, span, tooltip div).
+      return !node.querySelector(INBOX_BOUNDARY)&&[...node.childNodes].every(owned);
+    };
     let slot=null;
     for(let p=link.parentElement;p&&p!==side&&p!==container;p=p.parentElement){
-      if(!p.matches('div,li,[role="listitem"]')||![...p.childNodes].every(owned))break;slot=p;
+      if(p.matches(INBOX_BOUNDARY)||p.matches('a,button,input,textarea,select')||nativeInboxLinks(p).length!==1)break;
+      if(![...p.childNodes].every(owned))break;
+      slot=p;
     }
     return slot;
   }
@@ -1295,23 +1355,30 @@ const factories={
     for(const el of previous)if(!next.has(el)){el.removeAttribute(attribute);previous.delete(el);}
     for(const el of next){inboxAttr(el,attribute,'');previous.add(el);}
   }
-  function alignInboxChecks(bar,links){
+  function alignInboxChecks(bar,links,measureOnly=false){
     let sample=null;
     for(const {link} of links){
-      const entry=inboxRows.get(link),p=entry?.check.offsetParent||link.parentElement,r=link.getBoundingClientRect();if(!entry||!p||!r.height)continue;
+      const r=link.getBoundingClientRect();if(!r.height)continue;
+      if(!sample)sample={link,r};
+      if(measureOnly)continue;
+      const entry=inboxRows.get(link),p=entry?.check.offsetParent||link.parentElement;if(!entry||!p)continue;
       const pr=p.getBoundingClientRect();
       inboxStyleValue(entry.check,'--cg-check-top',(r.top-pr.top+p.scrollTop-p.clientTop+r.height/2)+'px');
       inboxStyleValue(entry.check,'--cg-check-left',(r.left-pr.left+p.scrollLeft-p.clientLeft+4)+'px');
-      if(!sample)sample={link,r};
     }
     if(sample){
       const {link,r}=sample;const text=[...link.querySelectorAll('span,div')].find(e=>e.textContent.trim()===link.textContent.trim()&&e.getClientRects().length)||link,cs=getComputedStyle(text);
       const h=bar.side.querySelector('h2,h3,[role="heading"]'),hs=h?getComputedStyle(h):null;
-      const next=links.map(x=>x.link.getBoundingClientRect()).find(q=>q.height&&q.top>r.top&&q.top-r.top>=r.height-.5&&q.top-r.top<=r.height+16),step=next?next.top-r.top:r.height;
+      const next=links.map(x=>x.link.getBoundingClientRect()).find(q=>q.height&&q.top>r.top&&q.top-r.top>=r.height-.5&&q.top-r.top<=r.height+16);
+      if(next)bar.rowGap=Math.max(0,next.top-r.top-r.height);
       for(const node of [bar.el,bar.archive]){
-        for(const [k,v] of [['font',cs.fontFamily],['font-size',cs.fontSize],['line-height',cs.lineHeight],['font-weight',cs.fontWeight],['heading-size',hs?.fontSize||cs.fontSize],['heading-weight',hs?.fontWeight||'600'],['row-height',Math.max(24,step)+'px']])inboxStyleValue(node,'--cg-inbox-'+k,v);
+        for(const [k,v] of [['font',cs.fontFamily],['font-size',cs.fontSize],['line-height',cs.lineHeight],['font-weight',cs.fontWeight],['heading-size',hs?.fontSize||cs.fontSize],['heading-weight',hs?.fontWeight||'600'],['row-height',Math.max(24,r.height)+'px'],['row-gap',(bar.rowGap||0)+'px']])inboxStyleValue(node,'--cg-inbox-'+k,v);
       }
     }
+  }
+  function inboxLayoutReport(){
+    const geom=el=>{const r=el.getBoundingClientRect(),c=getComputedStyle(el);return {tag:el.localName,children:el.childElementCount,display:c.display,position:c.position,height:Math.round(r.height*10)/10,top:Math.round(r.top*10)/10,scrollHeight:el.scrollHeight,clientHeight:el.clientHeight,gridRows:c.gridTemplateRows==='none'?0:c.gridTemplateRows.split(/\s+/).length,translated:c.transform!=='none'||!!(c.translate&&c.translate!=='none'),slotHidden:el.hasAttribute('data-cg-inbox-wrapper-hidden'),viewport:el.hasAttribute('data-cg-inbox-viewport')};};
+    return [...inboxBars.values()].slice(0,4).map(bar=>({mode:bar.layoutReason||'unknown',splitVisible:!bar.split.hidden,splitDisabled:bar.split.getAttribute('aria-disabled')==='true',container:geom(bar.container||bar.side),archive:geom(bar.list),rows:nativeInboxLinks(bar.side).slice(0,80).map(({link,id})=>{const ancestors=[];for(let p=link;p&&p!==bar.side&&ancestors.length<8;p=p.parentElement)ancestors.push(geom(p));return {processed:!!inboxRecord(id),ancestors};})}));
   }
   function renderInbox(){try{if(inboxError.startsWith('Инбокс: '))inboxError='';renderInboxImpl();}catch(e){inboxError='Инбокс: '+String(e?.message||e);try{clearInbox();}catch(_){} }}
   function renderInboxImpl(){
@@ -1328,6 +1395,7 @@ const factories={
       for(const id of archivedIds){const r=inboxRecord(id);if(r)archives.set(id,{id,...chatMeta(id),at:r.at||0,status:inboxStatus(id)});}
       for(const {link,id} of links){const r=inboxRecord(id);records.set(id,!!r);if(r){const meta=chatMeta(id,{title:link.textContent.trim(),url:link.href});archives.set(id,{id,...meta,at:r.at||0,status:inboxStatus(id)});if(r.title!==meta.title||r.url!==meta.url)gmWrite(INBOX_PREFIX+id,{...r,...meta});}}
       const container=inboxContainer(side,links),bar=inboxBar(side,container),slots=new Map();
+      if(!bar.measured){alignInboxChecks(bar,links,true);bar.measured=links.some(x=>x.link.getBoundingClientRect().height>0);}
       inboxText(bar.active.querySelector('span'),'Активные чаты '+[...ids].filter(id=>!records.get(id)).length);inboxAttr(bar.active,'aria-expanded',String(sections.active));
       inboxText(bar.processed.querySelector('span'),'Отработано '+archives.size);inboxAttr(bar.processed,'aria-expanded',String(sections.processed));
       inboxText(bar.summary,inboxError||'');
@@ -1342,13 +1410,14 @@ const factories={
         inboxAttr(link,'data-cg-inbox-row','');inboxAttr(link,'data-cg-inbox-processed',String(done));inboxAttr(link,'data-cg-inbox-hidden',String(hide));
         inboxAttr(entry.check,'data-cg-inbox-id',id);inboxAttr(entry.check,'data-cg-inbox-hidden',String(hide));inboxAttr(entry.check,'aria-checked',String(done));inboxAttr(entry.check,'title','Отметить чат отработанным');inboxAttr(entry.check,'aria-label','Отметить чат отработанным: '+link.textContent.trim().slice(0,180));{const busy=chatBusy(id);if(entry.check.disabled!==busy)entry.check.disabled=busy;}
         const cp=link.parentElement;if(cp&&(inboxCheckParents.has(cp)||getComputedStyle(cp).position==='static'))checkParents.add(cp);
-        const slot=inboxRowWrapper(link,entry,side,container);if(slot){if(hide)wrappers.add(slot);const parent=slot.parentElement;if(parent){if(!slots.has(parent))slots.set(parent,new Set());slots.get(parent).add(slot);}}
+        const slot=inboxRowWrapper(link,entry,side,container)||link;if(slot){if(hide)wrappers.add(slot);const parent=slot.parentElement;if(parent){if(!slots.has(parent))slots.set(parent,new Set());slots.get(parent).add(slot);}}
         const st=inboxStatus(id);if(INBOX_STATUS_PATHS[st]){if(!entry.badge){entry.badge=document.createElement('span');entry.badge.setAttribute('data-cg-inbox-status','');entry.badge.setAttribute('role','img');}if(entry.badge.parentElement!==link)link.append(entry.badge);if(entry.badge.getAttribute('data-state')!==st){entry.badge.innerHTML=statusSvg(st);entry.badge.setAttribute('data-state',st);entry.badge.style.color=ICON_COLORS[st]||'';}inboxAttr(entry.badge,'aria-label',STATUS_LABELS[st]);inboxAttr(entry.badge,'title',STATUS_LABELS[st]);}else if(entry.badge){entry.badge.remove();entry.badge=null;}
       }
       // Compact only a dedicated group of recognized slots. Leave other native controls in place.
       for(const [parent,group] of slots){
-        if((parent===side&&bar.viewport!==parent)||![...parent.children].every(el=>group.has(el)||isLoadMore(el)))continue;
-        if(inboxCompactGroups.has(parent)||[...group].some(el=>{const c=getComputedStyle(el);return c.position==='absolute'||c.transform!=='none';})){
+        if((parent===side&&bar.viewport!==parent)||![...parent.children].every(el=>group.has(el)||inboxLoadGroup(el)||inboxOwn(el)||el.hasAttribute('data-cg-inbox-check')))continue;
+        const style=getComputedStyle(parent);
+        if(inboxCompactGroups.has(parent)||style.display.includes('grid')||/^space-(?:between|around|evenly)$/.test(style.justifyContent)||!!parent.style.height||!!parent.style.minHeight||[...group].some(el=>{const c=getComputedStyle(el);return c.position==='absolute'||c.transform!=='none'||(c.translate&&c.translate!=='none');})){
           compactGroups.add(parent);for(const el of group)compactRows.add(el);
         }
       }
@@ -1878,7 +1947,7 @@ const factories={
   function __statusDiagnostics() {
     const stop = stopButton(), assistant = currentPair().assistant;
     const controls = [...document.querySelectorAll(CONTROL)].filter(el => visible(el) && (el.closest(COMPOSER) || el.id === 'composer-submit-button' || isStop(el))).slice(-20).map(el => ({id: el.id || '', testid: el.getAttribute('data-testid') || '', label: el.getAttribute('aria-label') || '', title: el.getAttribute('title') || ''}));
-    return {version:VERSION, state, source, visualState:displayStatus(),manualStatus:manualStatus(currentChat()),inbox:{enabled:gmRead(INBOX_ENABLED,true)!==false,sections:archiveSections(),rows:inboxRows.size,error:inboxError}, scans:scanCount, stop:!!stop, stream:!!streaming(assistant), newTurnFallback:fallbackRunning, iconLinks:document.head.querySelectorAll(ICON).length, ownIcon:!!ownedIcon?.isConnected, iconBlocked, titlePrefix:document.title.match(prefix)?.[0]?.trim() || '', lastError, sound:prefs.sound, notificationSettings:prefs, remoteNoticeCount:remoteNotices.length, audioState:audio?.state || 'not-initialized', controls};
+    return {version:VERSION, state, source, visualState:displayStatus(),manualStatus:manualStatus(currentChat()),inbox:{enabled:gmRead(INBOX_ENABLED,true)!==false,sections:archiveSections(),rows:inboxRows.size,error:inboxError,layout:inboxLayoutReport()}, scans:scanCount, stop:!!stop, stream:!!streaming(assistant), newTurnFallback:fallbackRunning, iconLinks:document.head.querySelectorAll(ICON).length, ownIcon:!!ownedIcon?.isConnected, iconBlocked, titlePrefix:document.title.match(prefix)?.[0]?.trim() || '', lastError, sound:prefs.sound, notificationSettings:prefs, remoteNoticeCount:remoteNotices.length, audioState:audio?.state || 'not-initialized', controls};
   }
   __moduleDiagnostics(__statusDiagnostics);
   GM_registerMenuCommand('Диагностика: скопировать состояние', () => {
