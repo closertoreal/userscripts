@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         ChatGPT Tools
 // @namespace    local.chatgpt.tools
-// @version      0.9.15
+// @version      0.9.16
 // @description  Модульное управление ChatGPT; предварительная сборка, исходники закладок пока недоступны.
 // @match        https://*/*
 // @match        http://*/*
@@ -42,7 +42,7 @@
 (() => {
 'use strict';
 if (window.top!==window.self) return;
-const VERSION='0.9.15', MANIFEST=[{"id": "files", "title": "Копирование и скачивание", "icon": "⇩", "version": "1.4.8", "file": "chatgpt_file_actions_1.4.8.txt", "gm": false, "marker": "[data-cg-file-actions-instance]", "available": true, "scope": "chat", "runAt": "document-start", "name": "ChatGPT — действия с файлами", "namespace": "local.chatgpt.fileactions", "sha256": "b6b53dcf3cf251035fda3a8c2f76a218ad8b4bf730e9260e72f133fafdaff2a0", "menuCalls": ["File Actions 1.4.8 — диагностика"], "bytes": 43376}, {"id": "newchat", "title": "Новый чат в новой вкладке", "icon": "↗", "version": "1.0.0", "file": "chatgpt_new_chat_tab_1.0.0.txt", "gm": false, "marker": "", "available": true, "scope": "chat", "runAt": "document-start", "name": "ChatGPT - Новый чат в новой вкладке", "namespace": "local.chatgpt.new-chat-tab", "sha256": "8956841db8b4eeb77fd6974ee2166743d0f0c2134b03d17c8e634db4f35469d9", "menuCalls": [], "bytes": 2442}, {"id": "status", "title": "Статус ответа во вкладке", "icon": "◉", "version": "1.2.5", "file": "chatgpt_tab_status.user.js", "gm": true, "marker": "[data-cg-tab-status-installed]", "available": true, "scope": "chat", "runAt": "document-idle", "name": "ChatGPT — статус ответа во вкладке", "namespace": "local.chatgpt.tab-status", "sha256": "68ca8eddf0c59718858d64a9616e0c8003c96c7243be91bfedb65f0d9fee2425", "menuCalls": ["Переименовать вкладку", "Нужно действие / снять отметку", "Настройки уведомлений: звук, мелодии, мигание", "Вернуть кнопки уведомлений под заголовок", "Звук: включить", "Звук: выключить", "Проверить звук (после клика в чате)", "Проверить индикатор (8 секунд)", "Диагностика: скопировать состояние"], "bytes": 79924}, {"id": "go", "title": "Кнопки «го» и next", "icon": "»", "version": "1.7.4", "file": "chatgpt_go.user.js", "gm": false, "marker": "#tm-chatgpt-go-style,#tm-chatgpt-next-button", "available": true, "scope": "chat", "runAt": "document-idle", "name": "ChatGPT: кнопки «го» и «next»", "namespace": "https://chatgpt.com/", "sha256": "e604df01200831b500c3dfb75072042fdc80e17bfd45a5bbaf468cf2555c5166", "menuCalls": [], "bytes": 19902}, {"id": "auto", "title": "Авто-next", "icon": "↻", "version": "1.3.21", "file": "chatgpt_auto_next.user.js", "gm": false, "marker": "[data-cg-auto-next-installed]", "available": true, "scope": "chat", "runAt": "document-idle", "name": "ChatGPT — авто-next после ответа", "namespace": "local.chatgpt.auto-next", "sha256": "46dc5cdf2fc008fc3c5c07c19d167a9fe7114d6afbbc42be59dbd8b0113df494", "menuCalls": ["Авто-next: включить (1–20 повторов)", "Авто-next: включить до результата", "Авто-next: выключить", "Авто-next: состояние", "Авто-next: показать панель справа", "Авто-next: вернуть панель под заголовок", "Авто-next: снять разметку двух сообщений", "Авто-next: скачать расширенную диагностику (JSON)", "Авто-next: скопировать расширенную диагностику", "Авто-next: скопировать диагностику"], "bytes": 82958}, {"id": "comments", "title": "На будущее · комментарии", "icon": "✎", "version": "1.2.3", "file": "chatgpt_comments_v123.txt", "gm": true, "marker": "#gpt-threads-root", "available": true, "scope": "chat", "runAt": "document-idle", "name": "ChatGPT · Комментарии к абзацам и ветки", "namespace": "local.chatgpt.inline-threads", "sha256": "11c6ccddcb4f11088d89c1bf53c21b32343abb1a7300f25f6a2014aa9926b809", "menuCalls": ["На будущее: открыть список", "Комментарии: прежний интерфейс (перезагрузка)", "На будущее: диагностика", "На будущее: простой интерфейс (перезагрузка)", "Комментарии: диагностика производительности", "Комментарии: список и история", "Комментарии: перенести в поле ввода", "Комментарии: экспорт JSON", "Исследование: открыть / закрыть панель"], "bytes": 160141}, {"id": "time", "title": "Время сообщений", "icon": "◷", "version": "1.4.16", "file": "chatgpt_message_timestamps_1.4.16.txt", "gm": false, "marker": "#cgpt-clock-debug", "available": true, "scope": "chat", "runAt": "document-idle", "name": "ChatGPT — время сообщений", "namespace": "local.chatgpt.timestamps", "sha256": "0ae18fc620417d4bd7dcfa31dd5adaf8c88962d6237163d9ae9165e4ffb4fa20", "menuCalls": [], "bytes": 54033}, {"id": "html", "title": "Сохранение внешнего HTML", "icon": "▤", "version": "1.4.0", "file": "chatgpt_save_external_html_v1.4.0.txt", "gm": true, "marker": "#tm-save-external-html-v1", "available": true, "scope": "all-http", "runAt": "document-idle", "name": "ChatGPT — сохранить внешний HTML", "namespace": "local.chatgpt.ntd", "sha256": "85ef7a2da7c2633b24711636f2452e4cc3f1bdc91b4f9dc3f95b477b22b082c7", "menuCalls": ["HTML: сохранить открытый документ", "HTML: последний отчёт", "HTML: последняя сверка папки"], "bytes": 42792}, {"id": "bookmarks", "title": "Место чтения и закладки", "icon": "⚑", "version": "1.0.1", "file": null, "gm": true, "marker": "", "available": false, "scope": "chat", "runAt": "document-idle", "reason": "Исходник 1.0.1 не найден; оставить установленный скрипт отдельно."}];
+const VERSION='0.9.16', MANIFEST=[{"id": "files", "title": "Копирование и скачивание", "icon": "⇩", "version": "1.4.8", "file": "chatgpt_file_actions_1.4.8.txt", "gm": false, "marker": "[data-cg-file-actions-instance]", "available": true, "scope": "chat", "runAt": "document-start", "name": "ChatGPT — действия с файлами", "namespace": "local.chatgpt.fileactions", "sha256": "b6b53dcf3cf251035fda3a8c2f76a218ad8b4bf730e9260e72f133fafdaff2a0", "menuCalls": ["File Actions 1.4.8 — диагностика"], "bytes": 43376}, {"id": "newchat", "title": "Новый чат в новой вкладке", "icon": "↗", "version": "1.0.0", "file": "chatgpt_new_chat_tab_1.0.0.txt", "gm": false, "marker": "", "available": true, "scope": "chat", "runAt": "document-start", "name": "ChatGPT - Новый чат в новой вкладке", "namespace": "local.chatgpt.new-chat-tab", "sha256": "8956841db8b4eeb77fd6974ee2166743d0f0c2134b03d17c8e634db4f35469d9", "menuCalls": [], "bytes": 2442}, {"id": "status", "title": "Статус ответа во вкладке", "icon": "◉", "version": "1.2.6", "file": "chatgpt_tab_status.user.js", "gm": true, "marker": "[data-cg-tab-status-installed]", "available": true, "scope": "chat", "runAt": "document-idle", "name": "ChatGPT — статус ответа во вкладке", "namespace": "local.chatgpt.tab-status", "sha256": "6a3245d083b04de6e89719c4f9e49a529d26e71d0714c993ab80f372ea389d3a", "menuCalls": ["Переименовать вкладку", "Нужно действие / снять отметку", "Настройки уведомлений: звук, мелодии, мигание", "Вернуть кнопки уведомлений под заголовок", "Звук: включить", "Звук: выключить", "Проверить звук (после клика в чате)", "Проверить индикатор (8 секунд)", "Диагностика: скопировать состояние"], "bytes": 92912}, {"id": "go", "title": "Кнопки «го» и next", "icon": "»", "version": "1.7.4", "file": "chatgpt_go.user.js", "gm": false, "marker": "#tm-chatgpt-go-style,#tm-chatgpt-next-button", "available": true, "scope": "chat", "runAt": "document-idle", "name": "ChatGPT: кнопки «го» и «next»", "namespace": "https://chatgpt.com/", "sha256": "e604df01200831b500c3dfb75072042fdc80e17bfd45a5bbaf468cf2555c5166", "menuCalls": [], "bytes": 19902}, {"id": "auto", "title": "Авто-next", "icon": "↻", "version": "1.3.21", "file": "chatgpt_auto_next.user.js", "gm": false, "marker": "[data-cg-auto-next-installed]", "available": true, "scope": "chat", "runAt": "document-idle", "name": "ChatGPT — авто-next после ответа", "namespace": "local.chatgpt.auto-next", "sha256": "46dc5cdf2fc008fc3c5c07c19d167a9fe7114d6afbbc42be59dbd8b0113df494", "menuCalls": ["Авто-next: включить (1–20 повторов)", "Авто-next: включить до результата", "Авто-next: выключить", "Авто-next: состояние", "Авто-next: показать панель справа", "Авто-next: вернуть панель под заголовок", "Авто-next: снять разметку двух сообщений", "Авто-next: скачать расширенную диагностику (JSON)", "Авто-next: скопировать расширенную диагностику", "Авто-next: скопировать диагностику"], "bytes": 82958}, {"id": "comments", "title": "На будущее · комментарии", "icon": "✎", "version": "1.2.3", "file": "chatgpt_comments_v123.txt", "gm": true, "marker": "#gpt-threads-root", "available": true, "scope": "chat", "runAt": "document-idle", "name": "ChatGPT · Комментарии к абзацам и ветки", "namespace": "local.chatgpt.inline-threads", "sha256": "11c6ccddcb4f11088d89c1bf53c21b32343abb1a7300f25f6a2014aa9926b809", "menuCalls": ["На будущее: открыть список", "Комментарии: прежний интерфейс (перезагрузка)", "На будущее: диагностика", "На будущее: простой интерфейс (перезагрузка)", "Комментарии: диагностика производительности", "Комментарии: список и история", "Комментарии: перенести в поле ввода", "Комментарии: экспорт JSON", "Исследование: открыть / закрыть панель"], "bytes": 160141}, {"id": "time", "title": "Время сообщений", "icon": "◷", "version": "1.4.16", "file": "chatgpt_message_timestamps_1.4.16.txt", "gm": false, "marker": "#cgpt-clock-debug", "available": true, "scope": "chat", "runAt": "document-idle", "name": "ChatGPT — время сообщений", "namespace": "local.chatgpt.timestamps", "sha256": "0ae18fc620417d4bd7dcfa31dd5adaf8c88962d6237163d9ae9165e4ffb4fa20", "menuCalls": [], "bytes": 54033}, {"id": "html", "title": "Сохранение внешнего HTML", "icon": "▤", "version": "1.4.0", "file": "chatgpt_save_external_html_v1.4.0.txt", "gm": true, "marker": "#tm-save-external-html-v1", "available": true, "scope": "all-http", "runAt": "document-idle", "name": "ChatGPT — сохранить внешний HTML", "namespace": "local.chatgpt.ntd", "sha256": "85ef7a2da7c2633b24711636f2452e4cc3f1bdc91b4f9dc3f95b477b22b082c7", "menuCalls": ["HTML: сохранить открытый документ", "HTML: последний отчёт", "HTML: последняя сверка папки"], "bytes": 42792}, {"id": "bookmarks", "title": "Место чтения и закладки", "icon": "⚑", "version": "1.0.1", "file": null, "gm": true, "marker": "", "available": false, "scope": "chat", "runAt": "document-idle", "reason": "Исходник 1.0.1 не найден; оставить установленный скрипт отдельно."}];
 const factories={
 "files": function(api){
   const {GM_getValue,GM_setValue,GM_listValues,GM_deleteValue,GM_addValueChangeListener,GM_removeValueChangeListener,GM_registerMenuCommand,__moduleDiagnostics,__moduleCommand,setTimeout,setInterval,requestAnimationFrame,MutationObserver,ResizeObserver,IntersectionObserver}=api;
@@ -833,7 +833,7 @@ const factories={
   let pending = null, audio = null, previousStop = null, ignoredStop = null;
   let lastUser = null, lastAssistant = null, startingAssistant = null, sendAt = 0, source = '', seenBusy = false, fallbackRunning = false, userAt = 0;
   let diagnosticUntil = 0, diagnosticState = 'running', iconBlocked = false, lastError = '', scanCount = 0;
-  const VERSION = '1.2.5';
+  const VERSION = '1.2.6';
   const icons = new Map(), iconCache = new Map();
   let ownedIcon = null;
   let runSerial=0, runToken='', initialAnswerKey=null, initialAnswerText='';
@@ -920,7 +920,8 @@ const factories={
     ownNotice=null; lastNoticeAt=0;
   }
   function syncNotice() {
-    const kind=state==='done'||state==='awaiting'?state:null;
+    const visual=displayStatus();
+    const kind=visual==='done'||visual==='awaiting'?visual:null;
     if(leaving||!kind||!prefs.allTabs||!prefs.blink||prefs.intensity==='quiet') {clearOwnNotice();return;}
     const now=Date.now();
     const token=kind+':'+route+':'+runToken;
@@ -978,7 +979,7 @@ const factories={
   // Manual action is also available for an already completed, loaded chat.
   // A manual visual mark may override awaiting, but never a live generation.
   function canMarkAction() {
-    if(!currentChat()||state==='running'||stopButton()) return false;
+    if(!currentChat()||state==='running'||remoteRunning(currentChat())||stopButton()) return false;
     const pair=currentPair();
     if(streaming(pair.assistant)||pair.inProgress)return false;
     return state==='action'||state==='awaiting'||state==='viewed'||state==='done'||(state==='idle'&&!!pair.assistant&&pair.matching&&pair.ready);
@@ -1061,7 +1062,7 @@ const factories={
   const storedTaskSize=gmRead(TASK_SIZE_KEY,null);
   let taskSize=storedTaskSize&&Number.isFinite(storedTaskSize.width)&&Number.isFinite(storedTaskSize.height)&&storedTaskSize.width>0&&storedTaskSize.height>0?storedTaskSize:null;
   let taskBox=null, taskContent=null, taskToggle=null, taskExpanded=gmRead(OPEN_KEY,null), tabInventory=null, tabObject=null, tabLoading=false, todoSignature='', lastTabSnapshot='';
-  const workspaceSnapshot=()=>{const id=currentChat();return id?{id,title:readAlias()||baseTitle||'Чат',url:location.origin+location.pathname,state,at:Date.now()}:null;};
+  const workspaceSnapshot=()=>{const id=currentChat();return id?{id,title:readAlias()||baseTitle||'Чат',url:location.origin+location.pathname,state,instance:TAB_ID,at:Date.now()}:null;};
   function updateWorkspaceInventory(){
     const current=workspaceSnapshot();
     if(current){const k=META_PREFIX+current.id, old=gmRead(k,null);if(!old||old.title!==current.title||old.url!==current.url||old.state!==current.state)gmWrite(k,current);}
@@ -1079,16 +1080,62 @@ const factories={
   const BRAIN_SVG='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="'+BRAIN_PATH+'"/></svg>';
   const INBOX_PREFIX='cg-tab-inbox-processed-v1:', INBOX_ENABLED='cg-tab-inbox-enabled-v1';
   const INBOX_ROOTS='#stage-sidebar,#stage-slideover-sidebar,[data-testid="sidebar"],nav[aria-label="Chat history" i],nav[aria-label="История чатов" i]';
-  let inboxMode='inbox', inboxError='';
+  const INBOX_SECTIONS='cg-tab-inbox-sections-v2';
+  let inboxError='';
   const inboxRows=new Map(), inboxBars=new Map(), inboxWrappers=new Set();
   const validInboxId=id=>typeof id==='string'&&/^[A-Za-z0-9_-]{1,160}$/.test(id);
+  const MANUAL_STATUSES=['viewed','done','awaiting','action','idle'];
+  const STATUS_CHOICES=[['auto','Автоматически'],['viewed','Прочитано'],['done','Прочитать'],['awaiting','Ждёт действия'],['action','Надо подумать'],['idle','Без отметки']];
   function inboxId(link){try{const u=new URL(link.getAttribute('href'),location.origin);const id=u.origin===location.origin?u.pathname.match(/\/c\/([A-Za-z0-9_-]{1,160})\/?$/)?.[1]:null;return validInboxId(id)?id:null;}catch(_){return null;}}
-  function inboxRecord(id){if(!validInboxId(id))return null;const v=gmRead(INBOX_PREFIX+id,null);return v?.done===true?v:null;}
-  function setInboxDone(id,done){
-    if(!validInboxId(id))return false;
-    const ok=gmWrite(INBOX_PREFIX+id,{done:!!done,at:Date.now()});inboxError=ok?'':'Не удалось сохранить отметку. Повтори действие.';renderInbox();return ok;
+  function chatRecord(id){if(!validInboxId(id))return {};const v=gmRead(INBOX_PREFIX+id,null);return v&&typeof v==='object'?v:{};}
+  function inboxRecord(id){const v=chatRecord(id);return v.done===true?v:null;}
+  function manualStatus(id){const v=chatRecord(id);return MANUAL_STATUSES.includes(v.manual)?v.manual:!Object.hasOwn(v,'manual')&&v.done===true?'viewed':null;}
+  function remoteRunning(id){return !!id&&!!tabInventory?.some(t=>t.id===id&&t.state==='running'&&t.instance!==TAB_ID);}
+  function displayStatus(){const id=currentChat();return state==='running'||remoteRunning(id)?'running':manualStatus(id)||(savedAction()?'action':state);}
+  function safeChatMeta(id,meta={}){
+    const title=typeof meta?.title==='string'?meta.title.trim().slice(0,200):'';
+    let url='';try{const u=new URL(meta?.url||'',location.origin);if(u.origin===location.origin&&inboxId({getAttribute:()=>u.href})===id)url=u.href;}catch(_){}
+    return {title,url};
   }
-  function returnInbox(id){if(inboxRecord(id))return setInboxDone(id,false);return false;}
+  function chatMeta(id,meta){
+    const stored=chatRecord(id),known=gmRead(META_PREFIX+id,{}),live=tabInventory?.find(t=>t.id===id);
+    const sources=[meta,stored,live,known].map(m=>safeChatMeta(id,m));
+    return {title:sources.find(m=>m.title)?.title||'Чат '+id,url:sources.find(m=>m.url)?.url||location.origin+'/c/'+encodeURIComponent(id)};
+  }
+  function knownArchiveIds(){
+    try{return typeof GM_listValues==='function'?GM_listValues().filter(k=>k.startsWith(INBOX_PREFIX)).map(k=>k.slice(INBOX_PREFIX.length)).filter(id=>validInboxId(id)&&inboxRecord(id)):[];}catch(_){return [];}
+  }
+  function archiveSections(){const v=gmRead(INBOX_SECTIONS,{});return {active:v?.active!==false,processed:v?.processed!==false};}
+  function setInboxDone(id,done,meta){
+    if(!validInboxId(id))return false;
+    const old=chatRecord(id), next={...old,done:!!done,at:Date.now(),...chatMeta(id,meta)};
+    if(done)next.manual='viewed';else if(old.done===true&&!Object.hasOwn(old,'manual'))next.manual='viewed';
+    const ok=gmWrite(INBOX_PREFIX+id,next);inboxError=ok?'':'Не удалось сохранить отметку. Повтори действие.';
+    if(ok){render();refreshTabControls();}renderInbox();renderTasks(true);return ok;
+  }
+  function returnInbox(id){
+    if(!validInboxId(id))return false;
+    const old=chatRecord(id);if(!old.done&&!manualStatus(id))return false;
+    const ok=gmWrite(INBOX_PREFIX+id,{...old,done:false,manual:null,at:Date.now()});
+    if(ok){renderInbox();renderTasks();}return ok;
+  }
+  function chatBusy(id){
+    if(id===currentChat()){const p=currentPair();return state==='running'||remoteRunning(id)||!!stopButton()||!!streaming(p.assistant);}
+    return remoteRunning(id);
+  }
+  function setManualStatus(id,value){
+    if(!validInboxId(id)||!STATUS_CHOICES.some(x=>x[0]===value)||chatBusy(id))return false;
+    if(value==='auto'&&savedAction('/c/'+id)&&!storeAction(false,'/c/'+id))return false;
+    const old=chatRecord(id),next={...old,manual:value==='auto'?null:value};
+    if(!gmWrite(INBOX_PREFIX+id,next))return false;
+    if(id===currentChat())reconcileLegacyAction();
+    render();refreshTabControls();renderInbox();renderTasks(true);return true;
+  }
+  function reconcileLegacyAction(){
+    if(state==='action'&&!savedAction()&&!manualStatus(currentChat())){
+      const p=currentPair();state=p.matching&&p.ready&&waitingMarker(p.assistant?.el)?'awaiting':'viewed';
+    }
+  }
   function inboxAttr(el,key,value){if(el.getAttribute(key)!==value)el.setAttribute(key,value);}
   function inboxText(el,value){if(el.textContent!==value)el.textContent=value;}
   function removeInboxRow(link,entry){
@@ -1097,7 +1144,7 @@ const factories={
   }
   function clearInbox(){
     for(const [link,entry] of inboxRows)removeInboxRow(link,entry);
-    for(const bar of inboxBars.values())bar.el.remove();inboxBars.clear();
+    for(const bar of inboxBars.values()){bar.el.remove();bar.archive.remove();}inboxBars.clear();
     for(const wrapper of inboxWrappers)wrapper.removeAttribute('data-cg-inbox-wrapper-hidden');inboxWrappers.clear();
     document.getElementById('cg-tab-inbox-style')?.remove();
   }
@@ -1105,28 +1152,62 @@ const factories={
     if(document.getElementById('cg-tab-inbox-style'))return;
     const style=document.createElement('style');style.id='cg-tab-inbox-style';
     style.textContent='[data-cg-inbox-toolbar]{display:flex;flex-wrap:wrap;align-items:center;gap:3px;padding:4px 8px;flex:none;color:var(--text-primary,CanvasText);font:12px/1.35 system-ui,sans-serif}[data-cg-inbox-toolbar] button{border:0;border-radius:6px;padding:5px 6px;background:transparent;color:inherit;cursor:pointer;font:inherit;white-space:nowrap}[data-cg-inbox-toolbar] button:hover,[data-cg-inbox-toolbar] button[aria-pressed=true],[data-cg-inbox-check]:hover{background:color-mix(in srgb,currentColor 10%,transparent)}[data-cg-inbox-toolbar] button:focus-visible,[data-cg-inbox-check]:focus-visible{outline:2px solid currentColor;outline-offset:1px}[data-cg-inbox-summary]{width:100%;font-size:11px;color:var(--text-secondary,GrayText);padding:0 6px}[data-cg-inbox-check]{position:absolute;z-index:2;margin:4px 0 0 4px;width:24px;height:24px;border:0;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;background:transparent;color:var(--text-secondary,GrayText);cursor:pointer;padding:3px}[data-cg-inbox-check] svg,[data-cg-inbox-status] svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}[data-cg-inbox-check][aria-checked=false] path{display:none}a[data-cg-inbox-row]{padding-inline-start:32px!important}a[data-cg-inbox-processed=true]{text-decoration:line-through;color:var(--text-secondary,GrayText)}[data-cg-inbox-hidden=true],[data-cg-inbox-wrapper-hidden=true]{display:none!important}[data-cg-inbox-status]{display:inline-flex;align-items:center;justify-content:center;flex:none;color:var(--text-secondary,GrayText);width:16px;height:16px;margin-inline-start:4px;pointer-events:none}';
+    style.textContent+='[data-cg-inbox-section]{width:100%;display:flex;align-items:center;gap:6px;border:0;border-radius:6px;background:transparent;color:inherit;padding:6px 8px;font:inherit;font-weight:600;cursor:pointer;text-align:start}[data-cg-inbox-section]:hover{background:color-mix(in srgb,currentColor 8%,transparent)}[data-cg-inbox-section] svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.75;flex:none}[data-cg-inbox-section][aria-expanded=false] svg{transform:rotate(-90deg)}[data-cg-inbox-archive]{padding:4px 8px;flex:none;color:var(--text-primary,CanvasText);font:12px/1.35 system-ui,sans-serif}[data-cg-inbox-archive] [hidden]{display:none!important}[data-cg-inbox-archive-row]{display:flex;align-items:center;gap:4px;min-height:32px;padding:2px 4px}[data-cg-inbox-archive-row] a{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text-secondary,GrayText);text-decoration:line-through}[data-cg-inbox-archive-row] button{border:0;background:transparent;color:inherit;cursor:pointer;padding:4px;display:inline-flex;align-items:center}[data-cg-inbox-archive-row] button:hover{background:color-mix(in srgb,currentColor 8%,transparent)}[data-cg-inbox-archive-row] button svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.75}[data-cg-inbox-archive-row] button:focus-visible{outline:2px solid currentColor}[data-cg-inbox-empty]{padding:6px 8px;color:var(--text-secondary,GrayText)}';
     (document.head||root).append(style);
   }
   const INBOX_STATUS_PATHS={running:'M12 6v6l4 2 M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20',awaiting:'M12 7v6m0 4h.01 M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20',action:BRAIN_PATH,done:'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20 M7 12l3 3 7-7',viewed:'M2 12s4-6 10-6 10 6 10 6-4 6-10 6-10-6-10-6m10-3a3 3 0 1 0 0 6 3 3 0 0 0 0-6',stopped:'M9 5v14m6-14v14'};
   function inboxStatus(id){
-    if(id===currentChat())return state;
+    if(id===currentChat())return displayStatus();
+    if(chatBusy(id))return 'running';
+    const manual=manualStatus(id);if(manual)return manual;
     if(savedAction('/c/'+id))return 'action';
     const live=tabInventory?.find(t=>t.id===id);
-    if(live)return live.state;
-    const s=gmRead(META_PREFIX+id,null)?.state;
-    return s==='running'||s==='action'?'idle':s;
+    const s=live?.state||gmRead(META_PREFIX+id,null)?.state;
+    return s==='running'||s==='action'?'idle':s||'idle';
   }
-  function inboxBar(side){
+  function statusSvg(s){const path=INBOX_STATUS_PATHS[s]||'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20';return '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="'+path+'"/></svg>';}
+  function updateStatusButton(b,id){
+    const s=inboxStatus(id),label=STATUS_LABELS[s]||'Без отметки';
+    if(b.getAttribute('data-state')!==s){b.innerHTML=statusSvg(s);b.setAttribute('data-state',s);b.style.color=ICON_COLORS[s]||'';}
+    const text='Изменить статус: '+label;inboxAttr(b,'title',text);inboxAttr(b,'aria-label',text);inboxAttr(b,'data-cg-status-id',id||'');b.disabled=!validInboxId(id)||chatBusy(id);
+  }
+  let statusPicker=null;
+  function openStatusPicker(id){
+    if(!validInboxId(id)||chatBusy(id))return;
+    statusPicker?.remove();const host=document.createElement('div');host.id='cg-tab-status-picker';statusPicker=host;
+    const sh=host.attachShadow({mode:'open'});sh.innerHTML='<style>:host{position:fixed;inset:0;z-index:2147483647;font:14px/1.4 system-ui,sans-serif;color:var(--text-primary,CanvasText);color-scheme:light dark}.back{position:absolute;inset:0;background:#0005;display:grid;place-items:center}.panel{width:min(320px,calc(100vw - 32px));background:var(--main-surface-primary,Canvas);border:1px solid #8885;border-radius:12px;padding:12px;box-shadow:0 12px 35px #0003}.option{display:flex;align-items:center;gap:10px;width:100%;padding:8px;border:0;border-radius:6px;background:transparent;color:inherit;font:inherit;text-align:start;cursor:pointer}.option:hover,.option[aria-pressed=true]{background:color-mix(in srgb,currentColor 9%,transparent)}.option:focus-visible{outline:2px solid currentColor}.option svg{width:18px;height:18px;flex:none}header{font-weight:600;padding:6px 8px}.hint{font-size:12px;opacity:.7;padding:6px 8px}</style><div class="back"><section class="panel" role="dialog" aria-modal="true" aria-label="Изменить статус"><header>Статус чата</header><div class="hint">Ручная отметка действует до новой генерации.</div><div class="options"></div><div class="hint" role="status"></div></section></div>';
+    const focus=document.activeElement;const close=()=>{host.remove();if(statusPicker===host)statusPicker=null;focus?.focus?.();};
+    for(const [value,label] of STATUS_CHOICES){const b=document.createElement('button');b.type='button';b.className='option';b.dataset.value=value;b.setAttribute('aria-pressed',String((manualStatus(id)||'auto')===value));const icon=document.createElement('span');icon.style.color=ICON_COLORS[value]||'';icon.innerHTML=statusSvg(value);const txt=document.createElement('span');txt.textContent=label;b.append(icon,txt);b.onclick=()=>{if(setManualStatus(id,value))close();else sh.querySelector('[role=status]').textContent='Не удалось изменить статус. Проверь, что генерация завершена.';};sh.querySelector('.options').append(b);}
+    sh.querySelector('.back').onclick=e=>{if(e.target===sh.querySelector('.back'))close();};sh.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();close();}});root.append(host);sh.querySelector('[aria-pressed=true]')?.focus();
+  }
+  function nativeInboxLinks(side){return [...side.querySelectorAll('a[href]')].filter(a=>!a.closest('[data-cg-inbox-archive]')).map(link=>({link,id:inboxId(link)})).filter(x=>x.id);}
+  function inboxContainer(side,links){
+    if(!links.length)return inboxBars.get(side)?.el.parentElement||side;
+    let parent=links[0].link.parentElement;
+    while(parent&&parent!==side&&!links.every(x=>parent.contains(x.link)))parent=parent.parentElement;
+    if(parent&&links.length===1&&parent!==side&&parent.parentElement&&side.contains(parent.parentElement))parent=parent.parentElement;
+    return parent&&side.contains(parent)?parent:side;
+  }
+  function inboxBar(side,container){
     let bar=inboxBars.get(side);
-    if(bar?.el.isConnected&&bar.el.parentElement===side)return bar;
-    bar?.el.remove();
-    const el=document.createElement('div');el.setAttribute('data-cg-inbox-toolbar','');el.setAttribute('role','group');el.setAttribute('aria-label','Инбокс чатов');
-    const buttons={};
-    for(const [mode,label] of [['inbox','Входящие'],['processed','Обработанные'],['all','Все']]){
-      const b=document.createElement('button');b.type='button';b.textContent=label;b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();inboxMode=mode;renderInbox();});el.append(b);buttons[mode]=b;
+    if(!bar){
+      const el=document.createElement('div');el.setAttribute('data-cg-inbox-toolbar','');
+      const archive=document.createElement('section');archive.setAttribute('data-cg-inbox-archive','');
+      const makeHeader=key=>{const b=document.createElement('button');b.type='button';b.setAttribute('data-cg-inbox-section',key);b.innerHTML='<svg aria-hidden="true" viewBox="0 0 16 16"><path d="m4 6 4 4 4-4"/></svg><span></span>';b.onclick=()=>{const v=archiveSections();if(gmWrite(INBOX_SECTIONS,{...v,[key]:!v[key]}))renderInbox();};return b;};
+      const active=makeHeader('active'),processed=makeHeader('processed'),summary=document.createElement('span'),list=document.createElement('div');summary.setAttribute('data-cg-inbox-summary','');summary.setAttribute('role','status');list.setAttribute('data-cg-inbox-archive-list','');el.append(active,summary);archive.append(processed,list);bar={el,archive,active,processed,summary,list,signature:''};inboxBars.set(side,bar);
     }
-    const summary=document.createElement('span');summary.setAttribute('data-cg-inbox-summary','');summary.setAttribute('role','status');el.append(summary);side.prepend(el);
-    bar={el,buttons,summary};inboxBars.set(side,bar);return bar;
+    if(bar.el.parentElement!==container)container.prepend(bar.el);
+    if(bar.archive.parentElement!==container)container.append(bar.archive);
+    return bar;
+  }
+  function renderArchive(bar,records,expanded){
+    const sig=JSON.stringify(records.map(r=>[r.id,r.title,r.url,r.status]));
+    if(bar.signature!==sig){
+      bar.signature=sig;const children=[];
+      for(const r of records){const row=document.createElement('div');row.setAttribute('data-cg-inbox-archive-row',r.id);const check=document.createElement('button');check.type='button';check.setAttribute('role','checkbox');check.setAttribute('aria-checked','true');check.setAttribute('data-cg-inbox-archive-check',r.id);check.title='Вернуть в активные чаты';check.setAttribute('aria-label',check.title+': '+r.title);check.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="m7 12 3 3 7-7"/></svg>';check.onclick=()=>setInboxDone(r.id,false);const a=document.createElement('a');a.href=r.url;a.textContent=r.title;a.title=r.title;const b=document.createElement('button');b.type='button';updateStatusButton(b,r.id);b.onclick=()=>openStatusPicker(r.id);row.append(check,a,b);children.push(row);}
+      if(!children.length){const empty=document.createElement('div');empty.setAttribute('data-cg-inbox-empty','');empty.textContent='Нет отработанных чатов';children.push(empty);}bar.list.replaceChildren(...children);
+    }
+    if(bar.list.hidden===expanded)bar.list.hidden=!expanded;
   }
   // A row wrapper may also contain its native contextual menu. Do not hide a
   // container that includes another chat, a section heading or unrelated controls.
@@ -1153,45 +1234,35 @@ const factories={
   function renderInbox(){try{if(inboxError.startsWith('Инбокс: '))inboxError='';renderInboxImpl();}catch(e){inboxError='Инбокс: '+String(e?.message||e);try{clearInbox();}catch(_){} }}
   function renderInboxImpl(){
     if(gmRead(INBOX_ENABLED,true)===false){clearInbox();return;}
-    const sides=[...document.querySelectorAll(INBOX_ROOTS)].filter(side=>[...side.querySelectorAll('a[href]')].some(inboxId));
+    const allSides=[...document.querySelectorAll(INBOX_ROOTS)];
+    const sides=allSides.filter(side=>nativeInboxLinks(side).length||inboxBars.has(side)||side.matches('nav[aria-label="Chat history" i],nav[aria-label="История чатов" i]'));
+    const archivedIds=knownArchiveIds();if(!sides.length&&archivedIds.length&&allSides.length)sides.push(allSides[0]);
     const roots=sides.filter(side=>!sides.some(other=>other!==side&&side.contains(other)));
-    const found=new Set(), wrappers=new Set(), records=new Map(), statuses=new Map();
-    for(const [side,bar] of inboxBars)if(!roots.includes(side)){bar.el.remove();inboxBars.delete(side);}
+    const found=new Set(),wrappers=new Set(),sections=archiveSections();
+    for(const [side,bar] of inboxBars)if(!roots.includes(side)){bar.el.remove();bar.archive.remove();inboxBars.delete(side);}
     if(roots.length)inboxStyle();
     for(const side of roots){
-      const links=[...side.querySelectorAll('a[href]')].map(link=>({link,id:inboxId(link)})).filter(x=>x.id);
-      const ids=new Set(links.map(x=>x.id));let doneCount=0;
-      for(const id of ids){if(!records.has(id))records.set(id,!!inboxRecord(id));if(records.get(id))doneCount++;}
-      const bar=inboxBar(side);
-      for(const [mode,b] of Object.entries(bar.buttons)){
-        const n=mode==='inbox'?ids.size-doneCount:mode==='processed'?doneCount:ids.size;
-        inboxText(b,(mode==='inbox'?'Входящие':mode==='processed'?'Обработанные':'Все')+' '+n);inboxAttr(b,'aria-pressed',String(mode===inboxMode));
-      }
-      inboxText(bar.summary,inboxError||(inboxMode==='inbox'&&ids.size===doneCount?'Среди загруженных чатов входящих нет.':'Счётчики по загруженным чатам.'));
+      const links=nativeInboxLinks(side),ids=new Set(links.map(x=>x.id)),records=new Map(),archives=new Map();
+      for(const id of archivedIds){const r=inboxRecord(id);if(r)archives.set(id,{id,...chatMeta(id),at:r.at||0,status:inboxStatus(id)});}
+      for(const {link,id} of links){const r=inboxRecord(id);records.set(id,!!r);if(r){const meta=chatMeta(id,{title:link.textContent.trim(),url:link.href});archives.set(id,{id,...meta,at:r.at||0,status:inboxStatus(id)});if(r.title!==meta.title||r.url!==meta.url)gmWrite(INBOX_PREFIX+id,{...r,...meta});}}
+      const bar=inboxBar(side,inboxContainer(side,links));
+      inboxText(bar.active.querySelector('span'),'Активные чаты '+[...ids].filter(id=>!records.get(id)).length);inboxAttr(bar.active,'aria-expanded',String(sections.active));
+      inboxText(bar.processed.querySelector('span'),'Отработано '+archives.size);inboxAttr(bar.processed,'aria-expanded',String(sections.processed));
+      inboxText(bar.summary,inboxError||([...ids].every(id=>records.get(id))?'Нет загруженных активных чатов.':'Счётчик активных — по загруженным чатам.'));
       for(const {link,id} of links){
         found.add(link);let entry=inboxRows.get(link);
         if(!entry){
-          const check=document.createElement('button');check.type='button';check.setAttribute('data-cg-inbox-check','');check.setAttribute('role','checkbox');
-          check.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="m7 12 3 3 7-7"/></svg>';
-          check.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();const cid=check.getAttribute('data-cg-inbox-id');if(validInboxId(cid))setInboxDone(cid,!inboxRecord(cid));});
-          entry={check,badge:null};inboxRows.set(link,entry);
+          const check=document.createElement('button');check.type='button';check.setAttribute('data-cg-inbox-check','');check.setAttribute('role','checkbox');check.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="m7 12 3 3 7-7"/></svg>';
+          check.onclick=e=>{e.preventDefault();e.stopPropagation();const cid=check.getAttribute('data-cg-inbox-id');if(validInboxId(cid))setInboxDone(cid,!inboxRecord(cid),{title:link.textContent.trim(),url:link.href});};entry={check,badge:null};inboxRows.set(link,entry);
         }
         if(entry.check.nextElementSibling!==link)link.before(entry.check);
-        const done=records.get(id),hide=inboxMode==='inbox'?done:inboxMode==='processed'?!done:false;
+        const done=records.get(id),hide=done||!sections.active;
         inboxAttr(link,'data-cg-inbox-row','');inboxAttr(link,'data-cg-inbox-processed',String(done));inboxAttr(link,'data-cg-inbox-hidden',String(hide));
-        inboxAttr(entry.check,'data-cg-inbox-id',id);inboxAttr(entry.check,'data-cg-inbox-hidden',String(hide));inboxAttr(entry.check,'aria-checked',String(done));
-        const label=done?'Вернуть чат во входящие':'Отметить чат обработанным';inboxAttr(entry.check,'title',label);inboxAttr(entry.check,'aria-label',label+': '+(link.textContent||'').trim().slice(0,180));
-        const parent=inboxRowWrapper(link,entry,side);
-        if(hide&&parent)wrappers.add(parent);
-        if(!statuses.has(id))statuses.set(id,inboxStatus(id));const s=statuses.get(id),path=INBOX_STATUS_PATHS[s];
-        if(path){
-          if(!entry.badge){entry.badge=document.createElement('span');entry.badge.setAttribute('data-cg-inbox-status','');entry.badge.setAttribute('role','img');}
-          if(entry.badge.parentElement!==link)link.append(entry.badge);
-          if(entry.badge.getAttribute('data-state')!==s){entry.badge.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+path+'"/></svg>';entry.badge.setAttribute('data-state',s);}
-          const statusLabel=(id===currentChat()?'':'Последний известный статус: ')+(STATUS_LABELS[s]||s);
-          inboxAttr(entry.badge,'aria-label',statusLabel);inboxAttr(entry.badge,'title',statusLabel);
-        }else if(entry.badge){entry.badge.remove();entry.badge=null;}
+        inboxAttr(entry.check,'data-cg-inbox-id',id);inboxAttr(entry.check,'data-cg-inbox-hidden',String(hide));inboxAttr(entry.check,'aria-checked',String(done));inboxAttr(entry.check,'title','Отметить чат отработанным');inboxAttr(entry.check,'aria-label','Отметить чат отработанным: '+link.textContent.trim().slice(0,180));
+        const parent=inboxRowWrapper(link,entry,side);if(hide&&parent)wrappers.add(parent);
+        const st=inboxStatus(id);if(INBOX_STATUS_PATHS[st]){if(!entry.badge){entry.badge=document.createElement('span');entry.badge.setAttribute('data-cg-inbox-status','');entry.badge.setAttribute('role','img');}if(entry.badge.parentElement!==link)link.append(entry.badge);if(entry.badge.getAttribute('data-state')!==st){entry.badge.innerHTML=statusSvg(st);entry.badge.setAttribute('data-state',st);entry.badge.style.color=ICON_COLORS[st]||'';}inboxAttr(entry.badge,'aria-label',STATUS_LABELS[st]);inboxAttr(entry.badge,'title',STATUS_LABELS[st]);}else if(entry.badge){entry.badge.remove();entry.badge=null;}
       }
+      renderArchive(bar,[...archives.values()].sort((a,b)=>b.at-a.at||a.title.localeCompare(b.title,'ru')),sections.processed);
     }
     for(const [link,entry] of inboxRows)if(!found.has(link))removeInboxRow(link,entry);
     for(const parent of inboxWrappers)if(!wrappers.has(parent)){parent.removeAttribute('data-cg-inbox-wrapper-hidden');inboxWrappers.delete(parent);}
@@ -1255,15 +1326,16 @@ const factories={
     const current=workspaceSnapshot();const rows=new Map();
     for(const t of tabInventory||[])rows.set(t.id,{...t,open:true});if(current)rows.set(current.id,{...current,open:true});
     if(typeof GM_listValues==='function')for(const k of GM_listValues()){if(!k.startsWith(TODO_PREFIX))continue;const id=k.slice(TODO_PREFIX.length),todo=loadTodo(id);if(!rows.has(id)&&(todo.text.trim()||todo.history.length)){const meta=gmRead(META_PREFIX+id,{});rows.set(id,{...meta,id,title:meta?.title||'Чат',url:meta?.url||location.origin+'/c/'+encodeURIComponent(id),open:false});}}
-    const all=[...rows.values()].map(t=>({...t,todo:loadTodo(t.id)})).sort((a,b)=>Number(b.id===current?.id)-Number(a.id===current?.id)||Number(b.open)-Number(a.open)||a.title.localeCompare(b.title,'ru'));const archived=all.filter(t=>!t.open&&!t.todo.text.trim());const sorted=all.filter(t=>t.open||t.todo.text.trim()||showClosedHistory);
-    const signature=JSON.stringify([historyId,showClosedHistory,archived.length,tabInventory!==null,sorted.map(({id,title,url,state,open,todo})=>[id,title,url,state,open,todo])]);if(!force&&signature===todoSignature)return;todoSignature=signature;
+    for(const id of knownArchiveIds())if(!rows.has(id))rows.set(id,{id,...chatMeta(id),open:false});
+    const all=[...rows.values()].map(t=>({...t,state:inboxStatus(t.id),processed:!!inboxRecord(t.id),todo:loadTodo(t.id)})).sort((a,b)=>Number(a.processed)-Number(b.processed)||Number(b.open)-Number(a.open)||Number(b.id===current?.id)-Number(a.id===current?.id)||a.title.localeCompare(b.title,'ru'));const archived=all.filter(t=>t.processed||(!t.open&&!t.todo.text.trim()));const sorted=all.filter(t=>!archived.includes(t)||showClosedHistory);
+    const signature=JSON.stringify([historyId,showClosedHistory,archived.length,tabInventory!==null,sorted.map(({id,title,url,state,open,todo,processed})=>[id,title,url,state,open,todo,processed])]);if(!force&&signature===todoSignature)return;todoSignature=signature;
     const make=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e;};
-    const head=make('div','task-heading');head.append(make('strong','','Задачи по чатам'),make('span','task-count',String(all.filter(t=>t.todo.text.trim()).length)));const table=make('table','task-table');const tr=make('tr');tr.append(make('th','','Чат'),make('th','','Следующее действие'));const th=make('thead');th.append(tr);table.append(th);const body=make('tbody');table.append(body);const notice=make('div','task-notice');notice.setAttribute('role','status');
-    let closedHeading=false;for(const t of sorted){if(!t.open&&!closedHeading){const hr=make('tr'),hc=make('td','task-muted','Закрытые чаты');hc.colSpan=2;hr.append(hc);body.append(hr);closedHeading=true;}const row=make('tr'),left=make('td'),right=make('td'),title=make('div','task-name',t.title);title.title=t.title;left.append(title);if(!t.open)left.append(make('span','task-muted',tabInventory===null?'Сохранённый чат':'Закрытая вкладка'));
-      const actions=make('div','task-actions'),hist=make('button','task-icon');hist.type='button';hist.textContent='▤';hist.title='История задач'+(t.todo.history.length?' ('+t.todo.history.length+')':'');hist.setAttribute('aria-label',hist.title);hist.setAttribute('aria-expanded',String(historyId===t.id));hist.onclick=()=>{historyId=historyId===t.id?null:t.id;renderTasks(true);};actions.append(hist);
+    const head=make('div','task-heading');head.append(make('strong','','Задачи по чатам'),make('span','task-count',String(all.filter(t=>!t.processed&&t.todo.text.trim()).length)));const table=make('table','task-table');const tr=make('tr');tr.append(make('th','','Чат'),make('th','','Следующее действие'));const th=make('thead');th.append(tr);table.append(th);const body=make('tbody');table.append(body);const notice=make('div','task-notice');notice.setAttribute('role','status');
+    let group='';for(const t of sorted){const nextGroup=t.processed?'Отработано':!t.open?'Закрытые вкладки':'';if(nextGroup!==group&&nextGroup){const hr=make('tr'),hc=make('td','task-muted',nextGroup);hc.colSpan=2;hr.append(hc);body.append(hr);}group=nextGroup;const row=make('tr'),left=make('td'),right=make('td'),title=make('div','task-name',t.title);title.title=t.title;left.append(title);if(!t.open)left.append(make('span','task-muted',tabInventory===null?'Сохранённый чат':'Закрытая вкладка'));
+      const actions=make('div','task-actions'),hist=make('button','task-icon');hist.type='button';hist.textContent='▤';hist.title='История задач'+(t.todo.history.length?' ('+t.todo.history.length+')':'');hist.setAttribute('aria-label',hist.title);hist.setAttribute('aria-expanded',String(historyId===t.id));hist.onclick=()=>{historyId=historyId===t.id?null:t.id;renderTasks(true);};actions.append(hist);const statusButton=make('button','task-icon');statusButton.type='button';updateStatusButton(statusButton,t.id);statusButton.onclick=()=>openStatusPicker(t.id);const finish=make('button','task-icon');finish.type='button';finish.setAttribute('data-cg-task-archive',t.id);finish.setAttribute('aria-pressed',String(t.processed));finish.title=t.processed?'Вернуть чат в активные':'Закрыть чат (Отработано)';finish.setAttribute('aria-label',finish.title+': '+t.title);finish.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/>'+(t.processed?'<path d="m7 12 3 3 7-7"/>':'')+'</svg>';finish.onclick=()=>{if(!setInboxDone(t.id,!t.processed,t))notice.textContent='Не удалось изменить отметку чата.';};actions.append(statusButton,finish);
       try{const u=new URL(t.url,location.origin);if(u.origin===location.origin&&chatId(u.pathname)===t.id){const link=make('a','task-icon','↗');link.href=u.href;link.target='_blank';link.rel='noopener';link.title='Открыть чат в новой вкладке';link.setAttribute('aria-label',link.title);actions.append(link);}}catch(_){}left.append(actions);
       const field=make('div','task-field'),check=make('input');check.type='checkbox';check.setAttribute('aria-label','Завершить задачу: '+t.title);check.disabled=!t.todo.text.trim();const input=make('input');input.type='text';input.placeholder='Следующее действие…';input.value=t.todo.text;input.setAttribute('aria-label','Задача: '+t.title);let rev=t.todo.rev;
-      input.addEventListener('input',()=>{if(!gmRead(META_PREFIX+t.id,null)&&t.url)gmWrite(META_PREFIX+t.id,{id:t.id,title:t.title,url:t.url,state:t.state||'idle'});const saved=saveTodo(t.id,input.value,rev);if(saved){rev=saved.rev;t.todo=saved;check.disabled=!saved.text.trim();head.querySelector('.task-count').textContent=String(all.filter(r=>r.todo.text.trim()).length);notice.textContent='';}else{notice.textContent='Задача изменилась в другой вкладке. Скопируй свой текст перед обновлением.';check.disabled=true;}});
+      input.addEventListener('input',()=>{if(!gmRead(META_PREFIX+t.id,null)&&t.url)gmWrite(META_PREFIX+t.id,{id:t.id,title:t.title,url:t.url,state:t.state||'idle'});const saved=saveTodo(t.id,input.value,rev);if(saved){rev=saved.rev;t.todo=saved;check.disabled=!saved.text.trim();head.querySelector('.task-count').textContent=String(all.filter(r=>!r.processed&&r.todo.text.trim()).length);notice.textContent='';}else{notice.textContent='Задача изменилась в другой вкладке. Скопируй свой текст перед обновлением.';check.disabled=true;}});
       check.addEventListener('change',()=>{const saved=saveTodo(t.id,'',rev,true);if(!saved){check.checked=false;notice.textContent='Задача изменилась в другой вкладке.';return;}renderTasks(true);taskBox.querySelectorAll('input[type=text]')[sorted.indexOf(t)]?.focus();});field.append(check,input);right.append(field);row.append(left,right);body.append(row);
       if(historyId===t.id){const rr=make('tr'),td=make('td','task-history');td.colSpan=2;if(!t.todo.history.length)td.append(make('div','task-muted','Нет завершённых задач'));for(const [index,h] of t.todo.history.entries()){
         const item=make('div','task-history-item'),label=make('span','task-history-text','✓ '+String(h?.text||''));if(h?.at)label.title=new Date(h.at).toLocaleString('ru-RU');
@@ -1280,7 +1352,7 @@ const factories={
         item.append(label,undo,del);td.append(item);
       }rr.append(td);body.append(rr);}
     }
-    taskContent.replaceChildren(head,table,notice);if(archived.length){const archive=make('button','task-archive',`${showClosedHistory?'Скрыть':'Показать'} историю закрытых (${archived.length})`);archive.type='button';archive.setAttribute('aria-expanded',String(showClosedHistory));archive.onclick=()=>{showClosedHistory=!showClosedHistory;if(!showClosedHistory&&archived.some(t=>t.id===historyId))historyId=null;renderTasks(true);};taskContent.append(archive);}if(tabInventory===null)taskContent.append(make('div','task-muted','Список открытых вкладок пока недоступен; показаны текущий чат и сохранённые задачи.'));
+    taskContent.replaceChildren(head,table,notice);if(archived.length){const archive=make('button','task-archive',`${showClosedHistory?'Скрыть':'Показать'} отработанные и закрытые (${archived.length})`);archive.type='button';archive.setAttribute('aria-expanded',String(showClosedHistory));archive.onclick=()=>{showClosedHistory=!showClosedHistory;if(!showClosedHistory&&archived.some(t=>t.id===historyId))historyId=null;renderTasks(true);};taskContent.append(archive);}if(tabInventory===null)taskContent.append(make('div','task-muted','Список открытых вкладок пока недоступен; показаны текущий чат и сохранённые задачи.'));
   }
   function syncTaskExpansion(){if(!taskBox)return;
     // Auto-open only when the left gutter is wide enough. A user's explicit choice wins.
@@ -1293,18 +1365,20 @@ const factories={
       actionControl=document.createElement('div');actionControl.id='cg-tab-action-control';
       const sh=actionControl.attachShadow({mode:'open'});
       sh.innerHTML=`<style>
-      :host{position:fixed;top:54px;left:16px;display:block;z-index:2147483001;pointer-events:none;color-scheme:light dark;font:13px/1.35 system-ui,sans-serif;color:var(--text-primary,CanvasText)}*{box-sizing:border-box}[hidden]{display:none!important}.workspace-bar{display:flex;align-items:center;gap:3px;flex-wrap:wrap;width:max-content;max-width:calc(100vw - 16px);pointer-events:auto}button,a.task-icon{border:0;background:transparent;color:inherit;font:inherit;border-radius:8px;cursor:pointer;min-height:32px;min-width:32px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;padding:4px 7px;white-space:nowrap}button:hover,a.task-icon:hover{background:color-mix(in srgb,currentColor 8%,transparent)}button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #6489DA;outline-offset:2px}button:disabled{opacity:.42;cursor:default}button[aria-pressed=true]{background:color-mix(in srgb,#A21CAF 12%,transparent);color:var(--text-primary,CanvasText)}.workspace-bar svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}.grip{cursor:grab;touch-action:none;opacity:.65}.task-box{pointer-events:auto;background:var(--main-surface-primary,Canvas);color:var(--text-primary,CanvasText);width:min(360px,calc(100vw - 16px));max-width:calc(100vw - 16px);max-height:var(--task-max-height,calc(100vh - 100px));display:flex;flex-direction:column;overflow:hidden;border-radius:12px;box-shadow:0 6px 24px #0002,0 0 0 1px #8882;margin-top:8px;padding:0}.task-content{overflow:auto;min-height:0;flex:1;padding:12px}.task-resize{align-self:flex-end;min-height:20px!important;min-width:24px!important;height:20px;padding:0 4px!important;cursor:nwse-resize;touch-action:none;flex:none;opacity:.65}.task-resize svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round}.task-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.task-count,.task-muted{font-size:11px;color:var(--text-secondary,GrayText)}.task-table{table-layout:fixed;width:100%;border-collapse:collapse}.task-table th{text-align:left;font-size:11px;color:var(--text-secondary,GrayText);font-weight:500;padding:5px 3px}.task-table th:first-child{width:40%}.task-table td{border-top:1px solid #8882;padding:8px 3px;vertical-align:top;overflow-wrap:anywhere}.task-name{font-weight:550;overflow-wrap:anywhere}.task-actions{display:flex;gap:2px}.task-icon{min-width:28px!important;min-height:28px!important;padding:3px!important;font-size:14px}.task-field{display:flex;gap:5px;align-items:center}.task-field input[type=checkbox]{width:24px;height:24px;flex:none;accent-color:#438528}.task-field input[type=text]{min-width:0;width:100%;border:0;border-bottom:1px solid #8884;background:transparent;color:inherit;font:inherit;padding:5px 2px}.task-field input::placeholder{color:var(--text-secondary,GrayText);opacity:1}.task-history{background:color-mix(in srgb,currentColor 4%,transparent)}.task-history-item{padding:5px;display:flex;align-items:flex-start;gap:3px}.task-history-text{flex:1;min-width:0;overflow-wrap:anywhere;padding-top:5px}.task-history-undo,.task-history-delete{flex:none}.task-history-delete:hover{color:#b91c1c}.task-notice{font-size:12px;overflow-wrap:anywhere}.task-notice:empty{display:none}.task-archive{font-size:12px;color:var(--text-secondary,GrayText);margin-top:5px}@media(max-width:520px){.task-box{margin-top:44px}}#cg-tab-settings-button{color:light-dark(#74488b,#c6a5d7)}
-      </style><div class="workspace-bar"><button type="button" class="grip" title="Переместить панель" aria-label="Переместить панель"><svg viewBox="0 0 24 24"><path d="M9 5h.01M15 5h.01M9 12h.01M15 12h.01M9 19h.01M15 19h.01" stroke-width="3"/></svg></button><button type="button" id="cg-tab-manual" aria-label="Надо подумать" aria-pressed="false">${BRAIN_SVG}</button><button id="cg-tab-settings-button" type="button" title="Настройки уведомлений" aria-label="Настройки уведомлений"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M19 5l-2 2M7 17l-2 2"/></svg></button><button id="cg-tab-rename" type="button" title="Переименовать вкладку" aria-label="Переименовать вкладку"><svg viewBox="0 0 24 24"><path d="m4 16 12-12 4 4L8 20H4zM14 6l4 4"/></svg></button><button id="cg-tab-task-toggle" type="button" title="Задачи по чатам" aria-label="Задачи по чатам" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="m3 6 2 2 3-4m-5 9 2 2 3-4m-5 9 2 2 3-4M11 6h10M11 13h10M11 20h10"/></svg></button><span id="cg-workspace-auto-slot"></span></div><section class="task-box" aria-label="Задачи по чатам" hidden><div class="task-content"></div><button type="button" class="task-resize" aria-label="Изменить размеры окна задач" title="Изменить размеры окна задач (перетащи угол или используй стрелки)"><svg viewBox="0 0 16 16"><path d="M4 13L13 4M8 13l5-5M12 13l1-1"/></svg></button></section>`;
+      :host{position:fixed;top:54px;left:16px;display:block;z-index:2147483001;pointer-events:none;color-scheme:light dark;font:13px/1.35 system-ui,sans-serif;color:var(--text-primary,CanvasText)}*{box-sizing:border-box}[hidden]{display:none!important}.workspace-bar{display:flex;align-items:center;gap:3px;flex-wrap:wrap;width:max-content;max-width:calc(100vw - 16px);pointer-events:auto}button,a.task-icon{border:0;background:transparent;color:inherit;font:inherit;border-radius:8px;cursor:pointer;min-height:32px;min-width:32px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;padding:4px 7px;white-space:nowrap}button:hover,a.task-icon:hover{background:color-mix(in srgb,currentColor 8%,transparent)}button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #6489DA;outline-offset:2px}button:disabled{opacity:.42;cursor:default}button[aria-pressed=true]{background:color-mix(in srgb,#A21CAF 12%,transparent);color:var(--text-primary,CanvasText)}.workspace-bar svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}.grip{cursor:grab;touch-action:none;opacity:.65}.task-box{pointer-events:auto;background:var(--main-surface-primary,Canvas);color:var(--text-primary,CanvasText);width:min(360px,calc(100vw - 16px));max-width:calc(100vw - 16px);max-height:var(--task-max-height,calc(100vh - 100px));display:flex;flex-direction:column;overflow:hidden;border-radius:12px;box-shadow:0 6px 24px #0002,0 0 0 1px #8882;margin-top:8px;padding:0}.task-content{overflow:auto;min-height:0;flex:1;padding:12px}.task-resize{align-self:flex-end;min-height:20px!important;min-width:24px!important;height:20px;padding:0 4px!important;cursor:nwse-resize;touch-action:none;flex:none;opacity:.65}.task-resize svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round}.task-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.task-count,.task-muted{font-size:11px;color:var(--text-secondary,GrayText)}.task-table{table-layout:fixed;width:100%;border-collapse:collapse}.task-table th{text-align:left;font-size:11px;color:var(--text-secondary,GrayText);font-weight:500;padding:5px 3px}.task-table th:first-child{width:40%}.task-table td{border-top:1px solid #8882;padding:8px 3px;vertical-align:top;overflow-wrap:anywhere}.task-name{font-weight:550;overflow-wrap:anywhere}.task-actions{display:flex;flex-wrap:wrap;gap:2px}.task-icon svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}.task-icon{min-width:28px!important;min-height:28px!important;padding:3px!important;font-size:14px}.task-field{display:flex;gap:5px;align-items:center}.task-field input[type=checkbox]{width:24px;height:24px;flex:none;accent-color:#438528}.task-field input[type=text]{min-width:0;width:100%;border:0;border-bottom:1px solid #8884;background:transparent;color:inherit;font:inherit;padding:5px 2px}.task-field input::placeholder{color:var(--text-secondary,GrayText);opacity:1}.task-history{background:color-mix(in srgb,currentColor 4%,transparent)}.task-history-item{padding:5px;display:flex;align-items:flex-start;gap:3px}.task-history-text{flex:1;min-width:0;overflow-wrap:anywhere;padding-top:5px}.task-history-undo,.task-history-delete{flex:none}.task-history-delete:hover{color:#b91c1c}.task-notice{font-size:12px;overflow-wrap:anywhere}.task-notice:empty{display:none}.task-archive{font-size:12px;color:var(--text-secondary,GrayText);margin-top:5px}@media(max-width:520px){.task-box{margin-top:44px}}#cg-tab-settings-button{color:light-dark(#74488b,#c6a5d7)}
+      </style><div class="workspace-bar"><button type="button" class="grip" title="Переместить панель" aria-label="Переместить панель"><svg viewBox="0 0 24 24"><path d="M9 5h.01M15 5h.01M9 12h.01M15 12h.01M9 19h.01M15 19h.01" stroke-width="3"/></svg></button><button type="button" id="cg-tab-manual" aria-label="Надо подумать" aria-pressed="false">${BRAIN_SVG}</button><button id="cg-tab-status-select" type="button" title="Изменить статус" aria-label="Изменить статус"></button><button id="cg-tab-settings-button" type="button" title="Настройки уведомлений" aria-label="Настройки уведомлений"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M19 5l-2 2M7 17l-2 2"/></svg></button><button id="cg-tab-rename" type="button" title="Переименовать вкладку" aria-label="Переименовать вкладку"><svg viewBox="0 0 24 24"><path d="m4 16 12-12 4 4L8 20H4zM14 6l4 4"/></svg></button><button id="cg-tab-task-toggle" type="button" title="Задачи по чатам" aria-label="Задачи по чатам" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="m3 6 2 2 3-4m-5 9 2 2 3-4m-5 9 2 2 3-4M11 6h10M11 13h10M11 20h10"/></svg></button><span id="cg-workspace-auto-slot"></span></div><section class="task-box" aria-label="Задачи по чатам" hidden><div class="task-content"></div><button type="button" class="task-resize" aria-label="Изменить размеры окна задач" title="Изменить размеры окна задач (перетащи угол или используй стрелки)"><svg viewBox="0 0 16 16"><path d="M4 13L13 4M8 13l5-5M12 13l1-1"/></svg></button></section>`;
       taskBox=sh.querySelector('.task-box');taskContent=sh.querySelector('.task-content');bindTaskResize(sh.querySelector('.task-resize'));taskToggle=sh.getElementById('cg-tab-task-toggle');taskToggle.onclick=()=>{taskExpanded=taskBox.hidden;gmWrite(OPEN_KEY,taskExpanded);syncTaskExpansion();updateWorkspaceInventory();positionActionControl();};
       sh.getElementById('cg-tab-rename').onclick=()=>{renameTab();updateWorkspaceInventory();};
       bindControlDrag(sh);
       sh.getElementById('cg-tab-manual').addEventListener('click',toggleAction);
+      sh.getElementById('cg-tab-status-select').onclick=()=>openStatusPicker(currentChat());
       sh.getElementById('cg-tab-settings-button').addEventListener('click',openSettings);
     }
     if(!actionControl.isConnected)document.documentElement.append(actionControl);
     syncTaskExpansion();
     positionActionControl();
-    const b=actionControl.shadowRoot.getElementById('cg-tab-manual');const active=state==='action',enabled=canMarkAction();
+    const b=actionControl.shadowRoot.getElementById('cg-tab-manual');const active=displayStatus()==='action',enabled=canMarkAction();
+    updateStatusButton(actionControl.shadowRoot.getElementById('cg-tab-status-select'),currentChat());
     actionControl.shadowRoot.getElementById('cg-tab-rename').disabled=!currentChat();
     const label=active?'Снять отметку «Надо подумать»':enabled?'Надо подумать':'Надо подумать — доступно после завершения ответа';
     if(b.disabled===enabled)b.disabled=!enabled;
@@ -1318,7 +1392,8 @@ const factories={
     // can be invoked without a pointer event inside the document.
     if(state==='done'&&foreground()) acknowledge();
     if(!canMarkAction()) { alert('Отметка доступна в сохранённом чате после завершения ответа.'); return; }
-    const removing=state==='action';
+    if(manualStatus(currentChat())){if(!setManualStatus(currentChat(),displayStatus()==='action'?'auto':'action'))alert('Не удалось изменить статус.');return;}
+    const removing=displayStatus()==='action';
     if(!storeAction(!removing)) { alert('Не удалось сохранить отметку. Открой сохранённый чат.'); return; }
     // Keep the automatic wait signal independent of the manual visual state.
     // On removal, restore the waiting state if the completed answer still requires action.
@@ -1328,8 +1403,9 @@ const factories={
   function renderTitle() {
     if(appliedTitle===null||document.title!==appliedTitle) baseTitle=document.title;
     const displayTitle=readAlias()||baseTitle;
-    const local=state==='done'||state==='awaiting'?state:null;
-    const localLabel=STATUS_LABELS[state]||'';
+    const visual=displayStatus();
+    const local=visual==='done'||visual==='awaiting'?visual:null;
+    const localLabel=STATUS_LABELS[visual]||'';
     const restingTitle=prefs.titleMode==='name'||(prefs.titleMode==='active'&&!document.hidden)?displayTitle:(prefs.titleMode==='status'||prefs.titleMode==='active')?(localLabel||displayTitle):localLabel?localLabel+' | '+displayTitle:displayTitle;
     const remote=prefs.allTabs?remoteNotices:[];
     const all=local?[local,...remote]:remote;
@@ -1384,8 +1460,8 @@ const factories={
       <label class="check"><input id="activeSound" type="checkbox">Звук и в активной вкладке</label>
       <p>Прослушивание работает по нажатию, даже если уведомления выключены. Громкость зависит также от микшера системы.</p><hr>
       <label class="check"><input id="blink" type="checkbox">Мигание заголовка вкладки</label><label for="intensity">Интенсивность уведомлений</label><select id="intensity"><option value="quiet">Без мигания · значок</option><option value="brief">Кратко · 6 секунд</option><option value="persistent">До просмотра</option></select><label for="titleMode">Подпись вкладки</label><select id="titleMode"><option value="name">Название · статус в значке</option><option value="both">Статус и название</option><option value="status">Только статус</option><option value="active">Название активной, статус фоновых</option></select><label class="check"><input id="allTabs" type="checkbox">Оповещать во всех вкладках ChatGPT</label>
-      <hr><div class="line"><button id="renameTab" type="button">Переименовать вкладку</button><button id="resetTitle" type="button">Сбросить имя</button></div><div class="line"><button id="manualAction" type="button" style="display:inline-flex;align-items:center;gap:6px"><span style="display:inline-flex;width:18px;height:18px">${BRAIN_SVG}</span><span id="manualActionLabel">Надо подумать</span></button></div><p id="tabInfo"></p><label class="check"><input id="inboxEnabled" type="checkbox">Инбокс в боковой панели</label><p>Обработанные чаты скрываются только визуально. История ChatGPT не изменяется.</p>
-      <p>Пурпурная отметка «Надо подумать» — ручная, доступна также при ожидании действия. Снимается вручную или при новой генерации; сама не запускает звук. Синяя точка — непрочитанный ответ; после просмотра значок приглушается. Красное ожидание — до нового запроса в исходном чате или ручной отметки; при её снятии ожидание возвращается, если ответ всё ещё требует действия. Другие вкладки не меняют свой цвет и не дублируют звук. Настройки сохраняются автоматически.</p><p id="message" role="status" aria-live="polite"></p></section></div>`;
+      <hr><div class="line"><button id="renameTab" type="button">Переименовать вкладку</button><button id="resetTitle" type="button">Сбросить имя</button></div><div class="line"><button id="manualAction" type="button" style="display:inline-flex;align-items:center;gap:6px"><span style="display:inline-flex;width:18px;height:18px">${BRAIN_SVG}</span><span id="manualActionLabel">Надо подумать</span></button></div><p id="tabInfo"></p><label class="check"><input id="inboxEnabled" type="checkbox">Инбокс в боковой панели</label><p>Отработанные чаты переносятся в нижнюю область списка только визуально. История ChatGPT не изменяется.</p>
+      <p>Пурпурная отметка «Надо подумать» — ручная, доступна также при ожидании действия. Снимается вручную или при новой генерации; сама не запускает звук. Синяя точка — непрочитанный ответ; после просмотра значок приглушается. Красное ожидание можно снять через «Изменить статус» → «Прочитано» без нового сообщения. Ручной статус действует до новой генерации или сброса в автоматический. Другие вкладки не меняют свой цвет и не дублируют звук. Настройки сохраняются автоматически.</p><p id="message" role="status" aria-live="polite"></p></section></div>`;
     document.documentElement.append(settingsHost);
     const el=id=>sh.getElementById(id);
     for(const id of ['done','awaiting']) for(const [key,m] of Object.entries(MELODIES)) { const opt=document.createElement('option');opt.value=key;opt.textContent=m.name;el(id).append(opt); }
@@ -1400,8 +1476,8 @@ const factories={
       el('resetTitle').disabled=!currentChat()||!readAlias();
       el('inboxEnabled').checked=gmRead(INBOX_ENABLED,true)!==false;
       el('manualAction').disabled=!canMarkAction();
-      el('manualActionLabel').textContent=state==='action'?'Снять отметку':'Надо подумать';
-      el('manualAction').style.color=state==='action'?'#A21CAF':'';
+      el('manualActionLabel').textContent=displayStatus()==='action'?'Снять отметку':'Надо подумать';
+      el('manualAction').style.color=displayStatus()==='action'?'#A21CAF':'';
       el('tabInfo').textContent=readAlias()?'Имя вкладки: '+readAlias():'Используется исходное имя чата.';
     };
     el('renameTab').addEventListener('click',()=>{renameTab();refreshTabControls();});
@@ -1448,7 +1524,7 @@ const factories={
     const url = canvas.toDataURL('image/png'); iconCache.set(s, url); return url;
   }
   function renderIcons() {
-    const displayState = Date.now() < diagnosticUntil ? diagnosticState : state;
+    const displayState = Date.now() < diagnosticUntil ? diagnosticState : displayStatus();
     if (displayState === 'idle') {
       for (const [link, saved] of icons) {
         if (link.isConnected && link.getAttribute('href') === saved.applied) {
@@ -1575,6 +1651,7 @@ const factories={
         sendAt = 0; lastUser = userKey; lastAssistant = assistantKey; source = ''; waitCandidate=null; waitSince=null; setState(savedAction()?'action':'idle'); runToken=''; publish('idle');
       }
     }
+    reconcileLegacyAction();
     const stop = stopButton(), stream = !!streaming(assistant);
     const newUser = !!userKey && userKey !== lastUser && (lastUser !== null || (sendAt > 0 && now - sendAt < 15000));
     const priorAssistant = lastAssistant;
@@ -1667,7 +1744,7 @@ const factories={
   function __statusDiagnostics() {
     const stop = stopButton(), assistant = currentPair().assistant;
     const controls = [...document.querySelectorAll(CONTROL)].filter(el => visible(el) && (el.closest(COMPOSER) || el.id === 'composer-submit-button' || isStop(el))).slice(-20).map(el => ({id: el.id || '', testid: el.getAttribute('data-testid') || '', label: el.getAttribute('aria-label') || '', title: el.getAttribute('title') || ''}));
-    return {version:VERSION, state, source, inbox:{enabled:gmRead(INBOX_ENABLED,true)!==false,mode:inboxMode,rows:inboxRows.size,error:inboxError}, scans:scanCount, stop:!!stop, stream:!!streaming(assistant), newTurnFallback:fallbackRunning, iconLinks:document.head.querySelectorAll(ICON).length, ownIcon:!!ownedIcon?.isConnected, iconBlocked, titlePrefix:document.title.match(prefix)?.[0]?.trim() || '', lastError, sound:prefs.sound, notificationSettings:prefs, remoteNoticeCount:remoteNotices.length, audioState:audio?.state || 'not-initialized', controls};
+    return {version:VERSION, state, source, visualState:displayStatus(),manualStatus:manualStatus(currentChat()),inbox:{enabled:gmRead(INBOX_ENABLED,true)!==false,sections:archiveSections(),rows:inboxRows.size,error:inboxError}, scans:scanCount, stop:!!stop, stream:!!streaming(assistant), newTurnFallback:fallbackRunning, iconLinks:document.head.querySelectorAll(ICON).length, ownIcon:!!ownedIcon?.isConnected, iconBlocked, titlePrefix:document.title.match(prefix)?.[0]?.trim() || '', lastError, sound:prefs.sound, notificationSettings:prefs, remoteNoticeCount:remoteNotices.length, audioState:audio?.state || 'not-initialized', controls};
   }
   __moduleDiagnostics(__statusDiagnostics);
   GM_registerMenuCommand('Диагностика: скопировать состояние', () => {
