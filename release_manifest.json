@@ -27,28 +27,28 @@
   },
   "status": {
     "name": "chatgpt_tab_status",
-    "old": "1.2.5",
-    "new": "1.2.6",
-    "source_sha": "68ca8eddf0c59718858d64a9616e0c8003c96c7243be91bfedb65f0d9fee2425",
-    "source_bytes": 79924,
-    "source_fnv": "a5dd0158",
-    "sha": "6a3245d083b04de6e89719c4f9e49a529d26e71d0714c993ab80f372ea389d3a",
-    "bytes": 92912,
-    "fnv": "8dcc43dc",
-    "gitsha": "f5346f7690c3439891d006308f1e2b6f90d6ce60",
-    "lines": 978
+    "old": "1.2.6",
+    "source_sha": "6a3245d083b04de6e89719c4f9e49a529d26e71d0714c993ab80f372ea389d3a",
+    "source_bytes": 92912,
+    "source_fnv": "8dcc43dc",
+    "new": "1.2.7",
+    "sha": "26307bdaef0bc07ba77431ae9bb3247d9326dcb59efc1cc2e550965f4e6dee12",
+    "bytes": 110729,
+    "fnv": "c44ef21e",
+    "gitsha": "01b8c58cab0d01dfbd7f436fbf83d2aa1d562576",
+    "lines": 1112
   },
   "tools": {
     "name": "chatgpt_tools",
-    "old": "0.9.15",
-    "new": "0.9.16",
-    "source_sha": "857105dcb445d86b03ffca763d8f791a24d246d81d3262ead78d08c61e1cc92f",
-    "source_bytes": 512418,
-    "source_fnv": "f37d50b5",
-    "sha": "e7df8c881fbe51924c6dc4f84505a2a4006410f2daed9fa280c68c9e862f21cb",
-    "bytes": 525406,
-    "fnv": "3e757a9b",
-    "gitsha": "4c0265ab41423e9eda87babbf2fbcbf179ecfc89",
-    "lines": 6061
+    "old": "0.9.16",
+    "source_sha": "e7df8c881fbe51924c6dc4f84505a2a4006410f2daed9fa280c68c9e862f21cb",
+    "source_bytes": 525406,
+    "source_fnv": "3e757a9b",
+    "new": "0.9.17",
+    "sha": "db5b78dc7517ee1251ab97b733ef9d33723099c1055927426d1fc49ed45ff09b",
+    "bytes": 543224,
+    "fnv": "f9adc334",
+    "gitsha": "461723aacc3a6805204102fb79ea84a530367c91",
+    "lines": 6195
   }
 }
