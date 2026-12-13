@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         ChatGPT — статус ответа во вкладке
 // @namespace    local.chatgpt.tab-status
-// @version      1.2.11
+// @version      1.2.12
 // @description  Статусы ответа, настраиваемый звук и мигающие оповещения во вкладках ChatGPT.
 // @match        https://chatgpt.com/*
 // @match        https://chat.openai.com/*
@@ -56,7 +56,7 @@
   let pending = null, audio = null, previousStop = null, ignoredStop = null;
   let lastUser = null, lastAssistant = null, startingAssistant = null, sendAt = 0, source = '', seenBusy = false, fallbackRunning = false, userAt = 0;
   let diagnosticUntil = 0, diagnosticState = 'running', iconBlocked = false, lastError = '', scanCount = 0;
-  const VERSION = '1.2.11';
+  const VERSION = '1.2.12';
   const icons = new Map(), iconCache = new Map();
   let ownedIcon = null;
   let runSerial=0, runToken='', initialAnswerKey=null, initialAnswerText='';
@@ -303,7 +303,7 @@
     renderInbox();
   }
 
-  // Local visual inbox; no changes to native chat titles, archive or server state.
+  // Local visual inbox; native archiving is an explicit user action only.
   const BRAIN_PATH='M12 5a3 3 0 0 0-5.7-1.3A4 4 0 0 0 3.8 10a4 4 0 0 0 .4 7.3A4 4 0 0 0 12 18V5m0 0a3 3 0 0 1 5.7-1.3A4 4 0 0 1 20.2 10a4 4 0 0 1-.4 7.3A4 4 0 0 1 12 18M6.3 3.7A4 4 0 0 0 7 8m10.7-4.3A4 4 0 0 1 17 8M3.8 10A4 4 0 0 1 8 12m12.2-2A4 4 0 0 0 16 12M4.2 17.3A4 4 0 0 1 8 16m11.8 1.3A4 4 0 0 0 16 16M12 9c0 2-1 3-3 4m3-4c0 2 1 3 3 4';
   const BRAIN_SVG='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="'+BRAIN_PATH+'"/></svg>';
   const INBOX_PREFIX='cg-tab-inbox-processed-v1:', INBOX_ENABLED='cg-tab-inbox-enabled-v1';
@@ -331,7 +331,7 @@
     return {title:sources.find(m=>m.title)?.title||'Чат '+id,url:sources.find(m=>m.url)?.url||location.origin+'/c/'+encodeURIComponent(id)};
   }
   function knownArchiveIds(){
-    try{return typeof GM_listValues==='function'?GM_listValues().filter(k=>k.startsWith(INBOX_PREFIX)).map(k=>k.slice(INBOX_PREFIX.length)).filter(id=>validInboxId(id)&&inboxRecord(id)):[];}catch(_){return [];}
+    try{return typeof GM_listValues==='function'?GM_listValues().filter(k=>k.startsWith(INBOX_PREFIX)).map(k=>k.slice(INBOX_PREFIX.length)).filter(id=>validInboxId(id)&&inboxRecord(id)&&!nativeArchiveMarker(id)):[];}catch(_){return [];}
   }
   function archiveSections(){const v=gmRead(INBOX_SECTIONS,{});return {active:v?.active!==false,processed:v?.processed!==false};}
   function setInboxDone(id,done,meta){
@@ -481,6 +481,228 @@
   function clearInboxViewport(el){if(!el)return;el.removeAttribute('data-cg-inbox-viewport');el.removeAttribute('data-cg-inbox-viewport-hidden');el.style.removeProperty('--cg-inbox-active-max');}
   function removeInboxBar(bar){bar.stopDrag?.();clearInboxViewport(bar.viewport);bar.el.remove();bar.archive.remove();}
   function splitRatio(){const n=Number(gmRead(INBOX_SPLIT,.6));return Number.isFinite(n)?Math.min(.85,Math.max(.15,n)):.6;}
+
+  // Native archive: user-initiated only. No visit tracking, polling or observers.
+  const NATIVE_ARCHIVE_LOCK='cg-chatgpt-native-archive-v1';
+  const NATIVE_ARCHIVE_ICON='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 4h16v5H4zM6 9v11h12V9M10 13h4"/></svg>';
+  let nativeArchiveDialog=null;
+  function nativeArchiveMarker(id){return chatRecord(id).nativeArchived===true;}
+  function markNativeArchived(id,value){
+    const old=chatRecord(id);
+    if((old.nativeArchived===true)===value)return true;
+    return gmWrite(INBOX_PREFIX+id,{...old,nativeArchived:value});
+  }
+  function archiveMetadata(x,fromList=false){
+    if(!x||typeof x!=='object')throw Error('Неизвестный формат записи чата.');
+    const id=x.id||x.conversation_id;
+    if(!validInboxId(id)||(x.id&&x.conversation_id&&x.id!==x.conversation_id)||typeof x.title!=='string')throw Error('Неизвестный формат идентификатора или названия.');
+    const own=k=>Object.prototype.hasOwnProperty.call(x,k);
+    const pinKnown=x.is_starred===false||x.is_pinned===false||(own('pinned_time')&&x.pinned_time===null);
+    const pin=!!(x.is_starred===true||x.is_pinned===true||x.pinned_time);
+    const gizmo=x.gizmo_id;
+    const project=!!(x.project_id||x.gizmo_type==='project'||String(gizmo||'').startsWith('g-p-')||String(x.conversation_template_id||'').startsWith('g-p-'));
+    const projectKnown=own('gizmo_id')&&(gizmo===null||gizmo===''||(typeof gizmo==='string'&&/^g-[A-Za-z0-9_-]+$/.test(gizmo)));
+    const archived=x.is_archived===true?true:x.is_archived===false||fromList&&x.is_archived===undefined?false:null;
+    const reason=archived===true?'Уже в архиве':pin?'Закреплён':project?'В проекте':!pinKnown?'Закреплённость неизвестна':!projectKnown?'Принадлежность к проекту неизвестна':archived!==false?'Статус архива неизвестен':x.is_temporary_chat===true?'Временный чат':'';
+    return {id,title:x.title||'Без названия',archived,reason};
+  }
+  async function archiveCollect(fetchPage,stopped=()=>false,progress=()=>{}){
+    const found=new Map();let total=null,offset=0,issue='',complete=false;
+    for(let page=0;page<500;page++){
+      if(stopped()){issue='Сбор остановлен';break;}
+      let data;
+      try{data=await fetchPage(offset);}catch(e){issue=String(e?.message||e);break;}
+      if(!data||!Array.isArray(data.items)){issue='Неизвестный формат списка';break;}
+      if(Number.isInteger(data.offset)&&data.offset!==offset){issue='Сервер вернул другую страницу';break;}
+      if(data.has_missing_conversations===true)issue='Сервер сообщил о пропущенных чатах';
+      if(Number.isInteger(data.total)&&data.total>=0){if(total!==null&&total!==data.total)issue='Количество чатов изменилось при подгрузке';total=data.total;}
+      else if(total!==null)issue='Сервер перестал возвращать общее количество';
+      const before=found.size;
+      for(const x of data.items){
+        try{
+          const r=archiveMetadata(x,true),old=found.get(r.id);
+          if(old){issue='Список содержит повторяющиеся ID; полнота не подтверждена';if(old.reason!==r.reason)found.set(r.id,{...old,reason:'Противоречивые признаки защиты'});}
+          else found.set(r.id,r);
+        }catch(e){issue=String(e?.message||e);}
+      }
+      offset+=data.items.length;progress(found.size,total);
+      if(!data.items.length){complete=!issue&&total!==null&&found.size===total&&offset===total;break;}
+      if(found.size===before){issue=issue||'Подгрузка не продвигается';break;}
+      if(total!==null&&offset>=total){complete=!issue&&offset===total&&found.size===total;break;}
+      if(page===499)issue='Достигнут предел страниц; список неполный';
+    }
+    return {rows:[...found.values()],total,complete,issue:complete?'':issue||'Полнота списка не подтверждена'};
+  }
+  async function archiveRunCore(ids,api,isBusy,persist,stopped=()=>false,onResult=()=>{}){
+    const results=[];
+    const record=r=>{results.push(r);onResult(r,results.length);};
+    for(const id of [...new Set(ids)]){
+      if(stopped())break;
+      let phase='check';
+      try{
+        const r=await api.detail(id);
+        if(r.id!==id)throw Error('ID ответа не совпал');
+        if(r.archived===true){record({id,status:'already',local:persist(id)});continue;}
+        if(r.reason){record({id,status:'skip',reason:r.reason});continue;}
+        if(stopped())break;
+        if(await isBusy(id)){record({id,status:'skip',reason:'Чат выполняется или его состояние неизвестно'});continue;}
+        if(stopped())break;
+        phase='write';await api.archive(id);
+        phase='verify';const verified=await api.detail(id);
+        if(verified.id!==id||verified.archived!==true)throw Error('Сервер не подтвердил архивацию');
+        record({id,status:'ok',local:persist(id)});
+      }catch(e){
+        record({id,status:phase==='check'?'error':'unconfirmed',reason:String(e?.message||e)});
+        break;
+      }
+    }
+    return results;
+  }
+  function archiveWorkspace(){
+    try{const raw=document.cookie.split(';').map(x=>x.trim()).find(x=>x.startsWith('_account='));if(!raw)return '';const id=decodeURIComponent(raw.slice(9));return /^[A-Za-z0-9_-]{1,160}$/.test(id)?id:'';}catch(_){return '';}
+  }
+  async function archiveApi(){
+    if(!['https://chatgpt.com','https://chat.openai.com'].includes(location.origin))throw Error('Архивация доступна только на сайте ChatGPT');
+    const workspace=archiveWorkspace();
+    async function request(path,options={}){
+      const response=await fetch(path,{credentials:'same-origin',redirect:'error',cache:'no-store',signal:AbortSignal.timeout(25000),...options});
+      if(!response.ok){const e=Error(response.status===429?'Лимит запросов ChatGPT; операция остановлена':'HTTP '+response.status);e.http=response.status;throw e;}
+      if(options.method==='PATCH')return null;
+      return response.json();
+    }
+    const session=await request('/api/auth/session');
+    if(typeof session?.accessToken!=='string'||!session.accessToken)throw Error('Не удалось получить текущую сессию ChatGPT');
+    const headers={Authorization:'Bearer '+session.accessToken};
+    if(workspace)headers['ChatGPT-Account-Id']=workspace;
+    let last=0;
+    async function call(path,method='GET',body){
+      if(archiveWorkspace()!==workspace)throw Error('Рабочее пространство изменилось; открой список заново');
+      const wait=1200-(Date.now()-last);if(wait>0)await new Promise(resolve=>setTimeout(resolve,wait));
+      if(archiveWorkspace()!==workspace)throw Error('Рабочее пространство изменилось');
+      last=Date.now();
+      return request(path,{method,headers:body?{...headers,'Content-Type':'application/json'}:headers,body:body?JSON.stringify(body):undefined});
+    }
+    return {
+      page:offset=>call('/backend-api/conversations?offset='+offset+'&limit=100&order=updated&is_archived=false'),
+      async detail(id){
+        const encoded=encodeURIComponent(id);let x;
+        try{x=await call('/backend-api/conversations/'+encoded);}catch(e){if(![404,405].includes(e.http))throw e;x=await call('/backend-api/conversation/'+encoded);}
+        const r=archiveMetadata(x);if(r.id!==id)throw Error('ID ответа не совпал');return r;
+      },
+      archive:id=>call('/backend-api/conversation/'+encodeURIComponent(id),'PATCH',{is_archived:true})
+    };
+  }
+  async function archiveBusy(id){
+    if(chatBusy(id))return true;
+    if(typeof GM_getTabs!=='function')return true;
+    return new Promise(resolve=>{
+      let finished=false;const finish=v=>{if(finished)return;finished=true;clearTimeout(timer);resolve(v);};
+      const timer=setTimeout(()=>finish(true),2000);
+      try{GM_getTabs(tabs=>finish(!tabs||Object.values(tabs).some(t=>t?.cgWorkspace?.id===id&&t.cgWorkspace.state==='running')||chatBusy(id)));}catch(_){finish(true);}
+    });
+  }
+  async function archiveExclusive(work){
+    if(!navigator.locks?.request)throw Error('Межвкладочная блокировка недоступна; архивация отключена');
+    return navigator.locks.request(NATIVE_ARCHIVE_LOCK,{ifAvailable:true},async lock=>{
+      if(!lock)throw Error('Архивация уже запущена в другой вкладке');
+      return work();
+    });
+  }
+  function archiveSmallButton(title,click){
+    const b=document.createElement('button');b.type='button';b.title=title;b.setAttribute('aria-label',title);b.innerHTML=NATIVE_ARCHIVE_ICON;b.onclick=click;return b;
+  }
+  function openNativeArchive(singleId=null){
+    if(nativeArchiveDialog?.isConnected){nativeArchiveDialog.focus();return;}
+    if(singleId!==null&&!validInboxId(singleId))return;
+    const d=document.createElement('dialog');nativeArchiveDialog=d;
+    d.setAttribute('aria-label',singleId?'Архивировать чат':'Массовая архивация');
+    Object.assign(d.style,{width:'min(760px,92vw)',maxHeight:'85vh',padding:'18px',border:'1px solid var(--border-medium,#888)',borderRadius:'14px',background:'var(--main-surface-primary,Canvas)',color:'var(--text-primary,CanvasText)',font:'14px/1.45 system-ui,sans-serif',overflow:'auto'});
+    const el=(tag,txt)=>{const n=document.createElement(tag);if(txt!==undefined)n.textContent=txt;return n;};
+    const button=(txt,fn)=>{const b=el('button',txt);b.type='button';Object.assign(b.style,{border:'1px solid var(--border-medium,#888)',borderRadius:'6px',padding:'5px 9px',background:'transparent',color:'inherit',cursor:'pointer'});b.onclick=fn;return b;};
+    const line=()=>{const n=el('div');Object.assign(n.style,{display:'flex',gap:'8px',alignItems:'center',flexWrap:'wrap',margin:'8px 0'});return n;};
+    const title=el('strong',singleId?'Архивировать чат':'Массовая архивация чатов');
+    const info=el('div','Загрузка...');info.setAttribute('role','status');
+    const note=el('div','Закреплённые, проектные, выполняющиеся и чаты с неизвестными признаками защиты не архивируются. Удаления нет.');
+    note.style.opacity='.8';
+    const filter=el('select');filter.setAttribute('aria-label','Раздел чатов');
+    for(const [v,t] of [['done','Отработано'],['all','Все чаты'],['active','Активные']]){const o=el('option',t);o.value=v;filter.append(o);}
+    filter.value=singleId?'all':'done';
+    const search=el('input');search.type='search';search.placeholder='Поиск по названию';search.setAttribute('aria-label','Поиск по названию');search.style.minWidth='180px';
+    const chosen=new Set();let data={rows:[],total:null,complete:false,issue:''},busy=false,stop=false,page=0;
+    const all=button('Выбрать все по фильтру',()=>{if(busy||!data.complete)return;for(const r of filtered())if(!blocked(r))chosen.add(r.id);renderList();});
+    const clear=button('Снять выбор',()=>{chosen.clear();renderList();});
+    const count=el('span'),list=el('div');Object.assign(list.style,{maxHeight:'48vh',overflow:'auto',borderTop:'1px solid var(--border-light,#8885)',borderBottom:'1px solid var(--border-light,#8885)'});
+    const previous=button('←',()=>{page=Math.max(0,page-1);renderList();}),next=button('→',()=>{page++;renderList();}),pageLabel=el('span');
+    const reload=button('Обновить список',()=>load()),run=button('Архивировать выбранные',()=>execute()),halt=button('Остановить',()=>{stop=true;halt.disabled=true;info.textContent+=' · остановка после текущего запроса';}),close=button('Закрыть',()=>{if(!busy)d.close();});
+    const refreshSite=button('Обновить страницу',()=>{if(!busy&&confirm('Обновить текущую вкладку? Несохранённый текст в поле ввода может потеряться.'))location.reload();});refreshSite.hidden=true;
+    const controls=line(),pages=line(),footer=line();controls.append(filter,search,all,clear);pages.append(previous,pageLabel,next);footer.append(count,run,halt,reload,refreshSite,close);
+    if(singleId){controls.hidden=true;pages.hidden=true;controls.style.display='none';pages.style.display='none';run.textContent='Архивировать';reload.textContent='Проверить заново';}
+    d.append(title,note,info,controls,list,pages,footer);document.body.append(d);
+    d.addEventListener('cancel',e=>{if(busy)e.preventDefault();});
+    d.addEventListener('close',()=>{if(nativeArchiveDialog===d)nativeArchiveDialog=null;d.remove();});
+    try{d.showModal();}catch(e){d.remove();nativeArchiveDialog=null;inboxError='Не удалось открыть окно архивации';renderInbox();return;}
+    const blocked=r=>r.reason||(chatBusy(r.id)?'Выполняется':'');
+    const filtered=()=>data.rows.filter(r=>(filter.value==='all'||(filter.value==='done')===!!inboxRecord(r.id))&&r.title.toLocaleLowerCase().includes(search.value.trim().toLocaleLowerCase()));
+    const sync=()=>{
+      const visible=filtered(),eligible=visible.filter(r=>!blocked(r));
+      count.textContent='Выбрано: '+chosen.size+' · по фильтру: '+visible.length+' · доступно: '+eligible.length;
+      run.disabled=busy||!chosen.size;all.disabled=busy||!data.complete||!eligible.length;clear.disabled=busy||!chosen.size;reload.disabled=busy;close.disabled=busy;refreshSite.disabled=busy;halt.hidden=!busy;halt.disabled=stop;filter.disabled=busy;search.disabled=busy;
+      previous.disabled=busy||page===0;next.disabled=busy||(page+1)*80>=visible.length;
+    };
+    function renderList(){
+      const visible=filtered();page=Math.min(page,Math.max(0,Math.ceil(visible.length/80)-1));
+      const rows=visible.slice(page*80,page*80+80).map(r=>{
+        const row=el('label');Object.assign(row.style,{display:'flex',alignItems:'center',gap:'8px',padding:'7px 4px',borderBottom:'1px solid var(--border-light,#8883)'});
+        const check=el('input');check.type='checkbox';check.checked=chosen.has(r.id);const reason=blocked(r);check.disabled=busy||!!reason;
+        check.onchange=()=>{if(check.checked)chosen.add(r.id);else chosen.delete(r.id);sync();};
+        const name=el('span',r.title);name.style.flex='1';if(inboxRecord(r.id))name.style.textDecoration='line-through';
+        const tag=el('small',reason|| (inboxRecord(r.id)?'Отработано':'Активный'));tag.style.opacity='.7';row.append(check,name,tag);return row;
+      });
+      list.replaceChildren(...(rows.length?rows:[el('p','Нет чатов по фильтру')]));
+      pageLabel.textContent=(page+1)+' / '+Math.max(1,Math.ceil(visible.length/80));sync();
+    }
+    filter.onchange=()=>{page=0;renderList();};search.oninput=()=>{page=0;renderList();};
+    async function load(){
+      if(busy)return;busy=true;stop=false;chosen.clear();data={rows:[],total:null,complete:false,issue:''};renderList();info.textContent='Получение списка...';
+      try{
+        await archiveExclusive(async()=>{
+          const api=await archiveApi();
+          if(singleId){const r=await api.detail(singleId);data={rows:[r],total:1,complete:true,issue:''};if(!blocked(r))chosen.add(r.id);}
+          else data=await archiveCollect(api.page,()=>stop,(n,total)=>{info.textContent='Подгружено '+n+(total===null?'':' / '+total);});
+          for(const r of data.rows)if(r.archived===false&&nativeArchiveMarker(r.id))markNativeArchived(r.id,false);
+        });
+        info.textContent=singleId?'Проверь выбранный чат.':data.complete?'Список вне проектов: '+data.rows.length+' записей; количество подтверждено сервером.':'Список неполный ('+data.rows.length+'): '+data.issue+'. Выбрать все нельзя; отдельные записи доступны.';
+        renderInbox();
+      }catch(e){info.textContent='Не удалось получить список: '+String(e?.message||e);}
+      finally{busy=false;renderList();}
+    }
+    async function execute(){
+      if(busy||!chosen.size)return;
+      const ids=[...chosen].filter(id=>{const r=data.rows.find(x=>x.id===id);return r&&!blocked(r);});
+      if(!ids.length){info.textContent='Нет доступных для архивации чатов';return;}
+      if(!confirm('Перенести в штатный архив ChatGPT '+ids.length+' чат(ов)? Закреплённые и проектные будут пропущены при повторной проверке.'))return;
+      busy=true;stop=false;renderList();info.textContent='Проверка и архивация...';
+      let results=[];
+      try{
+        await archiveExclusive(async()=>{
+          const api=await archiveApi();
+          results=await archiveRunCore(ids,api,archiveBusy,id=>markNativeArchived(id,true),()=>stop,(r,n)=>{info.textContent='Проверено '+n+' / '+ids.length+' · '+(r.status==='ok'?'архивирован':r.status==='already'?'уже в архиве':r.reason||r.status);});
+        });
+        const ok=results.filter(r=>r.status==='ok'||r.status==='already'),skipped=results.filter(r=>r.status==='skip'),errors=results.filter(r=>r.status==='error'||r.status==='unconfirmed');
+        const doneIds=new Set(ok.map(r=>r.id));
+        for(const id of doneIds)chosen.delete(id);
+        data.rows=data.rows.filter(r=>!doneIds.has(r.id));
+        for(const r of skipped){chosen.delete(r.id);const x=data.rows.find(x=>x.id===r.id);if(x)x.reason=r.reason;}
+        if(errors.length){data.complete=false;data.issue='После ошибки обнови список';for(const r of errors){chosen.delete(r.id);const x=data.rows.find(x=>x.id===r.id);if(x)x.reason='Требуется повторная сверка: '+r.reason;}}
+        const localErrors=ok.filter(r=>!r.local).length;
+        info.textContent='Архивировано: '+results.filter(r=>r.status==='ok').length+' · уже в архиве: '+results.filter(r=>r.status==='already').length+' · пропущено: '+skipped.length+' · ошибки / не подтверждено: '+errors.length+' · не обработано: '+(ids.length-results.length)+(localErrors?' · ошибки локального обновления: '+localErrors:'')+(errors.length?' · '+errors[0].reason:'');
+        if(ok.length){refreshSite.hidden=false;renderInbox();renderTasks(true);}
+      }catch(e){info.textContent='Архивация остановлена: '+String(e?.message||e);}
+      finally{busy=false;renderList();}
+    }
+    renderList();load();
+  }
+
   function inboxBar(side,container){
     let bar=inboxBars.get(side);
     if(!bar){
@@ -490,7 +712,7 @@
       const active=makeHeader('active'),processed=makeHeader('processed'),summary=document.createElement('span'),list=document.createElement('div'),split=document.createElement('div');
       active.title='Количество загруженных активных чатов';summary.setAttribute('data-cg-inbox-summary','');summary.setAttribute('role','status');list.setAttribute('data-cg-inbox-archive-list','');
       split.setAttribute('data-cg-inbox-split','');split.setAttribute('role','separator');split.setAttribute('aria-orientation','horizontal');split.setAttribute('aria-label','Высота списка активных чатов');split.setAttribute('aria-valuemin','15');split.setAttribute('aria-valuemax','85');split.title='Перетащи вверх или вниз';split.tabIndex=0;
-      el.append(active,summary);archive.append(split,processed,list);bar={el,archive,active,processed,summary,list,split,signature:'',side,viewport:null,container:null,drag:null,ratio:null,available:200};inboxBars.set(side,bar);
+      const archiveHead=document.createElement('div');archiveHead.style.cssText='display:flex;align-items:center;gap:4px';processed.style.minWidth='0';const bulk=archiveSmallButton('Массовая архивация',()=>openNativeArchive());bulk.style.cssText='flex:none;width:26px;height:26px;padding:4px;border:0;border-radius:6px;background:transparent;color:inherit;cursor:pointer';bulk.querySelector('svg').style.cssText='width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.75';archiveHead.append(processed,bulk);el.append(active,summary);archive.append(split,archiveHead,list);bar={el,archive,active,processed,summary,list,split,signature:'',side,viewport:null,container:null,drag:null,ratio:null,available:200};inboxBars.set(side,bar);
       const move=e=>{if(bar.drag?.id!==e.pointerId)return;bar.ratio=Math.max(.15,Math.min(.85,bar.drag.ratio+(e.clientY-bar.drag.y)/bar.drag.available));layoutInbox(bar,archiveSections());e.preventDefault();};
       const stop=()=>{document.removeEventListener('pointermove',move,true);document.removeEventListener('pointerup',end,true);document.removeEventListener('pointercancel',end,true);bar.drag=null;bar.ratio=null;};
       const end=e=>{if(bar.drag?.id!==e.pointerId)return;if(bar.ratio!==null)gmWrite(INBOX_SPLIT,bar.ratio);stop();renderInbox();};
@@ -548,7 +770,7 @@
     const sig=JSON.stringify(records.map(r=>[r.id,r.title,r.url,r.status,chatBusy(r.id)]));
     if(bar.signature!==sig){
       bar.signature=sig;const children=[];
-      for(const r of records){const row=document.createElement('div');row.setAttribute('data-cg-inbox-archive-row',r.id);const check=document.createElement('button');check.type='button';check.setAttribute('role','checkbox');check.setAttribute('aria-checked','true');check.setAttribute('data-cg-inbox-archive-check',r.id);check.title='Вернуть в активные чаты';check.setAttribute('aria-label',check.title+': '+r.title);check.disabled=chatBusy(r.id);check.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="m7 12 3 3 7-7"/></svg>';check.onclick=()=>setInboxDone(r.id,false);const a=document.createElement('a');a.href=r.url;a.textContent=r.title;a.title=r.title;const b=document.createElement('button');b.type='button';updateStatusButton(b,r.id);b.onclick=()=>openStatusPicker(r.id);row.append(check,a,b);children.push(row);}
+      for(const r of records){const row=document.createElement('div');row.setAttribute('data-cg-inbox-archive-row',r.id);const check=document.createElement('button');check.type='button';check.setAttribute('role','checkbox');check.setAttribute('aria-checked','true');check.setAttribute('data-cg-inbox-archive-check',r.id);check.title='Вернуть в активные чаты';check.setAttribute('aria-label',check.title+': '+r.title);check.disabled=chatBusy(r.id);check.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="m7 12 3 3 7-7"/></svg>';check.onclick=()=>setInboxDone(r.id,false);const a=document.createElement('a');a.href=r.url;a.textContent=r.title;a.title=r.title;const b=document.createElement('button');b.type='button';updateStatusButton(b,r.id);b.onclick=()=>openStatusPicker(r.id);const archiveButton=archiveSmallButton('Архивировать чат: '+r.title,()=>openNativeArchive(r.id));archiveButton.disabled=chatBusy(r.id);row.append(check,a,b,archiveButton);children.push(row);}
       if(!children.length){const empty=document.createElement('div');empty.setAttribute('data-cg-inbox-empty','');empty.textContent='Нет отработанных чатов';children.push(empty);}bar.list.replaceChildren(...children);
     }
     if(bar.list.hidden===expanded)bar.list.hidden=!expanded;
@@ -629,7 +851,7 @@
     for(const side of roots){
       const links=nativeInboxLinks(side),ids=new Set(links.map(x=>x.id)),records=new Map(),archives=new Map();
       for(const id of archivedIds){const r=inboxRecord(id);if(r)archives.set(id,{id,...chatMeta(id),at:r.at||0,status:inboxStatus(id)});}
-      for(const {link,id} of links){const r=inboxRecord(id);records.set(id,!!r);if(r){const meta=chatMeta(id,{title:link.textContent.trim(),url:link.href});archives.set(id,{id,...meta,at:r.at||0,status:inboxStatus(id)});if(r.title!==meta.title||r.url!==meta.url)gmWrite(INBOX_PREFIX+id,{...r,...meta});}}
+      for(const {link,id} of links){const r=inboxRecord(id),nativeArchived=nativeArchiveMarker(id);records.set(id,!!r||nativeArchived);if(r&&!nativeArchived){const meta=chatMeta(id,{title:link.textContent.trim(),url:link.href});archives.set(id,{id,...meta,at:r.at||0,status:inboxStatus(id)});if(r.title!==meta.title||r.url!==meta.url)gmWrite(INBOX_PREFIX+id,{...r,...meta});}}
       const container=inboxContainer(side,links),bar=inboxBar(side,container),slots=new Map();
       const recognized=inboxGroupSlots(container);bar.groupSlots=recognized.slots.size>=2?recognized.slots:new Map();bar.groupComplete=recognized.complete;
       if(!bar.measured){alignInboxChecks(bar,links,true);bar.measured=links.some(x=>x.link.getBoundingClientRect().height>0);}
