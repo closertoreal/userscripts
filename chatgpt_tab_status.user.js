@@ -68,7 +68,6 @@
       if(assistant?.el) assistant.el.setAttribute('data-cg-tab-answer-run',runToken);
     }
     const changed=kind==='done' && !!assistant && (assistant.key!==initialAnswerKey || cleanText(assistant.el)!==initialAnswerText);
-    if(kind==='done'&&runToken&&changed)returnInbox(currentChat());
     root.setAttribute(BRIDGE,JSON.stringify({version:1,run:runToken,kind,route:location.pathname,changed:!!changed,awaitingUser:kind==='done'&&state==='awaiting'}));
     document.dispatchEvent(new Event('cg-tab-status-signal'));
   }
@@ -352,7 +351,29 @@
     const summary=document.createElement('span');summary.setAttribute('data-cg-inbox-summary','');summary.setAttribute('role','status');el.append(summary);side.prepend(el);
     bar={el,buttons,summary};inboxBars.set(side,bar);return bar;
   }
-  function renderInbox(){try{renderInboxImpl();}catch(e){inboxError='Инбокс: '+String(e?.message||e);}}
+  // A row wrapper may also contain its native contextual menu. Do not hide a
+  // container that includes another chat, a section heading or unrelated controls.
+  function inboxMenuControl(el){
+    if(!el.matches('button,[role="button"]'))return false;
+    if(el.getAttribute('aria-haspopup')==='menu')return true;
+    const labels=[el.getAttribute('aria-label'),el.getAttribute('title'),el.getAttribute('data-testid')].filter(Boolean);
+    return labels.some(label=>/^(?:(?:open|show)[\s_-]+)?(?:(?:chat|conversation)[\s_-]+)?(?:menu|options|more(?:[\s_-]+actions)?|actions)(?:$|[\s_-])|^(?:меню|открыть\s+меню|дополнительн[а-яё]*\s+действи|другие\s+действия)/iu.test(label.trim()));
+  }
+  function inboxMenuSibling(el){
+    if(inboxMenuControl(el))return true;
+    if(!el.matches('div,span'))return false;
+    const controls=[...el.querySelectorAll('button,[role="button"],a,input,select,textarea,[role="link"]')];
+    return controls.length===1&&inboxMenuControl(controls[0])&&/^(?:…|⋯|\.\.\.)?$/.test(el.textContent.trim());
+  }
+  function inboxRowWrapper(link,entry,side){
+    const parent=link.parentElement;
+    if(!parent||parent===side||!parent.matches('div,li,[role="listitem"]'))return null;
+    if([...parent.childNodes].some(n=>n.nodeType===3&&n.textContent.trim()))return null;
+    const children=[...parent.children];
+    if(!children.includes(link)||!children.includes(entry.check))return null;
+    return children.every(child=>child===link||child===entry.check||inboxMenuSibling(child))?parent:null;
+  }
+  function renderInbox(){try{if(inboxError.startsWith('Инбокс: '))inboxError='';renderInboxImpl();}catch(e){inboxError='Инбокс: '+String(e?.message||e);try{clearInbox();}catch(_){} }}
   function renderInboxImpl(){
     if(gmRead(INBOX_ENABLED,true)===false){clearInbox();return;}
     const sides=[...document.querySelectorAll(INBOX_ROOTS)].filter(side=>[...side.querySelectorAll('a[href]')].some(inboxId));
@@ -383,8 +404,8 @@
         inboxAttr(link,'data-cg-inbox-row','');inboxAttr(link,'data-cg-inbox-processed',String(done));inboxAttr(link,'data-cg-inbox-hidden',String(hide));
         inboxAttr(entry.check,'data-cg-inbox-id',id);inboxAttr(entry.check,'data-cg-inbox-hidden',String(hide));inboxAttr(entry.check,'aria-checked',String(done));
         const label=done?'Вернуть чат во входящие':'Отметить чат обработанным';inboxAttr(entry.check,'title',label);inboxAttr(entry.check,'aria-label',label+': '+(link.textContent||'').trim().slice(0,180));
-        const parent=link.parentElement;
-        if(hide&&parent&&parent!==side&&parent.children.length===2&&parent.children[0]===entry.check&&parent.children[1]===link&&parent.matches('div,li'))wrappers.add(parent);
+        const parent=inboxRowWrapper(link,entry,side);
+        if(hide&&parent)wrappers.add(parent);
         if(!statuses.has(id))statuses.set(id,inboxStatus(id));const s=statuses.get(id),path=INBOX_STATUS_PATHS[s];
         if(path){
           if(!entry.badge){entry.badge=document.createElement('span');entry.badge.setAttribute('data-cg-inbox-status','');entry.badge.setAttribute('role','img');}
@@ -801,6 +822,7 @@
           absentSince = null; fallbackRunning = false;
           const requiresUser=!cancelled && pair.matching && (!pair.rail || pair.ready) && waitingMarker(assistant?.el);
           setState(cancelled ? 'stopped' : requiresUser ? 'awaiting' : 'done');
+          if(!cancelled&&assistant&&(assistant.key!==initialAnswerKey||cleanText(assistant.el)!==initialAnswerText))returnInbox(currentChat());
           publish(cancelled?'stopped':'done',user,assistant);
           if (!cancelled && (!foreground() || prefs.activeSound)) chime(requiresUser?'awaiting':'done');
         }
