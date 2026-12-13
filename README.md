@@ -6,9 +6,9 @@
 
 Устанавливай только один вариант: общую сборку либо отдельные модули. Не удаляй старую установку перед обновлением: имя и namespace сохранены, чтобы не потерять данные.
 
-- [ChatGPT Tools](https://raw.githubusercontent.com/closertoreal/userscripts/main/chatgpt_tools.user.js) — сборка 0.9.21.
+- [ChatGPT Tools](https://raw.githubusercontent.com/closertoreal/userscripts/main/chatgpt_tools.user.js) — сборка 0.9.22.
 - [Go / Next](https://raw.githubusercontent.com/closertoreal/userscripts/main/chatgpt_go.user.js) — 1.7.4.
-- [Auto-next](https://raw.githubusercontent.com/closertoreal/userscripts/main/chatgpt_auto_next.user.js) — 1.3.21.
+- [Auto-next](https://raw.githubusercontent.com/closertoreal/userscripts/main/chatgpt_auto_next.user.js) — 1.3.22.
 - [Статус вкладки](https://raw.githubusercontent.com/closertoreal/userscripts/main/chatgpt_tab_status.user.js) — 1.2.11.
 - [Место чтения и закладки](https://raw.githubusercontent.com/closertoreal/userscripts/main/chatgpt_reading_bookmarks.user.js) — отдельный скрипт 1.0.2, устанавливается также вместе с ChatGPT Tools (в сборку не входит).
 
@@ -91,3 +91,9 @@ Status 1.2.9 / Tools 0.9.19, ТЗ v0.4 (INBOX-01/02). Распознаются �
 ## ChatGPT Tools 0.9.21 / Status 1.2.11
 
 Ручная отметка чата не требует успешно завершённого ответа: незавершённый rail после лимита/ошибки больше не блокирует статус, чекбокс инбокса, панель задач и док, если генерация не активна. Подтверждённая генерация (running/stop/stream и другая открытая вкладка) остаётся защищённой. Диагностика manualLock показывает причины блокировки. Автоматическое завершение, звук, авто-next и данные не изменены. Проверки: V8 parse двух полных файлов, тесты извлечённых функций и обратное сравнение. Живой ChatGPT/Tampermonkey не проверен; merge только пользователем.
+
+## Auto-next 1.3.22 / Tools 0.9.22
+
+ТЗ AN-STOP-01: на новом соответствующем завершённом ответе проверять оба точных маркера до ожидания стабильности; читать финальный DIL-текст без служебных карточек файлов и кнопок; не считать маркерами цитаты, код, списки, промежуточный текст и старые ответы. AN-STOP-02: повторить проверку непосредственно перед отправкой, при смене ответа/запуска сбрасывать окно стабильности, при отсутствии читаемого тела не отправлять. AN-STOP-03: прежние 4/10 секунд, лимиты, проверки редактора, подтверждение и защита от дублей, namespace и данные сохраняются. Диагностика фиксирует источник и читаемость маркера без текста сообщений. Сборка и standalone синхронизированы; статус вкладки и прочие фабрики не изменены.
+
+Проверено: 20 сценариев извлечения маркеров и 8 сценариев точного тела scan в V8 с mock DOM/state, синтаксис двух полных файлов, сверка исходных SHA-256/FNV и равенство встроенной фабрики с единственным прежним адаптером. Не проверены реальный DOM, Tampermonkey и полный регресс. Merge только пользователем.
