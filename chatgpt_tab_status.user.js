@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         ChatGPT — статус ответа во вкладке
 // @namespace    local.chatgpt.tab-status
-// @version      1.2.9
+// @version      1.2.10
 // @description  Статусы ответа, настраиваемый звук и мигающие оповещения во вкладках ChatGPT.
 // @match        https://chatgpt.com/*
 // @match        https://chat.openai.com/*
@@ -56,7 +56,7 @@
   let pending = null, audio = null, previousStop = null, ignoredStop = null;
   let lastUser = null, lastAssistant = null, startingAssistant = null, sendAt = 0, source = '', seenBusy = false, fallbackRunning = false, userAt = 0;
   let diagnosticUntil = 0, diagnosticState = 'running', iconBlocked = false, lastError = '', scanCount = 0;
-  const VERSION = '1.2.9';
+  const VERSION = '1.2.10';
   const icons = new Map(), iconCache = new Map();
   let ownedIcon = null;
   let runSerial=0, runToken='', initialAnswerKey=null, initialAnswerText='';
@@ -414,8 +414,7 @@
   function nativeInboxLinks(side){return [...side.querySelectorAll('a[href]')].filter(a=>!a.closest('[data-cg-inbox-archive]')).map(link=>({link,id:inboxId(link)})).filter(x=>x.id);}
   function inboxOwn(el){return !!el.closest('[data-cg-inbox-toolbar],[data-cg-inbox-archive]');}
   function isLoadMore(el){
-    const t=(el.getAttribute('aria-label')||el.getAttribute('title')||el.textContent||'').trim();
-    return /^(показать (?:ещ[её]|больше)(?: чатов)?|загрузить (?:ещ[её]|больше)(?: чатов)?|show more(?: chats)?|load more(?: chats)?|view more)$/iu.test(t);
+    return [el.getAttribute('aria-label'),el.getAttribute('title'),el.textContent].some(t=>/^(показать (?:ещ[её]|больше)(?: чатов)?|загрузить (?:ещ[её]|больше)(?: чатов)?|show more(?: chats)?|load more(?: chats)?|view more)$/iu.test((t||'').trim()));
   }
   const INBOX_CONTROLS='button,[role="button"],a[href],input,select,textarea,[role="link"],[role="menuitem"]';
   const INBOX_BOUNDARY='h1,h2,h3,h4,h5,h6,[role="heading"],nav,header,footer,form,aside,main,[role="navigation"],[role="list"],ul,ol';
@@ -423,7 +422,7 @@
     if(el.matches(INBOX_CONTROLS))return isLoadMore(el);
     if(el.querySelector(INBOX_BOUNDARY))return false;
     const controls=[...el.querySelectorAll(INBOX_CONTROLS)].filter(c=>!inboxOwn(c));
-    return controls.length===1&&isLoadMore(controls[0])&&isLoadMore(el);
+    return controls.length===1&&isLoadMore(controls[0]);
   }
   function inboxRowControl(el){
     if(inboxMenuControl(el))return true;
@@ -440,10 +439,21 @@
     }
     return false;
   }
+  function inboxGroupSlots(container){
+    const slots=new Map();let other=0;
+    for(const slot of container.children){
+      if(inboxOwn(slot)||slot.hasAttribute('data-cg-inbox-check')||inboxLoadGroup(slot))continue;
+      const self=inboxId(slot),links=self?[{link:slot,id:self}]:nativeInboxLinks(slot);
+      if(links.length!==1||slot.matches(INBOX_BOUNDARY)||slot.querySelector(INBOX_BOUNDARY+',input,select,textarea')||[...slot.querySelectorAll('a[href]')].some(a=>!inboxId(a))){other++;continue;}
+      slots.set(links[0].link,slot);
+    }
+    return {slots,complete:slots.size>=2&&other===0};
+  }
   function safeViewport(side,container){
     const historyNav=container===side&&side.matches('nav[aria-label="Chat history" i],nav[aria-label="История чатов" i]');
     if(!container.parentElement||(!historyNav&&(container===side||!side.contains(container.parentElement))))return false;
     for(const a of container.querySelectorAll('a[href]'))if(!inboxOwn(a)&&!inboxId(a)&&!isLoadMore(a))return false;
+    if(inboxGroupSlots(container).complete)return true;
     for(const b of container.querySelectorAll(INBOX_CONTROLS)){
       if(inboxOwn(b)||b.closest('a[href]')||b.hasAttribute('data-cg-inbox-check')||isLoadMore(b))continue;
       if(b.matches('button,[role="button"]')&&nativeInboxLinks(b).length===1)continue;
@@ -481,11 +491,11 @@
       active.title='Количество загруженных активных чатов';summary.setAttribute('data-cg-inbox-summary','');summary.setAttribute('role','status');list.setAttribute('data-cg-inbox-archive-list','');
       split.setAttribute('data-cg-inbox-split','');split.setAttribute('role','separator');split.setAttribute('aria-orientation','horizontal');split.setAttribute('aria-label','Высота списка активных чатов');split.setAttribute('aria-valuemin','15');split.setAttribute('aria-valuemax','85');split.title='Перетащи вверх или вниз';split.tabIndex=0;
       el.append(active,summary);archive.append(split,processed,list);bar={el,archive,active,processed,summary,list,split,signature:'',side,viewport:null,container:null,drag:null,ratio:null,available:200};inboxBars.set(side,bar);
-      const move=e=>{if(bar.drag?.id!==e.pointerId)return;bar.ratio=Math.max(.15,Math.min(.85,bar.drag.ratio+(e.clientY-bar.drag.y)/Math.max(80,bar.available)));layoutInbox(bar,archiveSections());e.preventDefault();};
+      const move=e=>{if(bar.drag?.id!==e.pointerId)return;bar.ratio=Math.max(.15,Math.min(.85,bar.drag.ratio+(e.clientY-bar.drag.y)/bar.drag.available));layoutInbox(bar,archiveSections());e.preventDefault();};
       const stop=()=>{document.removeEventListener('pointermove',move,true);document.removeEventListener('pointerup',end,true);document.removeEventListener('pointercancel',end,true);bar.drag=null;bar.ratio=null;};
       const end=e=>{if(bar.drag?.id!==e.pointerId)return;if(bar.ratio!==null)gmWrite(INBOX_SPLIT,bar.ratio);stop();renderInbox();};
       bar.stopDrag=stop;
-      split.addEventListener('pointerdown',e=>{if(e.button!==0||bar.split.getAttribute('aria-disabled')==='true'||bar.drag)return;bar.drag={id:e.pointerId,y:e.clientY,ratio:splitRatio()};document.addEventListener('pointermove',move,true);document.addEventListener('pointerup',end,true);document.addEventListener('pointercancel',end,true);e.preventDefault();});
+      split.addEventListener('pointerdown',e=>{if(e.button!==0||bar.split.getAttribute('aria-disabled')==='true'||bar.drag)return;const available=Math.max(80,bar.available);bar.drag={id:e.pointerId,y:e.clientY,available,ratio:bar.viewport?Math.min(.85,Math.max(.15,bar.viewport.clientHeight/available)):splitRatio()};document.addEventListener('pointermove',move,true);document.addEventListener('pointerup',end,true);document.addEventListener('pointercancel',end,true);e.preventDefault();});
       split.addEventListener('keydown',e=>{if(bar.split.getAttribute('aria-disabled')==='true'||!['ArrowUp','ArrowDown'].includes(e.key))return;e.preventDefault();gmWrite(INBOX_SPLIT,Math.max(.15,Math.min(.85,splitRatio()+(e.key==='ArrowDown'?.05:-.05))));renderInbox();});
     }
     const viewport=safeViewport(side,container)?container:null;
@@ -511,6 +521,12 @@
     }
     return bar;
   }
+  function inboxCaps(available,ratio,aNeed,bNeed,activeOpen,processedOpen,hasActive){
+    let aMax=activeOpen?(processedOpen?available*ratio:available):0;
+    if(hasActive)aMax=Math.min(aMax,aNeed);
+    const bMax=processedOpen?Math.min(bNeed,Math.max(32,available-aMax)):0;
+    return {aMax,bMax};
+  }
   function layoutInbox(bar,sections){
     const active=bar.viewport,ratio=bar.ratio??splitRatio();
     const outer=bar.side.closest('#stage-sidebar,#stage-slideover-sidebar,[data-testid="sidebar"]')||bar.side.parentElement||bar.side;
@@ -524,10 +540,7 @@
     inboxAttr(bar.split,'aria-valuenow',String(Math.round(ratio*100)));
     if(active)inboxAttr(active,'data-cg-inbox-viewport-hidden',String(!sections.active&&!active.querySelector('h1,h2,h3,[role="heading"]')));
     const aNeed=sections.active&&active?active.scrollHeight:0,bNeed=sections.processed?bar.list.scrollHeight:0;
-    let aMax=sections.active?(sections.processed?available*ratio:available):0;
-    let bMax=sections.processed?(sections.active?available-aMax:available):0;
-    if(active&&aNeed<aMax){bMax+=aMax-aNeed;aMax=aNeed;}
-    if(bNeed<bMax){aMax+=bMax-bNeed;bMax=bNeed;}
+    const {aMax,bMax}=inboxCaps(available,ratio,aNeed,bNeed,sections.active,sections.processed,!!active);
     if(active)inboxStyleValue(active,'--cg-inbox-active-max',!sections.active&&active.querySelector('h1,h2,h3,[role="heading"]')?'none':Math.max(32,Math.floor(aMax))+'px');
     inboxStyleValue(bar.archive,'--cg-inbox-archive-max',Math.max(32,Math.floor(bMax))+'px');
   }
@@ -582,7 +595,7 @@
     let sample=null;
     for(const {link} of links){
       const r=link.getBoundingClientRect();if(!r.height)continue;
-      if(!sample)sample={link,r};
+      if(!sample){const outer=bar.groupSlots?.get(link)?.getBoundingClientRect();sample={link,r:outer?.height?outer:r};}
       if(measureOnly)continue;
       const entry=inboxRows.get(link),p=entry?.check.offsetParent||link.parentElement;if(!entry||!p)continue;
       const pr=p.getBoundingClientRect();
@@ -592,8 +605,8 @@
     if(sample){
       const {link,r}=sample;const text=[...link.querySelectorAll('span,div')].find(e=>e.textContent.trim()===link.textContent.trim()&&e.getClientRects().length)||link,cs=getComputedStyle(text);
       const h=bar.side.querySelector('h2,h3,[role="heading"]'),hs=h?getComputedStyle(h):null;
-      const next=links.map(x=>x.link.getBoundingClientRect()).find(q=>q.height&&q.top>r.top&&q.top-r.top>=r.height-.5&&q.top-r.top<=r.height+16);
-      if(next)bar.rowGap=Math.max(0,next.top-r.top-r.height);
+      const next=links.map(x=>(bar.groupSlots?.get(x.link)||x.link).getBoundingClientRect()).find(q=>q.height&&q.top>r.top&&q.top-r.top>=r.height-.5&&q.top-r.top<=r.height+16);
+      if(next)bar.rowGap=Math.max(0,next.top-r.top-r.height);else if(bar.groupSlots?.size)bar.rowGap=0;
       for(const node of [bar.el,bar.archive]){
         for(const [k,v] of [['font',cs.fontFamily],['font-size',cs.fontSize],['line-height',cs.lineHeight],['font-weight',cs.fontWeight],['heading-size',hs?.fontSize||cs.fontSize],['heading-weight',hs?.fontWeight||'600'],['row-height',Math.max(24,r.height)+'px'],['row-gap',(bar.rowGap||0)+'px']])inboxStyleValue(node,'--cg-inbox-'+k,v);
       }
@@ -601,7 +614,7 @@
   }
   function inboxLayoutReport(){
     const geom=el=>{const r=el.getBoundingClientRect(),c=getComputedStyle(el);return {tag:el.localName,children:el.childElementCount,display:c.display,position:c.position,height:Math.round(r.height*10)/10,top:Math.round(r.top*10)/10,scrollHeight:el.scrollHeight,clientHeight:el.clientHeight,gridRows:c.gridTemplateRows==='none'?0:c.gridTemplateRows.split(/\s+/).length,translated:c.transform!=='none'||!!(c.translate&&c.translate!=='none'),slotHidden:el.hasAttribute('data-cg-inbox-wrapper-hidden'),viewport:el.hasAttribute('data-cg-inbox-viewport')};};
-    return [...inboxBars.values()].slice(0,4).map(bar=>({mode:bar.layoutReason||'unknown',splitVisible:!bar.split.hidden,splitDisabled:bar.split.getAttribute('aria-disabled')==='true',container:geom(bar.container||bar.side),archive:geom(bar.list),rows:nativeInboxLinks(bar.side).slice(0,80).map(({link,id})=>{const ancestors=[];for(let p=link;p&&p!==bar.side&&ancestors.length<8;p=p.parentElement)ancestors.push(geom(p));return {processed:!!inboxRecord(id),ancestors};})}));
+    return [...inboxBars.values()].slice(0,4).map(bar=>({mode:bar.layoutReason||'unknown',directSlots:bar.groupSlots?.size||0,completeGroup:!!bar.groupComplete,available:bar.available,ratio:bar.ratio??splitRatio(),splitVisible:!bar.split.hidden,splitDisabled:bar.split.getAttribute('aria-disabled')==='true',container:geom(bar.container||bar.side),archive:geom(bar.list),rows:nativeInboxLinks(bar.side).slice(0,80).map(({link,id})=>{const ancestors=[];for(let p=link;p&&p!==bar.side&&ancestors.length<14;p=p.parentElement)ancestors.push(geom(p));return {processed:!!inboxRecord(id),ancestors};})}));
   }
   function renderInbox(){try{if(inboxError.startsWith('Инбокс: '))inboxError='';renderInboxImpl();}catch(e){inboxError='Инбокс: '+String(e?.message||e);try{clearInbox();}catch(_){} }}
   function renderInboxImpl(){
@@ -618,6 +631,7 @@
       for(const id of archivedIds){const r=inboxRecord(id);if(r)archives.set(id,{id,...chatMeta(id),at:r.at||0,status:inboxStatus(id)});}
       for(const {link,id} of links){const r=inboxRecord(id);records.set(id,!!r);if(r){const meta=chatMeta(id,{title:link.textContent.trim(),url:link.href});archives.set(id,{id,...meta,at:r.at||0,status:inboxStatus(id)});if(r.title!==meta.title||r.url!==meta.url)gmWrite(INBOX_PREFIX+id,{...r,...meta});}}
       const container=inboxContainer(side,links),bar=inboxBar(side,container),slots=new Map();
+      const recognized=inboxGroupSlots(container);bar.groupSlots=recognized.slots.size>=2?recognized.slots:new Map();bar.groupComplete=recognized.complete;
       if(!bar.measured){alignInboxChecks(bar,links,true);bar.measured=links.some(x=>x.link.getBoundingClientRect().height>0);}
       inboxText(bar.active.querySelector('span'),'Активные чаты '+[...ids].filter(id=>!records.get(id)).length);inboxAttr(bar.active,'aria-expanded',String(sections.active));
       inboxText(bar.processed.querySelector('span'),'Отработано '+archives.size);inboxAttr(bar.processed,'aria-expanded',String(sections.processed));
@@ -633,7 +647,7 @@
         inboxAttr(link,'data-cg-inbox-row','');inboxAttr(link,'data-cg-inbox-processed',String(done));inboxAttr(link,'data-cg-inbox-hidden',String(hide));
         inboxAttr(entry.check,'data-cg-inbox-id',id);inboxAttr(entry.check,'data-cg-inbox-hidden',String(hide));inboxAttr(entry.check,'aria-checked',String(done));inboxAttr(entry.check,'title','Отметить чат отработанным');inboxAttr(entry.check,'aria-label','Отметить чат отработанным: '+link.textContent.trim().slice(0,180));{const busy=chatBusy(id);if(entry.check.disabled!==busy)entry.check.disabled=busy;}
         const cp=link.parentElement;if(cp&&(inboxCheckParents.has(cp)||getComputedStyle(cp).position==='static'))checkParents.add(cp);
-        const slot=inboxRowWrapper(link,entry,side,container)||link;if(slot){if(hide)wrappers.add(slot);const parent=slot.parentElement;if(parent){if(!slots.has(parent))slots.set(parent,new Set());slots.get(parent).add(slot);}}
+        const slot=bar.groupSlots.get(link)||inboxRowWrapper(link,entry,side,container)||link;if(slot){if(hide)wrappers.add(slot);const parent=slot.parentElement;if(parent){if(!slots.has(parent))slots.set(parent,new Set());slots.get(parent).add(slot);}}
         const st=inboxStatus(id);if(INBOX_STATUS_PATHS[st]){if(!entry.badge){entry.badge=document.createElement('span');entry.badge.setAttribute('data-cg-inbox-status','');entry.badge.setAttribute('role','img');}if(entry.badge.parentElement!==link)link.append(entry.badge);if(entry.badge.getAttribute('data-state')!==st){entry.badge.innerHTML=statusSvg(st);entry.badge.setAttribute('data-state',st);entry.badge.style.color=ICON_COLORS[st]||'';}inboxAttr(entry.badge,'aria-label',STATUS_LABELS[st]);inboxAttr(entry.badge,'title',STATUS_LABELS[st]);}else if(entry.badge){entry.badge.remove();entry.badge=null;}
       }
       // Compact only a dedicated group of recognized slots. Leave other native controls in place.
