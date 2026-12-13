@@ -6,10 +6,10 @@
 
 Устанавливай только один вариант: общую сборку либо отдельные модули. Не удаляй старую установку перед обновлением: имя и namespace сохранены, чтобы не потерять данные.
 
-- [ChatGPT Tools](https://raw.githubusercontent.com/closertoreal/userscripts/main/chatgpt_tools.user.js) — сборка 0.9.22.
+- [ChatGPT Tools](https://raw.githubusercontent.com/closertoreal/userscripts/main/chatgpt_tools.user.js) — сборка 0.9.23.
 - [Go / Next](https://raw.githubusercontent.com/closertoreal/userscripts/main/chatgpt_go.user.js) — 1.7.4.
 - [Auto-next](https://raw.githubusercontent.com/closertoreal/userscripts/main/chatgpt_auto_next.user.js) — 1.3.22.
-- [Статус вкладки](https://raw.githubusercontent.com/closertoreal/userscripts/main/chatgpt_tab_status.user.js) — 1.2.11.
+- [Статус вкладки](https://raw.githubusercontent.com/closertoreal/userscripts/main/chatgpt_tab_status.user.js) — 1.2.12.
 - [Место чтения и закладки](https://raw.githubusercontent.com/closertoreal/userscripts/main/chatgpt_reading_bookmarks.user.js) — отдельный скрипт 1.0.2, устанавливается также вместе с ChatGPT Tools (в сборку не входит).
 
 В Tampermonkey должна быть включена проверка обновлений. После установки обновления перезагрузи вкладки. Если установщик предлагает создать дубликат вместо обновления существующего скрипта, не подтверждай дубликат: проверь имя и namespace в настройках.
@@ -97,3 +97,11 @@ Status 1.2.9 / Tools 0.9.19, ТЗ v0.4 (INBOX-01/02). Распознаются �
 ТЗ AN-STOP-01: на новом соответствующем завершённом ответе проверять оба точных маркера до ожидания стабильности; читать финальный DIL-текст без служебных карточек файлов и кнопок; не считать маркерами цитаты, код, списки, промежуточный текст и старые ответы. AN-STOP-02: повторить проверку непосредственно перед отправкой, при смене ответа/запуска сбрасывать окно стабильности, при отсутствии читаемого тела не отправлять. AN-STOP-03: прежние 4/10 секунд, лимиты, проверки редактора, подтверждение и защита от дублей, namespace и данные сохраняются. Диагностика фиксирует источник и читаемость маркера без текста сообщений. Сборка и standalone синхронизированы; статус вкладки и прочие фабрики не изменены.
 
 Проверено: 20 сценариев извлечения маркеров и 8 сценариев точного тела scan в V8 с mock DOM/state, синтаксис двух полных файлов, сверка исходных SHA-256/FNV и равенство встроенной фабрики с единственным прежним адаптером. Не проверены реальный DOM, Tampermonkey и полный регресс. Merge только пользователем.
+
+### Inbox: manual and bulk native archive (Tools 0.9.23 / Status 1.2.12)
+
+- Existing processed checkboxes and strikethrough remain unchanged. The archive icon in each processed row opens a single-chat confirmation; the icon next to the processed heading opens the bulk dialog. Filters: processed / all / active, title search, selection across all loaded pages (80 rows rendered at a time).
+- Only explicit actions load metadata. Offset pagination deduplicates IDs; select-all is disabled if the server count cannot be reconciled or the list is incomplete. Unknown protection metadata, pinned/project chats, and running/unknown execution states are skipped. The internal ChatGPT web API is undocumented; HTTP errors/rate limits or unverified writes stop the batch. No delete, no visit tracking, no auto-archive, no new background observer/polling. Requests are sequential and use same-origin session credentials held only for the action. The Web Locks API prevents concurrent archive jobs from this module in different tabs. A fresh metadata read precedes each write and a server read-back verifies success. Existing local done/status/task data are retained; a local archive flag suppresses stale sidebar rows, and opening the archive dialog/list reconciles restored chats. Native restoration remains in Settings > Data controls > Archived chats. The current native sidebar may require explicit reload. No automatic page reload.
+- Verification: full source syntax 2/2, inverse edits restore both originals, base SHA-256 matches manifest, 24/ 24 V8 assertions of exact archive core with mock server (pagination, protection, deduplication, errors, cancellation, read-back, local marker). Live ChatGPT/Tampermonkey and actual protection fields, browser UI, real performance, and full regression remain unverified. Do not merge before reviewing and live acceptance on disposable chats. References: https://help.openai.com/en/articles/8809935-how-to-delete-and-archive-chats-in-chatgpt ; https://github.com/pionxzh/chatgpt-exporter/blob/master/src/api.ts ; https://github.com/NASIRCISSISTIC/chatgpt-triage .
+
+Reconciled with merged PR #15: AutoNext 1.3.22 factory unchanged from main, archive factory unchanged from PR #16. Exact integrated core rechecked: 24/24 archive, 20/20 marker parser, 8/8 scan mock assertions, three full scripts parse, inverse comparison restores main. Live UI/API and full integration unverified. Draft only.
