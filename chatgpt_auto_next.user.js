@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         ChatGPT — авто-next после ответа
 // @namespace    local.chatgpt.auto-next
-// @version      1.3.21
+// @version      1.3.22
 // @description  Автоматический клик по существующей кнопке next после нового завершённого ответа; число повторов или режим до результата на вкладку.
 // @match        https://chatgpt.com/*
 // @match        https://chat.openai.com/*
@@ -16,7 +16,7 @@
   'use strict';
   const root = document.documentElement;
   if (root.dataset.cgAutoNextInstalled) return;
-  root.dataset.cgAutoNextInstalled = '1.3.21';
+  root.dataset.cgAutoNextInstalled = '1.3.22';
   const NEXT = '#tm-chatgpt-next-button';
   const CONTROL = 'button,[role="button"]';
   const COMPOSER = 'form,[data-type="unified-composer"],[data-testid="composer"],#composer-background,#composer';
@@ -41,17 +41,42 @@
   const ERROR = '[data-testid="conversation-turn-error"],[data-testid="error-message"],[data-testid="retry-button"],[data-testid="message-error"],[data-testid="turn-error"]';
   const STOP_PHRASE = 'ЗАДАЧА ПОЛНОСТЬЮ ЗАВЕРШЕНА. РЕЗУЛЬТАТ ПОЛУЧЕН.';
   const WAIT_PHRASE = 'ТРЕБУЕТСЯ ДЕЙСТВИЕ ПОЛЬЗОВАТЕЛЯ.';
-  function waitingMarker(el) {
-    if (!el) return false;
-    const normalize = s => (s || '').replace(/[\u200B-\u200D\uFEFF]/g, '').trim();
-    const lines = normalize(el.innerText || el.textContent).split(/\r?\n/).map(normalize).filter(Boolean);
-    if (lines.at(-1) !== WAIT_PHRASE) return false;
-    const walk = el.ownerDocument.createTreeWalker(el, 4);
-    let node, last = null;
-    while ((node = walk.nextNode())) {
-      if (normalize(node.nodeValue) && !node.parentElement?.closest('[hidden],[aria-hidden="true"]')) last = node;
+  // Inspect the assistant's final prose, not resource cards or UI appended to it.
+  // Never treat code, quotations or list items as a standalone control marker.
+  const MARKER_SKIP='[hidden],[aria-hidden="true"],[class~="sr-only"],[class~="hidden"],button,[role="button"],[data-cg-file-actions],[class~="group/resource-row"],script,style,svg';
+  const MARKER_BLOCK=/^(?:address|article|aside|blockquote|div|dl|dt|dd|figcaption|figure|footer|h[1-6]|header|li|main|ol|p|pre|section|table|tbody|td|th|tr|ul)$/i;
+  function terminalMarker(el) {
+    if(!el)return {kind:null,source:'none',readable:false};
+    const excluded=e=>e.matches(MARKER_SKIP)||e.style?.display==='none'||e.style?.visibility==='hidden';
+    const roots=(el.matches('[data-dil-response]')?[el]:[...el.querySelectorAll('[data-dil-response]')]).filter(e=>{
+      for(let p=e;p;p=p.parentElement){if(excluded(p))return false;if(p===el)break;}return true;
+    });
+    const body=roots.at(-1)||el, source=roots.length?'dil':'body';
+    let line='', forbidden=false,last=null;
+    const flush=()=>{const v=line.replace(/[\u200B-\u200D\uFEFF]/g,'').trim();if(v)last={text:v,forbidden};line='';forbidden=false;};
+    function walk(node,blocked=false){
+      if(node.nodeType===3){
+        const pieces=String(node.nodeValue||'').replace(/[\u200B-\u200D\uFEFF]/g,'').split(/\r\n?|\n/);
+        for(let i=0;i<pieces.length;i++){if(i)flush();line+=pieces[i];if(blocked&&pieces[i].trim())forbidden=true;}return;
+      }
+      if(node.nodeType!==1||excluded(node))return;
+      const tag=node.localName;
+      if(tag==='br'){flush();return;}
+      const block=MARKER_BLOCK.test(tag);
+      if(block)flush();
+      const quote=blocked||node.matches('pre,code,blockquote,li,q');
+      for(const child of node.childNodes)walk(child,quote);
+      if(block)flush();
     }
-    return !!last && !last.parentElement?.closest('pre,code,blockquote,li');
+    walk(body);flush();
+    return {kind:!last||last.forbidden?null:last.text===WAIT_PHRASE?'wait':last.text===STOP_PHRASE?'stop':null,source,readable:!!last};
+  }
+  function stopForMarker(s,stage) {
+    const m=terminalMarker(s.a?.el);
+    if(!m.kind)return false;
+    diagRecord(m.kind==='wait'?'awaiting-user':'result-marker',{stage,source:m.source,user:diagAlias(targetUser),assistant:diagAlias(key(s.a))});
+    off(m.kind==='wait'?WAIT_NOTE:'Задача завершена: получена стоп-фраза');
+    return true;
   }
   const WAIT_NOTE = 'Ожидание решения пользователя';
   const NEXT_PREFIX = 'Продолжи выполнение текущей незавершённой задачи.';
@@ -83,15 +108,16 @@
   function diagRecord(type,data={}){if(diagEvents.length>=300){diagEvents.shift();diagDropped++;}diagEvents.push({ms:Date.now()-diagBoot,type,...data});}
   function diagFailure(where,e){diagRecord('script-error',{where,name:/^[A-Za-z]+Error$/.test(e?.name||'')?e.name:'Error',locations:[...String(e?.stack||'').matchAll(/:(\d+):(\d+)\)?(?:\n|$)/g)].slice(0,8).map(m=>[+m[1],+m[2]])});}
   function diagState(s){
-    const sig=s?.signal||statusSignal();
+    const sig=s?.signal||statusSignal(), marker=s?.a?terminalMarker(s.a.el):null;
     return {phase,note,observation,sent,remaining,untilResult:untilMode,mode:untilMode?'until-result':'count',restorePending:!!pendingRestore,
       visible:document.visibilityState,focused:document.hasFocus(),routeMatches:route===location.pathname,creationPending:!!creation,routePending:!!routePending,
       signal:sig?{version:sig.version,kind:sig.kind,changed:!!sig.changed,run:diagAlias(sig.run),armed:sig.run===armedRun,consumed:sig.run===consumedRun}:null,
       user:diagAlias(key(s?.u)),assistant:diagAlias(key(s?.a)),baselineUser:diagAlias(baselineUser),baselineAnswer:diagAlias(baselineAnswer),targetUser:diagAlias(targetUser),candidate:diagAlias(candidate),clickedUser:diagAlias(clickedUser),
       busy:s?.busy??null,stop:s?.stop??null,stream:s?.stream??null,matching:s?.matching??null,complete:s?.complete??null,railComplete:s?.railComplete??null,error:s?.error??null,sharedReady:s?bridgeReady(s):null,
       source:s?{...sourceInfo}:null,rail:s?.u?.source==='rail-transcript'?{userTurn:diagAlias(s.u.railKey),userMessage:diagAlias(s.u.messageKey),assistantTurn:diagAlias(s.a?.railKey),responseCount:s.a?.responseCount??0,finalBody:!!s.a?.finalBody,turnState:s.u.turnState,hasStableUserId:!!s.u.messageKey}:null,userChars:s?.u?textOf(s.u.el).length:0,assistantChars:s?.a?textOf(s.a.el).length:0,
-      finalWaitPhrase:s?.a?waitingMarker(s.a.el):null,
-      finalStopPhrase:s?.a?textOf(s.a.el).split(/\r?\n/).map(x=>x.trim()).filter(Boolean).at(-1)===STOP_PHRASE:null,
+      finalWaitPhrase:marker?marker.kind==='wait':null,
+      finalStopPhrase:marker?marker.kind==='stop':null,
+      markerSource:marker?.source??null,markerReadable:marker?.readable??null,
       quietRequiredMs:s?.a?.source==='rail-transcript'?RAIL_QUIET_MS:QUIET_MS,quietMs:quietSince?Math.max(0,Date.now()-quietSince):null,quietRemainingMs:quietSince?Math.max(0,(s?.a?.source==='rail-transcript'?RAIL_QUIET_MS:QUIET_MS)-(Date.now()-quietSince)):null,confirmMs:phase==='confirm'?Math.max(0,deadline-Date.now()):null,sendAgeMs:sendAt?Date.now()-sendAt:null};
   }
   function diagStateChanged(s,stage){
@@ -169,9 +195,9 @@
     let current=null;try{current=diagProbe();}catch(e){diagFailure('export-probe',e);}
     let editorCheck=null;try{const b=buttonEditor();editorCheck={ready:!!b.button,reason:b.reason||null,attachments:b.attachments??null,uploadPending:!!b.uploadPending};}catch(e){diagFailure('export-editor-check',e);}
     const state=s?diagState(s):diagLastState;
-    return {version:'1.3.21',kind:'auto-next-extended-diagnostic',schema:1,environment:{navigation:performance.getEntriesByType('navigation')[0]?.type||null,visibility:document.visibilityState,viewport:[innerWidth,innerHeight],storageStatus,hasNext:!!document.querySelector(NEXT),hasStatusSignal:root.hasAttribute('data-cg-tab-status-signal'),hasGo:!!document.getElementById('tm-chatgpt-go-button')},state,editorCheck,goSend:last.goSend||null,panel:panelDiagnostic(),eventsDropped:diagDropped,events:diagEvents.slice(),snapshots:diagSnapshots.slice(),current,limitations:'No message text, URL, input values, raw message IDs or cookies. Closed shadow roots and cross-origin frames cannot be inspected.'};
+    return {version:'1.3.22',kind:'auto-next-extended-diagnostic',schema:1,environment:{navigation:performance.getEntriesByType('navigation')[0]?.type||null,visibility:document.visibilityState,viewport:[innerWidth,innerHeight],storageStatus,hasNext:!!document.querySelector(NEXT),hasStatusSignal:root.hasAttribute('data-cg-tab-status-signal'),hasGo:!!document.getElementById('tm-chatgpt-go-button')},state,editorCheck,goSend:last.goSend||null,panel:panelDiagnostic(),eventsDropped:diagDropped,events:diagEvents.slice(),snapshots:diagSnapshots.slice(),current,limitations:'No message text, URL, input values, raw message IDs or cookies. Closed shadow roots and cross-origin frames cannot be inspected.'};
   }
-  function diagDownload(){try{const report=diagExport();const url=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='chatgpt_auto_next_diagnostics_v1.3.21.json';root.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);}catch(e){diagFailure('download',e);alert('Не удалось скачать журнал. Используй команду копирования расширенной диагностики.');}}
+  function diagDownload(){try{const report=diagExport();const url=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='chatgpt_auto_next_diagnostics_v1.3.22.json';root.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);}catch(e){diagFailure('download',e);alert('Не удалось скачать журнал. Используй команду копирования расширенной диагностики.');}}
 
   const identityRefs=new Map();
   function identityRef(t) {
@@ -659,6 +685,9 @@
     const sharedDone=bridgeReady(s);
     if (s.busy || (!s.complete && !sharedDone) || !key(s.a) || (key(s.a)===baselineAnswer && !sharedDone)) { observation=s.busy?'Генерация продолжается':!s.matching?'Не найден ответ после нового запроса':!s.complete?'Не найден признак завершения ответа':'Ожидание нового ответа'; candidate=null; quietSince=0; if(!s.busy&&(!s.a||!s.a.finalBody)&&s.u?.source==='rail-transcript')recoverTrackedRail(s,now); return; }
     // Require native finished-turn controls, explicit rail completion or a fresh matched status signal.
+    // A matched terminal response can stop immediately; no quiet window is required.
+    if(stopForMarker(s,'terminal'))return;
+    if(!terminalMarker(s.a.el).readable){observation='Финальный текст пока не найден';candidate=null;quietSince=0;return;}
     const responseText=textOf(s.a.el);
     if(!responseText){observation='Текст нового ответа пока не найден'; candidate=null; quietSince=0; return;}
     observation=sharedDone?'Проверка стабильности: сигнал статуса вкладки':s.railComplete?'Проверка стабильности: завершённый ход rail':'Проверка стабильности завершённого ответа';
@@ -666,9 +695,14 @@
     if (now-quietSince<(s.a?.source==='rail-transcript'?RAIL_QUIET_MS:QUIET_MS)) return;
     // The initial URL-assignment exception ends before any subsequent send.
     creation=null;routePending=null;
-    // Match the entire final non-empty line of the new completed assistant answer only.
-    if (responseText.split(/\r?\n/).map(line=>line.trim()).filter(Boolean).at(-1)===STOP_PHRASE) return off('Задача завершена: получена стоп-фраза');
-    if (waitingMarker(s.a.el)) { diagRecord('awaiting-user',{user:diagAlias(targetUser),assistant:diagAlias(key(s.a))}); return off(WAIT_NOTE); }
+    // Re-read the tracked answer just before dispatch. A changed body/run is
+    // never allowed to inherit the quiet window of the previous snapshot.
+    const fresh=snapshot(), freshDone=bridgeReady(fresh);
+    if(fresh.busy||!fresh.matching||(!fresh.complete&&!freshDone)||key(fresh.u)!==targetUser||key(fresh.a)!==key(s.a)||(armedRun&&fresh.signal?.run&&fresh.signal.run!==armedRun)){
+      candidate=null;quietSince=0;observation='Ответ изменился перед отправкой';return;
+    }
+    if(stopForMarker(fresh,'pre-dispatch'))return;
+    if(!terminalMarker(fresh.a.el).readable||textOf(fresh.a.el)!==responseText){candidate=null;quietSince=0;observation='Финальный текст изменился перед отправкой';return;}
     const b=buttonEditor(); if(b.uploadPending){observation=b.reason;return;} if (b.reason) return off(b.reason+'; автоматизация остановлена');
     if (!untilMode && remaining===0) return off('Лимит выполнен');
     // Lock before dispatch. No automatic retry even if the underlying script fails.
@@ -901,7 +935,7 @@
     e.preventDefault();e.stopImmediatePropagation();
     if(!capture.user){capture.user=structuralPath(path);captureBanner.textContent='Теперь кликни по обычному тексту последнего ответа ChatGPT.';return;}
     capture.assistant=structuralPath(path);
-    const result={version:'1.3.21',kind:'message-structure',...capture,structure:structureSummary(),signal:statusSignal(),goSend:(()=>{try{return JSON.parse(root.getAttribute('data-cg-go-send-diagnostic')||'null');}catch(_){return null;}})()};
+    const result={version:'1.3.22',kind:'message-structure',...capture,structure:structureSummary(),signal:statusSignal(),goSend:(()=>{try{return JSON.parse(root.getAttribute('data-cg-go-send-diagnostic')||'null');}catch(_){return null;}})()};
     captureEnd();GM_setClipboard(JSON.stringify(result,null,2),'text');
     alert('Структура двух сообщений скопирована. Вставь её в чат. Текст сообщений не копируется.');
   }
@@ -913,5 +947,5 @@
   GM_registerMenuCommand('Авто-next: скачать расширенную диагностику (JSON)',diagDownload);
   GM_registerMenuCommand('Авто-next: скопировать расширенную диагностику',()=>GM_setClipboard(JSON.stringify(diagExport(),null,2),'text'));
 
-  GM_registerMenuCommand('Авто-next: скопировать диагностику',()=>{observe(snapshot());GM_setClipboard(JSON.stringify({version:'1.3.21',phase,note,observation,sent,remaining,storageStatus,restorePending:!!pendingRestore,untilResult:untilMode,button:!!document.querySelector(NEXT),panel:panelDiagnostic(),structure:structureSummary(),journal:{events:diagEvents.length,dropped:diagDropped,last:diagEvents.at(-1)||null},...last},null,2),'text');});
+  GM_registerMenuCommand('Авто-next: скопировать диагностику',()=>{observe(snapshot());GM_setClipboard(JSON.stringify({version:'1.3.22',phase,note,observation,sent,remaining,storageStatus,restorePending:!!pendingRestore,untilResult:untilMode,button:!!document.querySelector(NEXT),panel:panelDiagnostic(),structure:structureSummary(),journal:{events:diagEvents.length,dropped:diagDropped,last:diagEvents.at(-1)||null},...last},null,2),'text');});
 })();
