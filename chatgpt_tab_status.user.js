@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         ChatGPT — статус ответа во вкладке
 // @namespace    local.chatgpt.tab-status
-// @version      1.2.10
+// @version      1.2.11
 // @description  Статусы ответа, настраиваемый звук и мигающие оповещения во вкладках ChatGPT.
 // @match        https://chatgpt.com/*
 // @match        https://chat.openai.com/*
@@ -56,7 +56,7 @@
   let pending = null, audio = null, previousStop = null, ignoredStop = null;
   let lastUser = null, lastAssistant = null, startingAssistant = null, sendAt = 0, source = '', seenBusy = false, fallbackRunning = false, userAt = 0;
   let diagnosticUntil = 0, diagnosticState = 'running', iconBlocked = false, lastError = '', scanCount = 0;
-  const VERSION = '1.2.10';
+  const VERSION = '1.2.11';
   const icons = new Map(), iconCache = new Map();
   let ownedIcon = null;
   let runSerial=0, runToken='', initialAnswerKey=null, initialAnswerText='';
@@ -201,13 +201,11 @@
   function clearSavedAction(path=location.pathname) {
     if(savedAction(path)) storeAction(false,path);
   }
-  // Manual action is also available for an already completed, loaded chat.
-  // A manual visual mark may override awaiting, but never a live generation.
+  // Manual organization is independent of successful response completion.
+  // Preserve the live-generation guard used by every manual status control.
   function canMarkAction() {
-    if(!currentChat()||state==='running'||remoteRunning(currentChat())||stopButton()) return false;
-    const pair=currentPair();
-    if(streaming(pair.assistant)||pair.inProgress)return false;
-    return state==='action'||state==='awaiting'||state==='viewed'||state==='done'||(state==='idle'&&!!pair.assistant&&pair.matching&&pair.ready);
+    const id=currentChat();
+    return validInboxId(id)&&!chatBusy(id);
   }
   // Preserve legacy coordinates; default the new vertical toolbar to its dock.
   const CONTROL_POSITION_KEY='tab-status-control-position-v2';
@@ -350,7 +348,9 @@
     if(ok){renderInbox();renderTasks();}return ok;
   }
   function chatBusy(id){
-    if(id===currentChat()){const p=currentPair();return state==='running'||remoteRunning(id)||!!stopButton()||!!streaming(p.assistant)||!!p.inProgress;}
+    // An unfinished rail is not proof of ongoing generation: quota/error/stop
+    // can leave it incomplete indefinitely. Do not gate manual marks on it.
+    if(id===currentChat()){const p=currentPair();return state==='running'||remoteRunning(id)||!!stopButton()||!!streaming(p.assistant);}
     return remoteRunning(id);
   }
   function setManualStatus(id,value){
@@ -729,7 +729,7 @@
     if(typeof GM_listValues==='function')for(const k of GM_listValues()){if(!k.startsWith(TODO_PREFIX))continue;const id=k.slice(TODO_PREFIX.length),todo=loadTodo(id);if(!rows.has(id)&&(todo.text.trim()||todo.history.length)){const meta=gmRead(META_PREFIX+id,{});rows.set(id,{...meta,id,title:meta?.title||'Чат',url:meta?.url||location.origin+'/c/'+encodeURIComponent(id),open:false});}}
     for(const id of knownArchiveIds())if(!rows.has(id))rows.set(id,{id,...chatMeta(id),open:false});
     const all=[...rows.values()].map(t=>({...t,state:inboxStatus(t.id),processed:!!inboxRecord(t.id),todo:loadTodo(t.id)})).sort((a,b)=>Number(a.processed)-Number(b.processed)||Number(b.open)-Number(a.open)||Number(b.id===current?.id)-Number(a.id===current?.id)||a.title.localeCompare(b.title,'ru'));const archived=all.filter(t=>t.processed||(!t.open&&!t.todo.text.trim()));const sorted=all.filter(t=>!archived.includes(t)||showClosedHistory);
-    const signature=JSON.stringify([historyId,showClosedHistory,archived.length,tabInventory!==null,sorted.map(({id,title,url,state,open,todo,processed})=>[id,title,url,state,open,todo,processed])]);if(!force&&signature===todoSignature)return;todoSignature=signature;
+    const signature=JSON.stringify([historyId,showClosedHistory,archived.length,tabInventory!==null,sorted.map(({id,title,url,state,open,todo,processed})=>[id,title,url,state,open,todo,processed,chatBusy(id)])]);if(!force&&signature===todoSignature)return;todoSignature=signature;
     const make=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e;};
     const head=make('div','task-heading');head.append(make('strong','','Задачи по чатам'),make('span','task-count',String(all.filter(t=>!t.processed&&t.todo.text.trim()).length)));const table=make('table','task-table');const tr=make('tr');tr.append(make('th','','Чат'),make('th','','Следующее действие'));const th=make('thead');th.append(tr);table.append(th);const body=make('tbody');table.append(body);const notice=make('div','task-notice');notice.setAttribute('role','status');
     let group='';for(const t of sorted){const nextGroup=t.processed?'Отработано':!t.open?'Закрытые вкладки':'';if(nextGroup!==group&&nextGroup){const hr=make('tr'),hc=make('td','task-muted',nextGroup);hc.colSpan=2;hr.append(hc);body.append(hr);}group=nextGroup;const row=make('tr'),left=make('td'),right=make('td'),title=make('div','task-name',t.title);title.title=t.title;left.append(title);if(!t.open)left.append(make('span','task-muted',tabInventory===null?'Сохранённый чат':'Закрытая вкладка'));
@@ -1184,7 +1184,7 @@
   GM_registerMenuCommand('Диагностика: скопировать состояние', () => {
     const stop = stopButton(), assistant = currentPair().assistant;
     const controls = [...document.querySelectorAll(CONTROL)].filter(el => visible(el) && (el.closest(COMPOSER) || el.id === 'composer-submit-button' || isStop(el))).slice(-20).map(el => ({id: el.id || '', testid: el.getAttribute('data-testid') || '', label: el.getAttribute('aria-label') || '', title: el.getAttribute('title') || ''}));
-    const data = JSON.stringify({version:VERSION, state, source, visualState:displayStatus(),manualStatus:manualStatus(currentChat()),inbox:{enabled:gmRead(INBOX_ENABLED,true)!==false,sections:archiveSections(),rows:inboxRows.size,error:inboxError,layout:inboxLayoutReport()}, scans:scanCount, stop:!!stop, stream:!!streaming(assistant), newTurnFallback:fallbackRunning, iconLinks:document.head.querySelectorAll(ICON).length, ownIcon:!!ownedIcon?.isConnected, iconBlocked, titlePrefix:document.title.match(prefix)?.[0]?.trim() || '', lastError, sound:prefs.sound, notificationSettings:prefs, remoteNoticeCount:remoteNotices.length, audioState:audio?.state || 'not-initialized', controls}, null, 2);
+    const data = JSON.stringify({version:VERSION, state, source, visualState:displayStatus(),manualStatus:manualStatus(currentChat()),manualLock:{busy:chatBusy(currentChat()),pairInProgress:!!currentPair().inProgress,remoteRunning:remoteRunning(currentChat()),localRunning:state==='running'},inbox:{enabled:gmRead(INBOX_ENABLED,true)!==false,sections:archiveSections(),rows:inboxRows.size,error:inboxError,layout:inboxLayoutReport()}, scans:scanCount, stop:!!stop, stream:!!streaming(assistant), newTurnFallback:fallbackRunning, iconLinks:document.head.querySelectorAll(ICON).length, ownIcon:!!ownedIcon?.isConnected, iconBlocked, titlePrefix:document.title.match(prefix)?.[0]?.trim() || '', lastError, sound:prefs.sound, notificationSettings:prefs, remoteNoticeCount:remoteNotices.length, audioState:audio?.state || 'not-initialized', controls}, null, 2);
     try { GM_setClipboard(data, 'text'); alert('Диагностика скопирована. Вставь её в чат.'); } catch (_) { alert(data); }
   });
   if(savedAction()) setState('action');
