@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         ChatGPT: кнопки «го» и «next»
 // @namespace    https://chatgpt.com/
-// @version      1.7.5
+// @version      1.7.6
 // @description  Единая кнопка «го» для запуска и продолжения согласованной задачи.
 // @match        https://chatgpt.com/*
 // @match        https://chat.openai.com/*
@@ -16,23 +16,8 @@
 
   const ID = 'tm-chatgpt-go-button';
   const STYLE_ID = 'tm-chatgpt-go-style';
-  // Exact terminal strings are consumed by auto-next and tab-status. No plugin detection required.
-  const RULES = `Выполни согласованную задачу до полного проверенного результата: начни её или продолжи с последней проверенной точки. Соблюдай согласованные границы и правила активного оркестратора, если он используется.
-
-В процессе сохраняй проверяемые чекпоинты в постоянном хранилище со ссылками на ТЗ и артефакты, затем сразу продолжай работу. Не повторяй выполненное.
-
-Итоговый ответ отправь только после полного выполнения и проверки задачи. Если дальнейшее выполнение объективно невозможно, сохрани доступный прогресс и укажи причину, не объявляя задачу завершённой.
-
-Только после полного выполнения, проверки и выдачи результата последней отдельной строкой без оформления напиши:
-
-ЗАДАЧА ПОЛНОСТЬЮ ЗАВЕРШЕНА. РЕЗУЛЬТАТ ПОЛУЧЕН.
-
-Только если после всей независимой работы необходимо действие пользователя, укажи какое и почему, затем последней отдельной строкой без оформления напиши:
-
-ТРЕБУЕТСЯ ДЕЙСТВИЕ ПОЛЬЗОВАТЕЛЯ.
-
-Не изменяй маркеры, не используй их одновременно или при иных состояниях.`;
-  const GO_PROMPT = `го\n\n${RULES}`;
+  // Short user-defined routing prefix; requires the matching ChatGPT custom instruction.
+  const GO_PROMPT = '-- го';
   const EDITOR_SELECTORS = [
     '[data-composer-input] [contenteditable="true"]',
     '#prompt-textarea[contenteditable="true"]',
@@ -94,7 +79,7 @@
     return button;
   }
   const button = makeButton(ID, 'го');
-  button.dataset.cgGoProtocol='unified-v1';
+  button.dataset.cgGoProtocol='unified-v2';
 
   const visible = el => {
     const r = el.getBoundingClientRect();
@@ -204,7 +189,7 @@
   const explicitSend = el => el.matches(SEND_EXPLICIT)||labels(el).some(v=>SEND_LABEL.test(v));
   const visibleControl = el => !!el && el.isConnected && !el.closest('[hidden],[aria-hidden="true"],[inert]') && el.getClientRects().length>0 && getComputedStyle(el).visibility!=='hidden' && getComputedStyle(el).display!=='none';
   const enabledControl = el => visibleControl(el)&&!el.disabled&&!el.matches(':disabled')&&el.getAttribute('aria-disabled')!=='true';
-  let sendDiagnostic={version:'1.7.5',state:'idle',controls:[],scopes:[],polls:0};
+  let sendDiagnostic={version:'1.7.6',state:'idle',controls:[],scopes:[],polls:0};
   function getSendButton(form, editor) {
     // The composer may place its action row beside, not inside, the editor form.
     // Only expand to a nearby ancestor containing the same editor; no page-wide click.
@@ -253,7 +238,7 @@
       event.preventDefault();
       event.stopPropagation();
       if (busy) return;
-      sendDiagnostic={version:'1.7.5',state:'idle',controls:[],scopes:[],polls:0,command:caption};
+      sendDiagnostic={version:'1.7.6',state:'idle',controls:[],scopes:[],polls:0,command:caption};
       const editor = findEditor();
       const form = editor?.closest('form');
       if (!editor || !form) {publishSendDiagnostic('editor-not-found');return warn(button, caption, 'Поле ввода не найдено');}
