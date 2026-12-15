@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         ChatGPT — авто-next после ответа
 // @namespace    local.chatgpt.auto-next
-// @version      1.3.23
+// @version      1.3.24
 // @description  Автоматический клик по единой кнопке «го» после нового завершённого ответа; число повторов или режим до результата на вкладку.
 // @match        https://chatgpt.com/*
 // @match        https://chat.openai.com/*
@@ -16,9 +16,9 @@
   'use strict';
   const root = document.documentElement;
   if (root.dataset.cgAutoNextInstalled) return;
-  root.dataset.cgAutoNextInstalled = '1.3.23';
+  root.dataset.cgAutoNextInstalled = '1.3.24';
   const GO = '#tm-chatgpt-go-button';
-  const findGoButton = () => {const b=document.querySelector(GO);return b?.dataset.cgGoProtocol==='unified-v1'?b:null;};
+  const findGoButton = () => {const b=document.querySelector(GO);return b?.dataset.cgGoProtocol==='unified-v2'?b:null;};
   const CONTROL = 'button,[role="button"]';
   const COMPOSER = 'form,[data-type="unified-composer"],[data-testid="composer"],#composer-background,#composer';
   const STOP = '[data-testid="stop-button"],button[aria-label="Stop generating" i],button[aria-label="Stop streaming" i],button[aria-label="Остановить генерацию" i],button[aria-label="Остановить ответ" i]';
@@ -80,8 +80,8 @@
     return true;
   }
   const WAIT_NOTE = 'Ожидание решения пользователя';
-  const GO_PREFIX = 'го Выполни согласованную задачу до полного проверенного результата:';
-  const isGoCommand = value => String(value||'').replace(/[\u200B-\u200D\uFEFF]/g,'').replace(/\s+/g,' ').trim().startsWith(GO_PREFIX+' ');
+  const GO_COMMAND = '-- го';
+  const isGoCommand = value => String(value||'').replace(/[\u200B-\u200D\uFEFF]/g,'').replace(/\s+/g,' ').trim()===GO_COMMAND;
   const QUIET_MS = 4000, RAIL_QUIET_MS = 10000, CONFIRM_MS = 20000;
   let untilMode = true; // Panel always starts unlimited; finite mode remains available in the menu.
   let limitValue = '3';
@@ -197,9 +197,9 @@
     let current=null;try{current=diagProbe();}catch(e){diagFailure('export-probe',e);}
     let editorCheck=null;try{const b=buttonEditor();editorCheck={ready:!!b.button,reason:b.reason||null,attachments:b.attachments??null,uploadPending:!!b.uploadPending};}catch(e){diagFailure('export-editor-check',e);}
     const state=s?diagState(s):diagLastState;
-    return {version:'1.3.23',kind:'auto-next-extended-diagnostic',schema:1,environment:{navigation:performance.getEntriesByType('navigation')[0]?.type||null,visibility:document.visibilityState,viewport:[innerWidth,innerHeight],storageStatus,hasNext:!!document.querySelector('#tm-chatgpt-next-button'),hasTarget:!!findGoButton(),hasStatusSignal:root.hasAttribute('data-cg-tab-status-signal'),hasGo:!!document.getElementById('tm-chatgpt-go-button')},state,editorCheck,goSend:last.goSend||null,panel:panelDiagnostic(),eventsDropped:diagDropped,events:diagEvents.slice(),snapshots:diagSnapshots.slice(),current,limitations:'No message text, URL, input values, raw message IDs or cookies. Closed shadow roots and cross-origin frames cannot be inspected.'};
+    return {version:'1.3.24',kind:'auto-next-extended-diagnostic',schema:1,environment:{navigation:performance.getEntriesByType('navigation')[0]?.type||null,visibility:document.visibilityState,viewport:[innerWidth,innerHeight],storageStatus,hasNext:!!document.querySelector('#tm-chatgpt-next-button'),hasTarget:!!findGoButton(),hasStatusSignal:root.hasAttribute('data-cg-tab-status-signal'),hasGo:!!document.getElementById('tm-chatgpt-go-button')},state,editorCheck,goSend:last.goSend||null,panel:panelDiagnostic(),eventsDropped:diagDropped,events:diagEvents.slice(),snapshots:diagSnapshots.slice(),current,limitations:'No message text, URL, input values, raw message IDs or cookies. Closed shadow roots and cross-origin frames cannot be inspected.'};
   }
-  function diagDownload(){try{const report=diagExport();const url=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='chatgpt_auto_next_diagnostics_v1.3.23.json';root.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);}catch(e){diagFailure('download',e);alert('Не удалось скачать журнал. Используй команду копирования расширенной диагностики.');}}
+  function diagDownload(){try{const report=diagExport();const url=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='chatgpt_auto_next_diagnostics_v1.3.24.json';root.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);}catch(e){diagFailure('download',e);alert('Не удалось скачать журнал. Используй команду копирования расширенной диагностики.');}}
 
   const identityRefs=new Map();
   function identityRef(t) {
@@ -935,7 +935,7 @@
     e.preventDefault();e.stopImmediatePropagation();
     if(!capture.user){capture.user=structuralPath(path);captureBanner.textContent='Теперь кликни по обычному тексту последнего ответа ChatGPT.';return;}
     capture.assistant=structuralPath(path);
-    const result={version:'1.3.23',kind:'message-structure',...capture,structure:structureSummary(),signal:statusSignal(),goSend:(()=>{try{return JSON.parse(root.getAttribute('data-cg-go-send-diagnostic')||'null');}catch(_){return null;}})()};
+    const result={version:'1.3.24',kind:'message-structure',...capture,structure:structureSummary(),signal:statusSignal(),goSend:(()=>{try{return JSON.parse(root.getAttribute('data-cg-go-send-diagnostic')||'null');}catch(_){return null;}})()};
     captureEnd();GM_setClipboard(JSON.stringify(result,null,2),'text');
     alert('Структура двух сообщений скопирована. Вставь её в чат. Текст сообщений не копируется.');
   }
@@ -947,5 +947,5 @@
   GM_registerMenuCommand('Авто-next: скачать расширенную диагностику (JSON)',diagDownload);
   GM_registerMenuCommand('Авто-next: скопировать расширенную диагностику',()=>GM_setClipboard(JSON.stringify(diagExport(),null,2),'text'));
 
-  GM_registerMenuCommand('Авто-next: скопировать диагностику',()=>{observe(snapshot());GM_setClipboard(JSON.stringify({version:'1.3.23',phase,note,observation,sent,remaining,storageStatus,restorePending:!!pendingRestore,untilResult:untilMode,button:!!findGoButton(),panel:panelDiagnostic(),structure:structureSummary(),journal:{events:diagEvents.length,dropped:diagDropped,last:diagEvents.at(-1)||null},...last},null,2),'text');});
+  GM_registerMenuCommand('Авто-next: скопировать диагностику',()=>{observe(snapshot());GM_setClipboard(JSON.stringify({version:'1.3.24',phase,note,observation,sent,remaining,storageStatus,restorePending:!!pendingRestore,untilResult:untilMode,button:!!findGoButton(),panel:panelDiagnostic(),structure:structureSummary(),journal:{events:diagEvents.length,dropped:diagDropped,last:diagEvents.at(-1)||null},...last},null,2),'text');});
 })();
