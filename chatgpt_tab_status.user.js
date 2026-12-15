@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         ChatGPT — статус ответа во вкладке
 // @namespace    local.chatgpt.tab-status
-// @version      1.2.14
+// @version      1.2.15
 // @description  Статусы ответа, настраиваемый звук и мигающие оповещения во вкладках ChatGPT.
 // @match        https://chatgpt.com/*
 // @match        https://chat.openai.com/*
@@ -56,7 +56,7 @@
   let pending = null, audio = null, previousStop = null, ignoredStop = null;
   let lastUser = null, lastAssistant = null, startingAssistant = null, sendAt = 0, source = '', seenBusy = false, fallbackRunning = false, userAt = 0;
   let diagnosticUntil = 0, diagnosticState = 'running', iconBlocked = false, lastError = '', scanCount = 0;
-  const VERSION = '1.2.14';
+  const VERSION = '1.2.15';
   const icons = new Map(), iconCache = new Map();
   let ownedIcon = null;
   let runSerial=0, runToken='', initialAnswerKey=null, initialAnswerText='';
@@ -1325,13 +1325,25 @@
     }
     return false;
   }
-  function settleConversationLimit(stop,stream) {
-    if(!validInboxId(currentChat())||stop||stream||!conversationLimitNotice())return false;
-    if(state==='running'){
-      absentSince=null;cancelled=false;seenBusy=false;fallbackRunning=false;sendAt=0;
-      waitCandidate=null;waitSince=null;source='conversation-length-limit';
-      setState('idle');publish('idle');
-    }
+  let ceilingProbeChat=null, ceilingProbeAt=0;
+  function settleConversationLimit(stop,stream,now,newRequest=false) {
+    const id=currentChat();
+    if(!validInboxId(id)||stop||stream)return false;
+    const old=chatRecord(id), running=state==='running';
+    // A previously handled permanent ceiling must not reapply a mark the user cleared.
+    if(old.conversationLimitSeen===true&&!running&&!newRequest)return true;
+    // Reuse the existing scan, with bounded DOM probing on long transcripts.
+    if(ceilingProbeChat===id&&now-ceilingProbeAt<1000)return false;
+    ceilingProbeChat=id;ceilingProbeAt=now;
+    if(!conversationLimitNotice())return false;
+    const shouldMark=!old.done&&(running||(!manualStatus(id)&&!savedAction()));
+    const next={...old,conversationLimitSeen:true};
+    if(shouldMark)next.manual='awaiting';
+    const saved=gmWrite(INBOX_PREFIX+id,next);
+    absentSince=null;cancelled=false;seenBusy=false;fallbackRunning=false;sendAt=0;
+    waitCandidate=null;waitSince=null;source='conversation-length-limit';
+    // Red is a persistent attention mark, not a successful response. Respect existing marks.
+    setState(!saved&&shouldMark?'awaiting':'idle');publish('idle');
     return true;
   }
   function scan() {
@@ -1356,7 +1368,7 @@
     previousStop = stop || null;
     if (ignoredStop && stop === ignoredStop) { render(); return; }
     ignoredStop = null;
-    if ((state==='running'||source==='conversation-length-limit')&&settleConversationLimit(stop,stream)) {
+    if (settleConversationLimit(stop,stream,now,newUser&&sendAt>0&&now-sendAt<15000)) {
       render(); refreshTabControls(); return;
     }
     if (stop || stream) {
