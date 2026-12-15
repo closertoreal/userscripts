@@ -6,11 +6,13 @@
 
 Устанавливай только один вариант: общую сборку либо отдельные модули. Не удаляй старую установку перед обновлением: имя и namespace сохранены, чтобы не потерять данные.
 
-- [ChatGPT Tools](https://raw.githubusercontent.com/closertoreal/userscripts/main/chatgpt_tools.user.js) — сборка 0.9.24.
-- [Go / Next](https://raw.githubusercontent.com/closertoreal/userscripts/main/chatgpt_go.user.js) — 1.7.4.
-- [Auto-next](https://raw.githubusercontent.com/closertoreal/userscripts/main/chatgpt_auto_next.user.js) — 1.3.22.
-- [Статус вкладки](https://raw.githubusercontent.com/closertoreal/userscripts/main/chatgpt_tab_status.user.js) — 1.2.13.
+- [ChatGPT Tools](https://raw.githubusercontent.com/closertoreal/userscripts/main/chatgpt_tools.user.js) — сборка 0.9.27.
+- [Го](https://raw.githubusercontent.com/closertoreal/userscripts/main/chatgpt_go.user.js) — 1.7.5.
+- [Auto-next](https://raw.githubusercontent.com/closertoreal/userscripts/main/chatgpt_auto_next.user.js) — 1.3.23.
+- [Статус вкладки](https://raw.githubusercontent.com/closertoreal/userscripts/main/chatgpt_tab_status.user.js) — 1.2.15.
 - [Место чтения и закладки](https://raw.githubusercontent.com/closertoreal/userscripts/main/chatgpt_reading_bookmarks.user.js) — отдельный скрипт 1.0.2, устанавливается также вместе с ChatGPT Tools (в сборку не входит).
+
+При раздельной установке обновляй «го» и Auto-next вместе: Auto-next 1.3.23 требует Go 1.7.5. Встроенные модули общей сборки синхронизированы.
 
 В Tampermonkey должна быть включена проверка обновлений. После установки обновления перезагрузи вкладки. Если установщик предлагает создать дубликат вместо обновления существующего скрипта, не подтверждай дубликат: проверь имя и namespace в настройках.
 
