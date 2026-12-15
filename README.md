@@ -6,7 +6,7 @@
 
 Устанавливай только один вариант: общую сборку либо отдельные модули. Не удаляй старую установку перед обновлением: имя и namespace сохранены, чтобы не потерять данные.
 
-- [ChatGPT Tools](https://raw.githubusercontent.com/closertoreal/userscripts/main/chatgpt_tools.user.js) — сборка 0.9.29 после слияния этого PR.
+- [ChatGPT Tools](https://raw.githubusercontent.com/closertoreal/userscripts/main/chatgpt_tools.user.js) — сборка 0.9.30 после слияния этого PR.
 - [Go / Next](https://raw.githubusercontent.com/closertoreal/userscripts/main/chatgpt_go.user.js) — 1.7.4.
 - [Auto-next](https://raw.githubusercontent.com/closertoreal/userscripts/main/chatgpt_auto_next.user.js) — 1.3.22.
 - [Статус вкладки](https://raw.githubusercontent.com/closertoreal/userscripts/main/chatgpt_tab_status.user.js) — 1.2.13.
@@ -125,3 +125,7 @@ Supersedes neutral candidate 0.9.25. On explicit conversation-length notice with
 ## Native sidebar simplification (Tools 0.9.29 / Status 1.2.16)
 
 INBOX-SIMPLIFY/02 (16.12.2026). Actual DOM diagnostic: 22 rows, 9 hidden; 8/8 sampled hidden links and inner wrappers have zero height while their outer native row and wrapper still occupy 36 px. Remove local sidebar splitting, hidden-row layout, drag, and scroll constraints. Preserve native grouping, pagination and status icons. Exact native Recent heading is relabelled «Что делаем» if unambiguous; archive dialog also available via menu. Sidebar checkbox explicitly archives one chat immediately, without a confirmation dialog, through the unchanged protected archive core and server verification; no automatic archive on update, no forced refresh or fake row hiding. If native cache remains stale, show verified result and ask user to refresh manually. Old local done marks, storage keys, task panel and bulk confirmation remain. Only horizontal flex row containers receive the checkbox. PR #18 excluded; version 0.9.29 reserves distinct upgrade number. Do not merge before live acceptance. Verification: 18 static/isolated V8 assertions (including full parse of both scripts); real browser DOM, archive API and full regression not exercised. No CI result.
+
+### 0.9.30 / Status 1.2.17 — INBOX-SIMPLIFY/05 (16.12.2026)
+
+User live acceptance of 0.9.29: both duplicate sections and gaps gone, renamed heading and icons working, single archive and existing mass archive working. Single archive latency and stale native list make it unsuitable for marking multiple chats. Superseding change: checkbox is synchronous in-memory selection (no network); adjacent «В архив (N)» performs exactly the selected IDs through the unchanged protected archive core, no extra confirmation, with progress. On partial failure, only verified successful/already archived IDs leave selection; remaining IDs can be deselected or retried. Selection is local to the current page/workspace, no auto-archive on update. Existing «Архив» dialog remains intact. No automatic reload or synthetic hiding; after a batch the notice offers a single explicit refresh with draft warning if native list remains stale. Native server requests are still sequential and throttled by the existing core. 21 local static/isolated V8 assertions passed; real 0.9.30 browser acceptance pending. Previous candidate retained in commit history; PR #18 untouched.
