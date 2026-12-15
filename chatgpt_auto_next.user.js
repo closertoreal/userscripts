@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         ChatGPT — авто-next после ответа
 // @namespace    local.chatgpt.auto-next
-// @version      1.3.22
-// @description  Автоматический клик по существующей кнопке next после нового завершённого ответа; число повторов или режим до результата на вкладку.
+// @version      1.3.23
+// @description  Автоматический клик по единой кнопке «го» после нового завершённого ответа; число повторов или режим до результата на вкладку.
 // @match        https://chatgpt.com/*
 // @match        https://chat.openai.com/*
 // @run-at       document-idle
@@ -16,8 +16,9 @@
   'use strict';
   const root = document.documentElement;
   if (root.dataset.cgAutoNextInstalled) return;
-  root.dataset.cgAutoNextInstalled = '1.3.22';
-  const NEXT = '#tm-chatgpt-next-button';
+  root.dataset.cgAutoNextInstalled = '1.3.23';
+  const GO = '#tm-chatgpt-go-button';
+  const findGoButton = () => {const b=document.querySelector(GO);return b?.dataset.cgGoProtocol==='unified-v1'?b:null;};
   const CONTROL = 'button,[role="button"]';
   const COMPOSER = 'form,[data-type="unified-composer"],[data-testid="composer"],#composer-background,#composer';
   const STOP = '[data-testid="stop-button"],button[aria-label="Stop generating" i],button[aria-label="Stop streaming" i],button[aria-label="Остановить генерацию" i],button[aria-label="Остановить ответ" i]';
@@ -79,7 +80,8 @@
     return true;
   }
   const WAIT_NOTE = 'Ожидание решения пользователя';
-  const NEXT_PREFIX = 'Продолжи выполнение текущей незавершённой задачи.';
+  const GO_PREFIX = 'го Выполни согласованную задачу до полного проверенного результата:';
+  const isGoCommand = value => String(value||'').replace(/[\u200B-\u200D\uFEFF]/g,'').replace(/\s+/g,' ').trim().startsWith(GO_PREFIX+' ');
   const QUIET_MS = 4000, RAIL_QUIET_MS = 10000, CONFIRM_MS = 20000;
   let untilMode = true; // Panel always starts unlimited; finite mode remains available in the menu.
   let limitValue = '3';
@@ -178,7 +180,7 @@
       }if(inspected>18000||totalTextNodes>60000)break;}
       const chosen=new Set([...candidates.slice(-35),...candidates.filter(x=>x.inView).slice(-45),...candidates.slice().sort((a,b)=>b.len-a.len).slice(0,12)]);
       const textBlocks=[...chosen].map(x=>({chars:x.len,inView:x.inView,path:path(x.el)}));
-      const controls=[...r.querySelectorAll(CONTROL)].filter(el=>{try{return visible(el);}catch(_){return false;}}).slice(-55).map(el=>({path:path(el),stop:isStop(el),send:el.matches(SEND),next:el.matches(NEXT),disabled:!!el.disabled||el.getAttribute('aria-disabled')==='true'}));
+      const controls=[...r.querySelectorAll(CONTROL)].filter(el=>{try{return visible(el);}catch(_){return false;}}).slice(-55).map(el=>({path:path(el),stop:isStop(el),send:el.matches(SEND),next:el.matches('#tm-chatgpt-next-button'),go:el.matches(GO),disabled:!!el.disabled||el.getAttribute('aria-disabled')==='true'}));
       const tree=[];let budget=110;function branch(el,depth){if(!el||el.nodeType!==1||budget--<=0)return null;const n={node:ref(el)};if(depth>0)n.children=[...el.children].slice(0,14).map(x=>branch(x,depth-1)).filter(Boolean);return n;}
       for(const area of areas.slice(0,3)){if(area.nodeType===1)tree.push(branch(area,4));else for(const el of [...area.children].slice(0,5))tree.push(branch(el,3));}
       return {index,kind:entry.kind,parent:entry.parent,host:entry.host||null,elementCount:r.querySelectorAll('*').length,counts,samples,textCandidates:candidates.length,textBlocks,controls,tree};
@@ -195,9 +197,9 @@
     let current=null;try{current=diagProbe();}catch(e){diagFailure('export-probe',e);}
     let editorCheck=null;try{const b=buttonEditor();editorCheck={ready:!!b.button,reason:b.reason||null,attachments:b.attachments??null,uploadPending:!!b.uploadPending};}catch(e){diagFailure('export-editor-check',e);}
     const state=s?diagState(s):diagLastState;
-    return {version:'1.3.22',kind:'auto-next-extended-diagnostic',schema:1,environment:{navigation:performance.getEntriesByType('navigation')[0]?.type||null,visibility:document.visibilityState,viewport:[innerWidth,innerHeight],storageStatus,hasNext:!!document.querySelector(NEXT),hasStatusSignal:root.hasAttribute('data-cg-tab-status-signal'),hasGo:!!document.getElementById('tm-chatgpt-go-button')},state,editorCheck,goSend:last.goSend||null,panel:panelDiagnostic(),eventsDropped:diagDropped,events:diagEvents.slice(),snapshots:diagSnapshots.slice(),current,limitations:'No message text, URL, input values, raw message IDs or cookies. Closed shadow roots and cross-origin frames cannot be inspected.'};
+    return {version:'1.3.23',kind:'auto-next-extended-diagnostic',schema:1,environment:{navigation:performance.getEntriesByType('navigation')[0]?.type||null,visibility:document.visibilityState,viewport:[innerWidth,innerHeight],storageStatus,hasNext:!!document.querySelector('#tm-chatgpt-next-button'),hasTarget:!!findGoButton(),hasStatusSignal:root.hasAttribute('data-cg-tab-status-signal'),hasGo:!!document.getElementById('tm-chatgpt-go-button')},state,editorCheck,goSend:last.goSend||null,panel:panelDiagnostic(),eventsDropped:diagDropped,events:diagEvents.slice(),snapshots:diagSnapshots.slice(),current,limitations:'No message text, URL, input values, raw message IDs or cookies. Closed shadow roots and cross-origin frames cannot be inspected.'};
   }
-  function diagDownload(){try{const report=diagExport();const url=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='chatgpt_auto_next_diagnostics_v1.3.22.json';root.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);}catch(e){diagFailure('download',e);alert('Не удалось скачать журнал. Используй команду копирования расширенной диагностики.');}}
+  function diagDownload(){try{const report=diagExport();const url=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='chatgpt_auto_next_diagnostics_v1.3.23.json';root.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);}catch(e){diagFailure('download',e);alert('Не удалось скачать журнал. Используй команду копирования расширенной диагностики.');}}
 
   const identityRefs=new Map();
   function identityRef(t) {
@@ -511,8 +513,8 @@
     last={busy:s.busy,stop:s.stop,stream:s.stream,matching:s.matching,complete:s.complete,error:s.error,user:turnDiagnostic(s.u),assistant:turnDiagnostic(s.a),sourceInfo,userMatches:sourceRoot.querySelectorAll(USER).length,assistantMatches:sourceRoot.querySelectorAll(ASSISTANT).length,turnContainers:document.querySelectorAll('[data-testid^="conversation-turn-"]').length,newUser:!!key(s.u)&&key(s.u)!==baselineUser,newAnswer:!!key(s.a)&&key(s.a)!==baselineAnswer,recentSend:!!sendAt&&Date.now()-sendAt<15000,sharedSignal:s.signal,sharedReady:bridgeReady(s),goSend:(()=>{try{return JSON.parse(root.getAttribute('data-cg-go-send-diagnostic')||'null');}catch(_){return null;}})()};
   }
   function buttonEditor() {
-    const button = document.querySelector(NEXT), form = button?.closest('form');
-    if (!visible(button) || !form || button.disabled || button.getAttribute('aria-disabled') === 'true' || button.dataset.busy === 'true') return {reason:'Кнопка next недоступна'};
+    const button = findGoButton(), form = button?.closest('form');
+    if (!visible(button) || !form || button.disabled || button.getAttribute('aria-disabled') === 'true' || button.dataset.busy === 'true') return {reason:'Кнопка «го» недоступна'};
     let editor;
     for (const selector of EDITORS) {
       editor = [...form.querySelectorAll(selector)].filter(visible).at(-1);
@@ -520,16 +522,14 @@
     }
     if (!editor) return {reason:'Не найден редактор'};
     if (textOf(editor) || editor.querySelector('img,video,[contenteditable="false"]')) return {reason:'В редакторе есть черновик'};
-    // The user explicitly wants queued attachments sent together with next.
-    // Do not remove them, and never bypass a disabled native send control in go/next.
+    // The user explicitly wants queued attachments sent together with go.
+    // Do not remove them, and never bypass a disabled native send control in go.
     const attachmentAreas=[...form.querySelectorAll('[data-composer-attachments],'+ATTACH)].filter(visible);
     const attachmentTiles=[...form.querySelectorAll('[class*="group/composer-attachment"]')].filter(visible);
     const attachments=attachmentTiles.length||attachmentAreas.length;
     const pendingSelector='[aria-busy="true"],[role="progressbar"],progress,[data-uploading="true"]';
     const uploadPending=attachmentAreas.some(e=>e.matches(pendingSelector)||[...e.querySelectorAll(pendingSelector)].some(visible))||(!attachments&&[...form.querySelectorAll('input[type="file"]')].some(e=>e.files?.length));
     if(uploadPending)return {reason:'Ожидание загрузки вложения',uploadPending:true,attachments};
-    const go = document.getElementById('tm-chatgpt-go-button');
-    if (go?.dataset.busy === 'true') return {reason:'Кнопка го занята'};
     return {button,editor,attachments,uploadPending:false};
   }
   function off(reason) { diagRecord('off',{reason,previousPhase:phase,mode:untilMode?'until-result':'count',remaining,sent}); pendingRestore=null; creation=null; routePending=null; phase='off'; remaining=untilMode?null:0; note=reason; candidate=null; quietSince=0; renderPanel(); }
@@ -537,7 +537,7 @@
     baselineUser=key(s.u); baselineUserTurn=s.u; baselineAnswer=key(s.a);
   }
   // Capture the actual pre-send turn, not the turn that happens to be mounted
-  // after a delayed go/next handler has started. A click on go/next alone is
+  // after a delayed go handler has started. A click on go alone is
   // not proof of submission: it can spend time preparing the editor.
   function recordSendIntent(kind) {
     const now=Date.now();
@@ -562,7 +562,7 @@
   }
   function arm(n) {
     if (n!==null && (!Number.isInteger(n) || n<1 || n>20)) return false;
-    if (!document.querySelector(NEXT)) { alert('Не найдена кнопка next. Нужен установленный скрипт «го / next».'); return false; }
+    if (!findGoButton()) { alert('Не найдена совместимая кнопка «го». Обнови модуль «го» вместе с авто-next.'); return false; }
     const s=snapshot(); untilMode=n===null; if(n!==null) limitValue=String(n); route=location.pathname; remaining=n; sent=0; sendAt=0; creation=null; routePending=null;
     armedRun=s.signal?.kind==='running'?s.signal.run:''; consumedRun=s.signal?.kind==='done'?s.signal.run:'';
     baselineUser=key(s.u); baselineAnswer=key(s.a); baselineUserTurn=s.u; targetUser=null; candidate=null; quietSince=0; observation='Ожидание нового пользовательского сообщения';
@@ -631,13 +631,13 @@
         if(s.u.source==='rail-transcript'&&clickedTurn?.source==='rail-transcript'){
           const oldStillMounted=clickedTurn.wrapper?.isConnected;
           const later=!oldStillMounted||s.u.wrapper.getBoundingClientRect().top>=clickedTurn.wrapper.getBoundingClientRect().top;
-          if(!sendAt||sendAt<deadline-CONFIRM_MS||!later){if(now>=deadline)return off('Отправка next не подтверждена; повтор заблокирован');return;}
+          if(!sendAt||sendAt<deadline-CONFIRM_MS||!later){if(now>=deadline)return off('Отправка «го» не подтверждена; повтор заблокирован');return;}
         }
-        if (!textOf(s.u.el).startsWith(NEXT_PREFIX)) return off('После next появился другой запрос');
+        if (!isGoCommand(textOf(s.u.el))) return off('После «го» появился другой запрос');
         sent++; if(!untilMode)remaining--; diagRecord('next-confirmed',{sent,remaining,mode:untilMode?'until-result':'count'}); if (!untilMode && remaining===0) return off('Лимит авто-next выполнен');
         baselineUser=key(s.u); track(s, candidate); return;
       }
-      if (now>=deadline) return off('Отправка next не подтверждена; повтор заблокирован');
+      if (now>=deadline) return off('Отправка «го» не подтверждена; повтор заблокирован');
       return;
     }
     if (phase==='waiting') {
@@ -707,11 +707,11 @@
     if (!untilMode && remaining===0) return off('Лимит выполнен');
     // Lock before dispatch. No automatic retry even if the underlying script fails.
     if(s.signal?.kind==='done') consumedRun=s.signal.run;
-    clickedUser=targetUser; clickedTurn=s.u; phase='confirm'; deadline=now+CONFIRM_MS; note='Проверка отправки next';
+    clickedUser=targetUser; clickedTurn=s.u; phase='confirm'; deadline=now+CONFIRM_MS; note='Проверка отправки «го»';
     // Persist the in-flight lock synchronously BEFORE triggering the existing handler.
     persist();
     diagRecord('next-dispatch',{mode:untilMode?'until-result':'count',remaining,quietMs:now-quietSince,attachments:b.attachments??0});
-    try { b.button.click();diagRecord('next-click-returned'); } catch (e) {diagFailure('next-click',e); off('Ошибка клика next; повтор заблокирован'); }
+    try { b.button.click();diagRecord('next-click-returned'); } catch (e) {diagFailure('next-click',e); off('Ошибка клика «го»; повтор заблокирован'); }
   }
   function schedule() { if (phase!=='off' && timer===null) timer=setTimeout(()=>{try {scan();} catch(e){diagFailure('scan',e);throw e;} finally {try{renderPanel();}catch(e){diagFailure('render',e);throw e;}}},100); }
   document.addEventListener('click', e=>{
@@ -726,10 +726,10 @@
       } catch (_) {}
     }
     const el=e.target.closest(CONTROL);
-    if(el&&(isStop(el)||el.matches(SEND+','+NEXT+',#tm-chatgpt-go-button')))diagRecord('control-click',{kind:isStop(el)?'stop':el.matches(NEXT)?'next':el.id==='tm-chatgpt-go-button'?'go':'send',trusted:e.isTrusted});
+    if(el&&(isStop(el)||el.matches(SEND+','+GO)))diagRecord('control-click',{kind:isStop(el)?'stop':el.matches(GO)?'go':'send',trusted:e.isTrusted});
     if (isStop(el)) off('Генерация остановлена вручную');
     else if (el?.matches(SEND)) {recordSendIntent('send-button');}
-    else if (e.isTrusted && el?.matches(NEXT+',#tm-chatgpt-go-button')) {
+    else if (e.isTrusted && el?.matches(GO)) {
       // Manual continuation during an idle reload supersedes the old restore
       // target, not the selected mode/budget. Actual send is still tracked.
       if (phase==='restoring') {
@@ -742,20 +742,20 @@
         diagRecord('restore-continuation',{mode:untilMode?'until-result':'count',remaining,sent,user:diagAlias(baselineUser)});
         renderPanel();
       }
-      if (phase==='tracking' && el.matches(NEXT)) {
+      if (phase==='tracking' && el.matches(GO)) {
         const s=snapshot();
         if(!s.busy){
           // The trusted manual click takes precedence over any pending automatic click.
           // Preserve the selected mode/budget; the native send event must establish the next run.
           if(s.signal?.kind==='done')consumedRun=s.signal.run;
           setBaseline(s);targetUser=null;trackedUser=null;candidate=null;candidateText='';quietSince=0;sendAt=0;armedRun='';
-          phase='waiting';note='Ожидание нового запроса';observation='Ручной next; автомод сохранён';
+          phase='waiting';note='Ожидание нового запроса';observation='Ручной «го»; автомод сохранён';
           diagRecord('manual-next-preserved',{mode:untilMode?'until-result':'count',remaining,sent});renderPanel();
         }
       }
       if (phase==='waiting') {
         const s=snapshot();if(s.u&&!s.busy&&(!sendAt||Date.now()-sendAt>=15000))setBaseline(s);
-        diagRecord('continuation-intent',{kind:el.matches(NEXT)?'next':'go',user:diagAlias(baselineUser)});schedule();
+        diagRecord('continuation-intent',{kind:'go',user:diagAlias(baselineUser)});schedule();
       }
       else off('Ручной клик по кнопке продолжения');
     }
@@ -797,7 +797,7 @@
     persist();
   }
   // Mount outside the SPA/body stacking contexts (including overflow/transform wrappers).
-  // The UI is independent of message generation and of the presence of the next button.
+  // The UI is independent of message generation and of the presence of the go button.
   let fallbackPosition=false;
   const PANEL_POSITION_KEY='cg-auto-next-panel-position-v1';
   let customPosition=null, drag=null;
@@ -870,7 +870,7 @@
   for(const event of ['pointerup','pointercancel','lostpointercapture']) dragHandle.addEventListener(event,finishDrag);
   toggle.addEventListener('click',()=>{
     if(phase!=='off') { off('Выключено вручную'); return; }
-    if(!document.querySelector(NEXT)){note='Не найдена кнопка next';renderPanel();return;}
+    if(!findGoButton()){note='Не найдена совместимая кнопка «го»';renderPanel();return;}
     if(arm(null)) schedule();
   });
   restoreSettings();
@@ -880,7 +880,7 @@
   setInterval(positionPanel,500);
   GM_registerMenuCommand('Авто-next: включить (1–20 повторов)',()=>{
     if(phase!=='off'){alert('Авто-next уже включён. Сначала останови текущую цепочку.');return;}
-    const raw=prompt('Сколько раз автоматически нажать next после завершения новых ответов? Только эта вкладка. 1–20.', '3');
+    const raw=prompt('Сколько раз автоматически нажать «го» после завершения новых ответов? Только эта вкладка. 1–20.', '3');
     if(raw===null)return;
     if(!/^\d+$/.test(raw.trim())||!arm(Number(raw))) { if(!/^\d+$/.test(raw.trim())||Number(raw)<1||Number(raw)>20) alert('Введи целое число от 1 до 20.');return; }
     schedule(); alert('Авто-next включён. Лимит: '+remaining+'. Остановить: меню Tampermonkey или Escape.');
@@ -935,7 +935,7 @@
     e.preventDefault();e.stopImmediatePropagation();
     if(!capture.user){capture.user=structuralPath(path);captureBanner.textContent='Теперь кликни по обычному тексту последнего ответа ChatGPT.';return;}
     capture.assistant=structuralPath(path);
-    const result={version:'1.3.22',kind:'message-structure',...capture,structure:structureSummary(),signal:statusSignal(),goSend:(()=>{try{return JSON.parse(root.getAttribute('data-cg-go-send-diagnostic')||'null');}catch(_){return null;}})()};
+    const result={version:'1.3.23',kind:'message-structure',...capture,structure:structureSummary(),signal:statusSignal(),goSend:(()=>{try{return JSON.parse(root.getAttribute('data-cg-go-send-diagnostic')||'null');}catch(_){return null;}})()};
     captureEnd();GM_setClipboard(JSON.stringify(result,null,2),'text');
     alert('Структура двух сообщений скопирована. Вставь её в чат. Текст сообщений не копируется.');
   }
@@ -947,5 +947,5 @@
   GM_registerMenuCommand('Авто-next: скачать расширенную диагностику (JSON)',diagDownload);
   GM_registerMenuCommand('Авто-next: скопировать расширенную диагностику',()=>GM_setClipboard(JSON.stringify(diagExport(),null,2),'text'));
 
-  GM_registerMenuCommand('Авто-next: скопировать диагностику',()=>{observe(snapshot());GM_setClipboard(JSON.stringify({version:'1.3.22',phase,note,observation,sent,remaining,storageStatus,restorePending:!!pendingRestore,untilResult:untilMode,button:!!document.querySelector(NEXT),panel:panelDiagnostic(),structure:structureSummary(),journal:{events:diagEvents.length,dropped:diagDropped,last:diagEvents.at(-1)||null},...last},null,2),'text');});
+  GM_registerMenuCommand('Авто-next: скопировать диагностику',()=>{observe(snapshot());GM_setClipboard(JSON.stringify({version:'1.3.23',phase,note,observation,sent,remaining,storageStatus,restorePending:!!pendingRestore,untilResult:untilMode,button:!!findGoButton(),panel:panelDiagnostic(),structure:structureSummary(),journal:{events:diagEvents.length,dropped:diagDropped,last:diagEvents.at(-1)||null},...last},null,2),'text');});
 })();
