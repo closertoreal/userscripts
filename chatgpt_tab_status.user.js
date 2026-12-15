@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         ChatGPT — статус ответа во вкладке
 // @namespace    local.chatgpt.tab-status
-// @version      1.2.13
+// @version      1.2.15
 // @description  Статусы ответа, настраиваемый звук и мигающие оповещения во вкладках ChatGPT.
 // @match        https://chatgpt.com/*
 // @match        https://chat.openai.com/*
@@ -56,7 +56,7 @@
   let pending = null, audio = null, previousStop = null, ignoredStop = null;
   let lastUser = null, lastAssistant = null, startingAssistant = null, sendAt = 0, source = '', seenBusy = false, fallbackRunning = false, userAt = 0;
   let diagnosticUntil = 0, diagnosticState = 'running', iconBlocked = false, lastError = '', scanCount = 0;
-  const VERSION = '1.2.13';
+  const VERSION = '1.2.15';
   const icons = new Map(), iconCache = new Map();
   let ownedIcon = null;
   let runSerial=0, runToken='', initialAnswerKey=null, initialAnswerText='';
@@ -1307,6 +1307,45 @@
     const a=currentPair().assistant; waitCandidate=null; waitSince=null; initialAnswerKey=a?.key||null; initialAnswerText=cleanText(a?.el);
     runToken=String(Date.now())+'-'+(++runSerial); setState('running'); publish('running');
   }
+  // A conversation ceiling is a terminal UI warning, not a completed answer.
+  // Never match general rate limits, ordinary answer text, or a disabled Send alone.
+  function isConversationLimitText(value) {
+    const t=String(value||'').replace(/[\u200B-\u200D\uFEFF]/g,'').replace(/\s+/g,' ').trim();
+    if(t.length>500)return false;
+    return /^(?:you['’]ve|you have) reached the maximum (?:length (?:for|of) this (?:conversation|chat)|number of (?:prompts|messages) (?:allowed )?(?:for|in) this (?:conversation|chat))\b/i.test(t)
+      || /^(?:(?:вы )?достигли максимальн(?:ой длины|ого количества (?:сообщений|запросов))|достигнут[ао]? максимальн(?:ая длина|ое количество (?:сообщений|запросов))|достигнут (?:предельный|максимальный) (?:размер|лимит))\s+(?:(?:разреш[её]нн\w*|допустим\w*)\s+)?(?:(?:для|в)\s+)?(?:(?:этого|этом|данного|данном|текущего|текущем)\s+)?(?:чата|чате|разговора|разговоре|диалога|диалоге|беседы|беседе|переписки|переписке)(?=[\s,.!…]|$)/iu.test(t);
+  }
+  function conversationLimitNotice() {
+    const structured='[role="alert"],[role="status"],[data-testid*="error" i],[data-testid*="conversation-limit" i]';
+    const excluded='[data-message-author-role="user"],[data-user-message-bubble],.markdown,[data-response-body],[contenteditable="true"],textarea,pre,code,blockquote';
+    const transcript='[data-message-author-role],[data-turn-key],section[data-turn],[data-chatgpt-search-unit-key]';
+    for(const el of document.querySelectorAll(structured+',main p')) {
+      if(el.closest(excluded)||(!el.matches(structured)&&el.closest(transcript)))continue;
+      if(isConversationLimitText(el.textContent)&&visible(el))return true;
+    }
+    return false;
+  }
+  let ceilingProbeChat=null, ceilingProbeAt=0;
+  function settleConversationLimit(stop,stream,now,newRequest=false) {
+    const id=currentChat();
+    if(!validInboxId(id)||stop||stream)return false;
+    const old=chatRecord(id), running=state==='running';
+    // A previously handled permanent ceiling must not reapply a mark the user cleared.
+    if(old.conversationLimitSeen===true&&!running&&!newRequest)return true;
+    // Reuse the existing scan, with bounded DOM probing on long transcripts.
+    if(ceilingProbeChat===id&&now-ceilingProbeAt<1000)return false;
+    ceilingProbeChat=id;ceilingProbeAt=now;
+    if(!conversationLimitNotice())return false;
+    const shouldMark=!old.done&&(running||(!manualStatus(id)&&!savedAction()));
+    const next={...old,conversationLimitSeen:true};
+    if(shouldMark)next.manual='awaiting';
+    const saved=gmWrite(INBOX_PREFIX+id,next);
+    absentSince=null;cancelled=false;seenBusy=false;fallbackRunning=false;sendAt=0;
+    waitCandidate=null;waitSince=null;source='conversation-length-limit';
+    // Red is a persistent attention mark, not a successful response. Respect existing marks.
+    setState(!saved&&shouldMark?'awaiting':'idle');publish('idle');
+    return true;
+  }
   function scan() {
     pending = null; scanCount++;
     const now = Date.now(), pair = currentPair(), {user, assistant} = pair;
@@ -1329,6 +1368,9 @@
     previousStop = stop || null;
     if (ignoredStop && stop === ignoredStop) { render(); return; }
     ignoredStop = null;
+    if (settleConversationLimit(stop,stream,now,newUser&&sendAt>0&&now-sendAt<15000)) {
+      render(); refreshTabControls(); return;
+    }
     if (stop || stream) {
       waitCandidate=null; waitSince=null;
       if (state !== 'running') begin(stop ? 'stop-control' : 'stream-marker', false, priorAssistant);
@@ -1414,7 +1456,7 @@
   GM_registerMenuCommand('Диагностика: скопировать состояние', () => {
     const stop = stopButton(), assistant = currentPair().assistant;
     const controls = [...document.querySelectorAll(CONTROL)].filter(el => visible(el) && (el.closest(COMPOSER) || el.id === 'composer-submit-button' || isStop(el))).slice(-20).map(el => ({id: el.id || '', testid: el.getAttribute('data-testid') || '', label: el.getAttribute('aria-label') || '', title: el.getAttribute('title') || ''}));
-    const data = JSON.stringify({version:VERSION, state, source, visualState:displayStatus(),manualStatus:manualStatus(currentChat()),manualLock:{busy:chatBusy(currentChat()),pairInProgress:!!currentPair().inProgress,remoteRunning:remoteRunning(currentChat()),localRunning:state==='running'},inbox:{enabled:gmRead(INBOX_ENABLED,true)!==false,sections:archiveSections(),rows:inboxRows.size,error:inboxError,layout:inboxLayoutReport()}, scans:scanCount, stop:!!stop, stream:!!streaming(assistant), newTurnFallback:fallbackRunning, iconLinks:document.head.querySelectorAll(ICON).length, ownIcon:!!ownedIcon?.isConnected, iconBlocked, titlePrefix:document.title.match(prefix)?.[0]?.trim() || '', lastError, sound:prefs.sound, notificationSettings:prefs, remoteNoticeCount:remoteNotices.length, audioState:audio?.state || 'not-initialized', controls}, null, 2);
+    const data = JSON.stringify({version:VERSION, state, source, visualState:displayStatus(),manualStatus:manualStatus(currentChat()),conversationLengthLimit:conversationLimitNotice(),manualLock:{busy:chatBusy(currentChat()),pairInProgress:!!currentPair().inProgress,remoteRunning:remoteRunning(currentChat()),localRunning:state==='running'},inbox:{enabled:gmRead(INBOX_ENABLED,true)!==false,sections:archiveSections(),rows:inboxRows.size,error:inboxError,layout:inboxLayoutReport()}, scans:scanCount, stop:!!stop, stream:!!streaming(assistant), newTurnFallback:fallbackRunning, iconLinks:document.head.querySelectorAll(ICON).length, ownIcon:!!ownedIcon?.isConnected, iconBlocked, titlePrefix:document.title.match(prefix)?.[0]?.trim() || '', lastError, sound:prefs.sound, notificationSettings:prefs, remoteNoticeCount:remoteNotices.length, audioState:audio?.state || 'not-initialized', controls}, null, 2);
     try { GM_setClipboard(data, 'text'); alert('Диагностика скопирована. Вставь её в чат.'); } catch (_) { alert(data); }
   });
   if(savedAction()) setState('action');
