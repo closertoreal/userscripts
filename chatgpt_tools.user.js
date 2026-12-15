@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         ChatGPT Tools
 // @namespace    local.chatgpt.tools
-// @version      0.9.29
+// @version      0.9.30
 // @description  Модульное управление ChatGPT; предварительная сборка, исходники закладок пока недоступны.
 // @match        https://*/*
 // @match        http://*/*
@@ -42,7 +42,7 @@
 (() => {
 'use strict';
 if (window.top!==window.self) return;
-const VERSION='0.9.29', MANIFEST=[{"id":"files","title":"Копирование и скачивание","icon":"⇩","version":"1.4.8","file":"chatgpt_file_actions_1.4.8.txt","gm":false,"marker":"[data-cg-file-actions-instance]","available":true,"scope":"chat","runAt":"document-start","name":"ChatGPT — действия с файлами","namespace":"local.chatgpt.fileactions","sha256":"b6b53dcf3cf251035fda3a8c2f76a218ad8b4bf730e9260e72f133fafdaff2a0","menuCalls":["File Actions 1.4.8 — диагностика"],"bytes":43376},{"id":"newchat","title":"Новый чат в новой вкладке","icon":"↗","version":"1.0.0","file":"chatgpt_new_chat_tab_1.0.0.txt","gm":false,"marker":"","available":true,"scope":"chat","runAt":"document-start","name":"ChatGPT - Новый чат в новой вкладке","namespace":"local.chatgpt.new-chat-tab","sha256":"8956841db8b4eeb77fd6974ee2166743d0f0c2134b03d17c8e634db4f35469d9","menuCalls":[],"bytes":2442},{"id":"status","title":"Статус ответа во вкладке","icon":"◉","version":"1.2.16","file":"chatgpt_tab_status.user.js","gm":true,"marker":"[data-cg-tab-status-installed]","available":true,"scope":"chat","runAt":"document-idle","name":"ChatGPT — статус ответа во вкладке","namespace":"local.chatgpt.tab-status","sha256":"608d6411830b07280be54fde02e2f64257813625fcbb8848ee2a87c09f04f112","menuCalls":["Переименовать вкладку","Нужно действие / снять отметку","Настройки уведомлений: звук, мелодии, мигание","Вернуть кнопки уведомлений под заголовок","Звук: включить","Звук: выключить","Проверить звук (после клика в чате)","Проверить индикатор (8 секунд)","Диагностика: скопировать состояние","Архив чатов"],"bytes":131576,"updatedAt":"2026-12-16","updatedVersion":"1.2.16"},{"id":"go","title":"Кнопки «го» и next","icon":"»","version":"1.7.4","file":"chatgpt_go.user.js","gm":false,"marker":"#tm-chatgpt-go-style,#tm-chatgpt-next-button","available":true,"scope":"chat","runAt":"document-idle","name":"ChatGPT: кнопки «го» и «next»","namespace":"https://chatgpt.com/","sha256":"e604df01200831b500c3dfb75072042fdc80e17bfd45a5bbaf468cf2555c5166","menuCalls":[],"bytes":19902,"updatedAt":"2026-12-12T18:17:51Z","updatedVersion":"1.7.4"},{"id":"auto","title":"Авто-next","icon":"↻","version":"1.3.22","file":"chatgpt_auto_next.user.js","gm":false,"marker":"[data-cg-auto-next-installed]","available":true,"scope":"chat","runAt":"document-idle","name":"ChatGPT — авто-next после ответа","namespace":"local.chatgpt.auto-next","sha256":"46dc5cdf2fc008fc3c5c07c19d167a9fe7114d6afbbc42be59dbd8b0113df494","menuCalls":["Авто-next: включить (1–20 повторов)","Авто-next: включить до результата","Авто-next: выключить","Авто-next: состояние","Авто-next: показать панель справа","Авто-next: вернуть панель под заголовок","Авто-next: снять разметку двух сообщений","Авто-next: скачать расширенную диагностику (JSON)","Авто-next: скопировать расширенную диагностику","Авто-next: скопировать диагностику"],"bytes":85391,"updatedAt":"2026-12-13T21:55:00Z","updatedVersion":"1.3.22"},{"id":"comments","title":"На будущее · комментарии","icon":"✎","version":"1.2.3","file":"chatgpt_comments_v123.txt","gm":true,"marker":"#gpt-threads-root","available":true,"scope":"chat","runAt":"document-idle","name":"ChatGPT · Комментарии к абзацам и ветки","namespace":"local.chatgpt.inline-threads","sha256":"11c6ccddcb4f11088d89c1bf53c21b32343abb1a7300f25f6a2014aa9926b809","menuCalls":["На будущее: открыть список","Комментарии: прежний интерфейс (перезагрузка)","На будущее: диагностика","На будущее: простой интерфейс (перезагрузка)","Комментарии: диагностика производительности","Комментарии: список и история","Комментарии: перенести в поле ввода","Комментарии: экспорт JSON","Исследование: открыть / закрыть панель"],"bytes":160141},{"id":"time","title":"Время сообщений","icon":"◷","version":"1.4.16","file":"chatgpt_message_timestamps_1.4.16.txt","gm":false,"marker":"#cgpt-clock-debug","available":true,"scope":"chat","runAt":"document-idle","name":"ChatGPT — время сообщений","namespace":"local.chatgpt.timestamps","sha256":"0ae18fc620417d4bd7dcfa31dd5adaf8c88962d6237163d9ae9165e4ffb4fa20","menuCalls":[],"bytes":54033},{"id":"html","title":"Сохранение внешнего HTML","icon":"▤","version":"1.4.0","file":"chatgpt_save_external_html_v1.4.0.txt","gm":true,"marker":"#tm-save-external-html-v1","available":true,"scope":"all-http","runAt":"document-idle","name":"ChatGPT — сохранить внешний HTML","namespace":"local.chatgpt.ntd","sha256":"85ef7a2da7c2633b24711636f2452e4cc3f1bdc91b4f9dc3f95b477b22b082c7","menuCalls":["HTML: сохранить открытый документ","HTML: последний отчёт","HTML: последняя сверка папки"],"bytes":42792},{"id":"bookmarks","title":"Место чтения и закладки","icon":"⚑","version":"1.0.2","file":null,"gm":true,"marker":"","available":false,"scope":"chat","runAt":"document-idle","reason":"Отдельный скрипт в GitHub: chatgpt_reading_bookmarks.user.js. Используется вместе со сборкой без миграции данных.","updatedAt":"2026-12-13T11:56:32Z","updatedVersion":"1.0.2"}];
+const VERSION='0.9.30', MANIFEST=[{"id":"files","title":"Копирование и скачивание","icon":"⇩","version":"1.4.8","file":"chatgpt_file_actions_1.4.8.txt","gm":false,"marker":"[data-cg-file-actions-instance]","available":true,"scope":"chat","runAt":"document-start","name":"ChatGPT — действия с файлами","namespace":"local.chatgpt.fileactions","sha256":"b6b53dcf3cf251035fda3a8c2f76a218ad8b4bf730e9260e72f133fafdaff2a0","menuCalls":["File Actions 1.4.8 — диагностика"],"bytes":43376},{"id":"newchat","title":"Новый чат в новой вкладке","icon":"↗","version":"1.0.0","file":"chatgpt_new_chat_tab_1.0.0.txt","gm":false,"marker":"","available":true,"scope":"chat","runAt":"document-start","name":"ChatGPT - Новый чат в новой вкладке","namespace":"local.chatgpt.new-chat-tab","sha256":"8956841db8b4eeb77fd6974ee2166743d0f0c2134b03d17c8e634db4f35469d9","menuCalls":[],"bytes":2442},{"id":"status","title":"Статус ответа во вкладке","icon":"◉","version":"1.2.17","file":"chatgpt_tab_status.user.js","gm":true,"marker":"[data-cg-tab-status-installed]","available":true,"scope":"chat","runAt":"document-idle","name":"ChatGPT — статус ответа во вкладке","namespace":"local.chatgpt.tab-status","sha256":"aa56402c57eeb29d4f01ea3d67473f6e12260cb0e9a20c046f96ed2add5def7f","menuCalls":["Переименовать вкладку","Нужно действие / снять отметку","Настройки уведомлений: звук, мелодии, мигание","Вернуть кнопки уведомлений под заголовок","Звук: включить","Звук: выключить","Проверить звук (после клика в чате)","Проверить индикатор (8 секунд)","Диагностика: скопировать состояние","Архив чатов"],"bytes":134677,"updatedAt":"2026-12-16","updatedVersion":"1.2.17"},{"id":"go","title":"Кнопки «го» и next","icon":"»","version":"1.7.4","file":"chatgpt_go.user.js","gm":false,"marker":"#tm-chatgpt-go-style,#tm-chatgpt-next-button","available":true,"scope":"chat","runAt":"document-idle","name":"ChatGPT: кнопки «го» и «next»","namespace":"https://chatgpt.com/","sha256":"e604df01200831b500c3dfb75072042fdc80e17bfd45a5bbaf468cf2555c5166","menuCalls":[],"bytes":19902,"updatedAt":"2026-12-12T18:17:51Z","updatedVersion":"1.7.4"},{"id":"auto","title":"Авто-next","icon":"↻","version":"1.3.22","file":"chatgpt_auto_next.user.js","gm":false,"marker":"[data-cg-auto-next-installed]","available":true,"scope":"chat","runAt":"document-idle","name":"ChatGPT — авто-next после ответа","namespace":"local.chatgpt.auto-next","sha256":"46dc5cdf2fc008fc3c5c07c19d167a9fe7114d6afbbc42be59dbd8b0113df494","menuCalls":["Авто-next: включить (1–20 повторов)","Авто-next: включить до результата","Авто-next: выключить","Авто-next: состояние","Авто-next: показать панель справа","Авто-next: вернуть панель под заголовок","Авто-next: снять разметку двух сообщений","Авто-next: скачать расширенную диагностику (JSON)","Авто-next: скопировать расширенную диагностику","Авто-next: скопировать диагностику"],"bytes":85391,"updatedAt":"2026-12-13T21:55:00Z","updatedVersion":"1.3.22"},{"id":"comments","title":"На будущее · комментарии","icon":"✎","version":"1.2.3","file":"chatgpt_comments_v123.txt","gm":true,"marker":"#gpt-threads-root","available":true,"scope":"chat","runAt":"document-idle","name":"ChatGPT · Комментарии к абзацам и ветки","namespace":"local.chatgpt.inline-threads","sha256":"11c6ccddcb4f11088d89c1bf53c21b32343abb1a7300f25f6a2014aa9926b809","menuCalls":["На будущее: открыть список","Комментарии: прежний интерфейс (перезагрузка)","На будущее: диагностика","На будущее: простой интерфейс (перезагрузка)","Комментарии: диагностика производительности","Комментарии: список и история","Комментарии: перенести в поле ввода","Комментарии: экспорт JSON","Исследование: открыть / закрыть панель"],"bytes":160141},{"id":"time","title":"Время сообщений","icon":"◷","version":"1.4.16","file":"chatgpt_message_timestamps_1.4.16.txt","gm":false,"marker":"#cgpt-clock-debug","available":true,"scope":"chat","runAt":"document-idle","name":"ChatGPT — время сообщений","namespace":"local.chatgpt.timestamps","sha256":"0ae18fc620417d4bd7dcfa31dd5adaf8c88962d6237163d9ae9165e4ffb4fa20","menuCalls":[],"bytes":54033},{"id":"html","title":"Сохранение внешнего HTML","icon":"▤","version":"1.4.0","file":"chatgpt_save_external_html_v1.4.0.txt","gm":true,"marker":"#tm-save-external-html-v1","available":true,"scope":"all-http","runAt":"document-idle","name":"ChatGPT — сохранить внешний HTML","namespace":"local.chatgpt.ntd","sha256":"85ef7a2da7c2633b24711636f2452e4cc3f1bdc91b4f9dc3f95b477b22b082c7","menuCalls":["HTML: сохранить открытый документ","HTML: последний отчёт","HTML: последняя сверка папки"],"bytes":42792},{"id":"bookmarks","title":"Место чтения и закладки","icon":"⚑","version":"1.0.2","file":null,"gm":true,"marker":"","available":false,"scope":"chat","runAt":"document-idle","reason":"Отдельный скрипт в GitHub: chatgpt_reading_bookmarks.user.js. Используется вместе со сборкой без миграции данных.","updatedAt":"2026-12-13T11:56:32Z","updatedVersion":"1.0.2"}];
 const factories={
 "files": function(api){
   const {GM_getValue,GM_setValue,GM_listValues,GM_deleteValue,GM_addValueChangeListener,GM_removeValueChangeListener,GM_registerMenuCommand,__moduleDiagnostics,__moduleCommand,setTimeout,setInterval,requestAnimationFrame,MutationObserver,ResizeObserver,IntersectionObserver}=api;
@@ -833,7 +833,7 @@ const factories={
   let pending = null, audio = null, previousStop = null, ignoredStop = null;
   let lastUser = null, lastAssistant = null, startingAssistant = null, sendAt = 0, source = '', seenBusy = false, fallbackRunning = false, userAt = 0;
   let diagnosticUntil = 0, diagnosticState = 'running', iconBlocked = false, lastError = '', scanCount = 0;
-  const VERSION = '1.2.16';
+  const VERSION = '1.2.17';
   const icons = new Map(), iconCache = new Map();
   let ownedIcon = null;
   let runSerial=0, runToken='', initialAnswerKey=null, initialAnswerText='';
@@ -1176,7 +1176,9 @@ const factories={
       [data-cg-inbox-check]:hover:not(:disabled),[data-cg-inbox-native-toolbar] button:hover{background:color-mix(in srgb,currentColor 8%,transparent)}
       [data-cg-inbox-check]:focus-visible,[data-cg-inbox-native-toolbar] button:focus-visible{outline:2px solid currentColor;outline-offset:1px}
       [data-cg-inbox-status]{display:inline-flex;align-items:center;justify-content:center;flex:none;color:var(--text-secondary,GrayText);width:16px;height:16px;margin-inline-start:4px;pointer-events:none}
-      [data-cg-inbox-native-toolbar]{display:inline-flex;align-items:center;max-width:100%;vertical-align:middle}
+      [data-cg-inbox-native-toolbar]{display:inline-flex;align-items:center;flex-wrap:wrap;gap:4px;max-width:100%;vertical-align:middle}
+      [data-cg-inbox-native-toolbar] button:disabled{opacity:.5;cursor:default}
+      #cg-tab-native-archive-notice [hidden]{display:none!important}
       [data-cg-inbox-native-toolbar] button{display:inline-flex;align-items:center;gap:4px;padding:3px 6px;min-height:24px;border:1px solid var(--border-medium,#888);border-radius:6px;background:transparent;color:inherit;font:inherit;font-size:12px;cursor:pointer}
       #cg-tab-native-archive-notice{position:fixed;bottom:16px;right:16px;z-index:2147483000;max-width:min(360px,calc(100vw - 32px));padding:10px 12px;border:1px solid var(--border-medium,#888);border-radius:8px;background:var(--main-surface-primary,Canvas);color:var(--text-primary,CanvasText);font:13px/1.4 system-ui,sans-serif;box-shadow:0 3px 16px #0003;display:flex;gap:8px;align-items:center}
       #cg-tab-native-archive-notice button{border:0;background:transparent;color:inherit;font:inherit;cursor:pointer;padding:4px}
@@ -1440,28 +1442,58 @@ const factories={
   }
 
   // Native sidebar owns row visibility, grouping, scrolling and pagination.
-  let quickArchivePending=null;
-  const quickArchiveVerified=new Set();
-  function showArchiveNotice(message){
-    let box=document.getElementById('cg-tab-native-archive-notice');
-    if(!box){box=document.createElement('div');box.id='cg-tab-native-archive-notice';box.setAttribute('role','status');box.setAttribute('aria-live','polite');const label=document.createElement('span'),close=document.createElement('button');close.type='button';close.textContent='×';close.setAttribute('aria-label','Закрыть уведомление');close.onclick=()=>box.remove();box.append(label,close);(document.body||root).append(box);}
-    inboxText(box.firstElementChild,message);
+  let quickArchivePending=null,quickArchiveWorkspace=null;
+  const quickArchiveVerified=new Set(),quickArchiveSelected=new Set();
+  function syncQuickArchiveWorkspace(){
+    const scope=archiveWorkspace();
+    if(quickArchiveWorkspace!==scope){quickArchiveWorkspace=scope;quickArchiveSelected.clear();quickArchiveVerified.clear();}
+    return scope;
   }
-  async function quickArchiveChat(id){
-    if(!validInboxId(id)||chatBusy(id)||quickArchivePending!==null||quickArchiveVerified.has(id))return false;
-    quickArchivePending=id;renderInbox();
-    showArchiveNotice('Проверяем и архивируем чат…');
+  function toggleQuickArchive(id){
+    syncQuickArchiveWorkspace();
+    if(!validInboxId(id)||quickArchivePending!==null||quickArchiveVerified.has(id))return false;
+    if(quickArchiveSelected.has(id))quickArchiveSelected.delete(id);
+    else{if(chatBusy(id))return false;quickArchiveSelected.add(id);}
+    renderInbox();return true;
+  }
+  function showArchiveNotice(message,refresh=false){
+    let box=document.getElementById('cg-tab-native-archive-notice');
+    if(!box){
+      box=document.createElement('div');box.id='cg-tab-native-archive-notice';box.setAttribute('role','status');box.setAttribute('aria-live','polite');
+      const label=document.createElement('span'),update=document.createElement('button'),close=document.createElement('button');
+      update.type='button';update.textContent='Обновить страницу';update.title='Обновить список; несохранённый черновик может потеряться';update.onclick=e=>{if(e.isTrusted&&confirm('Обновить страницу? Несохранённый черновик может потеряться.'))location.reload();};
+      close.type='button';close.textContent='×';close.setAttribute('aria-label','Закрыть уведомление');close.onclick=()=>box.remove();box.append(label,update,close);(document.body||root).append(box);
+    }
+    inboxText(box.firstElementChild,message);box.children[1].hidden=!refresh;
+  }
+  async function quickArchiveSelectedChats(){
+    const scope=syncQuickArchiveWorkspace();
+    if(quickArchivePending!==null||!quickArchiveSelected.size)return false;
+    const ids=[...quickArchiveSelected].filter(id=>validInboxId(id)&&!quickArchiveVerified.has(id));
+    if(!ids.length)return false;
+    quickArchivePending=ids;renderInbox();showArchiveNotice('Архивируем выбранные: 0/'+ids.length+'…');
     try{
-      const results=await archiveExclusive(async()=>archiveRunCore([id],await archiveApi(),archiveBusy,x=>markNativeArchived(x,true)));
-      const r=results[0];
-      if(r&&(r.status==='ok'||r.status==='already')){
-        quickArchiveVerified.add(id);
-        showArchiveNotice((r.status==='ok'?'Чат архивирован.':'Чат уже в архиве.')+(r.local===false?' Локальная отметка не сохранена.':'')+' Если он остался в списке, обнови страницу.');
-        renderTasks(true);return true;
-      }
-      showArchiveNotice('Архивация не подтверждена: '+safeArchiveDiagnostic(r?.reason||'неизвестный результат'));return false;
+      const results=await archiveExclusive(async()=>{
+        if(archiveWorkspace()!==scope)throw Error('Рабочее пространство изменилось');
+        const api=await archiveApi();
+        return archiveRunCore(ids,api,archiveBusy,x=>markNativeArchived(x,true),
+          ()=>archiveWorkspace()!==scope,(_,n)=>showArchiveNotice('Архивируем выбранные: '+n+'/'+ids.length+'…'));
+      });
+      const done=results.filter(r=>r.status==='ok'||r.status==='already');
+      if(syncQuickArchiveWorkspace()===scope)for(const r of done){quickArchiveSelected.delete(r.id);quickArchiveVerified.add(r.id);}
+      const issues=results.filter(r=>r.status!=='ok'&&r.status!=='already');
+      const reasons=[...new Set(issues.map(r=>safeArchiveDiagnostic(r.reason||r.status)))];
+      const message='Архивировано: '+results.filter(r=>r.status==='ok').length+'; уже в архиве: '+results.filter(r=>r.status==='already').length+'; не завершено: '+(ids.length-done.length)+'.'+(reasons.length?' '+reasons.join('; ').slice(0,240)+'.':'')+(done.some(r=>r.local===false)?' Часть локальных отметок не сохранена.':'')+(done.length?' Если строки остались, обнови страницу один раз.':'');
+      showArchiveNotice(message,done.length>0);if(done.length)renderTasks(true);
+      return done.length===ids.length;
     }catch(e){showArchiveNotice('Архивация не подтверждена: '+safeArchiveDiagnostic(e?.message||e));return false;}
     finally{quickArchivePending=null;renderInbox();}
+  }
+  function updateNativeArchiveToolbar(bar){
+    const count=quickArchiveSelected.size,pending=quickArchivePending!==null;
+    inboxText(bar.quick,pending?'Архивация…':'В архив ('+count+')');
+    if(bar.quick.disabled!==(pending||!count))bar.quick.disabled=pending||!count;
+    if(bar.bulk.disabled!==pending)bar.bulk.disabled=pending;
   }
   function removeNativeHeader(bar){
     if(bar.node?.nodeValue===bar.replacement)bar.node.nodeValue=bar.original;
@@ -1484,22 +1516,23 @@ const factories={
   }
   function decorateNativeHeader(side){
     const prior=inboxBars.get(side);
-    if(prior&&prior.node.isConnected&&side.contains(prior.node)&&prior.node.nodeValue===prior.replacement&&prior.toolbar.isConnected)return;
+    if(prior&&prior.node.isConnected&&side.contains(prior.node)&&prior.node.nodeValue===prior.replacement&&prior.toolbar.isConnected){updateNativeArchiveToolbar(prior);return;}
     if(prior){removeNativeHeader(prior);inboxBars.delete(side);}
     const candidate=nativeRecentHeader(side);if(!candidate)return;
     const {node,anchor}=candidate,original=node.nodeValue,replacement=original.replace(original.trim(),'Что делаем');
     const toolbar=document.createElement('span');toolbar.setAttribute('data-cg-inbox-native-toolbar','');
-    const button=archiveSmallButton('Массовая архивация',()=>openNativeArchive(null,'done'));button.append(document.createTextNode('Архив'));toolbar.append(button);
+    const button=archiveSmallButton('Массовая архивация',()=>openNativeArchive(null,'done'));button.append(document.createTextNode('Архив'));const quick=document.createElement('button');quick.type='button';quick.title='Архивировать отмеченные чаты без дополнительного диалога';quick.onclick=e=>{if(e.isTrusted)void quickArchiveSelectedChats();};toolbar.append(button,quick);
     node.nodeValue=replacement;anchor.after(toolbar);
-    inboxBars.set(side,{node,original,replacement,toolbar});
+    const bar={node,original,replacement,toolbar,bulk:button,quick};inboxBars.set(side,bar);updateNativeArchiveToolbar(bar);
   }
   function inboxLayoutReport(){
-    return {mode:'native-sidebar',headers:inboxBars.size,rows:inboxRows.size,legacyMarks:knownArchiveIds().length,pending:quickArchivePending!==null,verified:quickArchiveVerified.size};
+    return {mode:'native-sidebar',headers:inboxBars.size,rows:inboxRows.size,legacyMarks:knownArchiveIds().length,pending:quickArchivePending!==null,verified:quickArchiveVerified.size,selected:quickArchiveSelected.size};
   }
   function renderInbox(){try{if(inboxError.startsWith('Инбокс: '))inboxError='';renderInboxImpl();}catch(e){inboxError='Инбокс: '+String(e?.message||e);try{clearInbox();}catch(_){} }}
   function renderInboxImpl(){
     clearLegacySidebar();
-    if(gmRead(INBOX_ENABLED,true)===false){clearInbox();return;}
+    syncQuickArchiveWorkspace();
+    if(gmRead(INBOX_ENABLED,true)===false){quickArchiveSelected.clear();clearInbox();return;}
     const allSides=[...document.querySelectorAll(INBOX_ROOTS)];
     const roots=allSides.filter(side=>!allSides.some(other=>other!==side&&side.contains(other)));
     // Select outermost matching root to retain the native headings.
@@ -1514,7 +1547,7 @@ const factories={
         if(!entry){
           const check=document.createElement('button');check.type='button';check.setAttribute('data-cg-inbox-check','');check.setAttribute('role','checkbox');
           check.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="m7 12 3 3 7-7"/></svg>';
-          check.onclick=e=>{e.preventDefault();e.stopPropagation();if(!e.isTrusted)return;const cid=inboxId(link);if(cid&&link.isConnected)void quickArchiveChat(cid);};
+          check.onclick=e=>{e.preventDefault();e.stopPropagation();if(!e.isTrusted)return;const cid=inboxId(link);if(cid&&link.isConnected)toggleQuickArchive(cid);};
           entry={check,badge:null};inboxRows.set(link,entry);
         }
         inboxAttr(link,'data-cg-inbox-row','');
@@ -1523,10 +1556,10 @@ const factories={
         const inline=!!cs&&/^(?:inline-)?flex$/.test(cs.display)&&/^row/.test(cs.flexDirection);
         if(inline){if(entry.check.nextElementSibling!==link)link.before(entry.check);}
         else if(entry.check.isConnected)entry.check.remove();
-        const archived=quickArchiveVerified.has(id),pending=quickArchivePending===id;
-        const label=archived?'Архивирован — обнови список':pending?'Архивация…':inboxRecord(id)?'Ранее отмечен отработанным — архивировать':'Архивировать чат';
-        inboxAttr(entry.check,'aria-checked',String(archived));inboxAttr(entry.check,'aria-label',label+': '+link.textContent.trim().slice(0,180));inboxAttr(entry.check,'title',label);
-        const disabled=archived||quickArchivePending!==null||chatBusy(id);if(entry.check.disabled!==disabled)entry.check.disabled=disabled;
+        const archived=quickArchiveVerified.has(id),pending=quickArchivePending?.includes(id),selected=quickArchiveSelected.has(id);
+        const label=archived?'Архивирован — обнови список':pending?'Архивация…':selected?'Снять выбор для архивации':'Выбрать для архивации';
+        inboxAttr(entry.check,'aria-checked',String(archived||selected));inboxAttr(entry.check,'aria-label',label+': '+link.textContent.trim().slice(0,180));inboxAttr(entry.check,'title',label);
+        const disabled=archived||quickArchivePending!==null||(!selected&&chatBusy(id));if(entry.check.disabled!==disabled)entry.check.disabled=disabled;
         const st=inboxStatus(id);if(INBOX_STATUS_PATHS[st]){if(!entry.badge){entry.badge=document.createElement('span');entry.badge.setAttribute('data-cg-inbox-status','');entry.badge.setAttribute('role','img');}if(entry.badge.parentElement!==link)link.append(entry.badge);if(entry.badge.getAttribute('data-state')!==st){entry.badge.innerHTML=statusSvg(st);entry.badge.setAttribute('data-state',st);entry.badge.style.color=ICON_COLORS[st]||'';}inboxAttr(entry.badge,'aria-label',STATUS_LABELS[st]);inboxAttr(entry.badge,'title',STATUS_LABELS[st]);}else if(entry.badge){entry.badge.remove();entry.badge=null;}
       }
     }
@@ -1764,7 +1797,7 @@ const factories={
       <label class="check"><input id="activeSound" type="checkbox">Звук и в активной вкладке</label>
       <p>Прослушивание работает по нажатию, даже если уведомления выключены. Громкость зависит также от микшера системы.</p><hr>
       <label class="check"><input id="blink" type="checkbox">Мигание заголовка вкладки</label><label for="intensity">Интенсивность уведомлений</label><select id="intensity"><option value="quiet">Без мигания · значок</option><option value="brief">Кратко · 6 секунд</option><option value="persistent">До просмотра</option></select><label for="titleMode">Подпись вкладки</label><select id="titleMode"><option value="name">Название · статус в значке</option><option value="both">Статус и название</option><option value="status">Только статус</option><option value="active">Название активной, статус фоновых</option></select><label class="check"><input id="allTabs" type="checkbox">Оповещать во всех вкладках ChatGPT</label>
-      <hr><div class="line"><button id="renameTab" type="button">Переименовать вкладку</button><button id="resetTitle" type="button">Сбросить имя</button></div><div class="line"><button id="manualAction" type="button" style="display:inline-flex;align-items:center;gap:6px"><span style="display:inline-flex;width:18px;height:18px">${BRAIN_SVG}</span><span id="manualActionLabel">Надо подумать</span></button></div><p id="tabInfo"></p><label class="check"><input id="inboxEnabled" type="checkbox">Инбокс в боковой панели</label><p>Чекбокс в штатном списке сразу архивирует один чат. Старые локальные отметки доступны в диалоге архивации. Закреплённые, проектные и выполняющиеся чаты защищены.</p>
+      <hr><div class="line"><button id="renameTab" type="button">Переименовать вкладку</button><button id="resetTitle" type="button">Сбросить имя</button></div><div class="line"><button id="manualAction" type="button" style="display:inline-flex;align-items:center;gap:6px"><span style="display:inline-flex;width:18px;height:18px">${BRAIN_SVG}</span><span id="manualActionLabel">Надо подумать</span></button></div><p id="tabInfo"></p><label class="check"><input id="inboxEnabled" type="checkbox">Инбокс в боковой панели</label><p>Чекбокс выбирает чат без сетевого запроса. Кнопка «В архив» архивирует выбранные чаты без дополнительного диалога. Старые локальные отметки доступны в диалоге «Архив». Закреплённые, проектные и выполняющиеся чаты защищены.</p>
       <p>Пурпурная отметка «Надо подумать» — ручная, доступна также при ожидании действия. Снимается вручную или при новой генерации; сама не запускает звук. Синяя точка — непрочитанный ответ; после просмотра значок приглушается. Красное ожидание можно снять через «Изменить статус» → «Прочитано» без нового сообщения. Ручной статус действует до новой генерации или сброса в автоматический. Другие вкладки не меняют свой цвет и не дублируют звук. Настройки сохраняются автоматически.</p><p id="message" role="status" aria-live="polite"></p></section></div>`;
     document.documentElement.append(settingsHost);
     const el=id=>sh.getElementById(id);
