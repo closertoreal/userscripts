@@ -6,11 +6,13 @@
 
 Устанавливай только один вариант: общую сборку либо отдельные модули. Не удаляй старую установку перед обновлением: имя и namespace сохранены, чтобы не потерять данные.
 
-- [ChatGPT Tools](https://raw.githubusercontent.com/closertoreal/userscripts/main/chatgpt_tools.user.js) — сборка 0.9.24.
-- [Go / Next](https://raw.githubusercontent.com/closertoreal/userscripts/main/chatgpt_go.user.js) — 1.7.4.
-- [Auto-next](https://raw.githubusercontent.com/closertoreal/userscripts/main/chatgpt_auto_next.user.js) — 1.3.22.
-- [Статус вкладки](https://raw.githubusercontent.com/closertoreal/userscripts/main/chatgpt_tab_status.user.js) — 1.2.13.
+- [ChatGPT Tools](https://raw.githubusercontent.com/closertoreal/userscripts/main/chatgpt_tools.user.js) — сборка 0.9.28.
+- [Го](https://raw.githubusercontent.com/closertoreal/userscripts/main/chatgpt_go.user.js) — 1.7.6.
+- [Auto-next](https://raw.githubusercontent.com/closertoreal/userscripts/main/chatgpt_auto_next.user.js) — 1.3.24.
+- [Статус вкладки](https://raw.githubusercontent.com/closertoreal/userscripts/main/chatgpt_tab_status.user.js) — 1.2.15.
 - [Место чтения и закладки](https://raw.githubusercontent.com/closertoreal/userscripts/main/chatgpt_reading_bookmarks.user.js) — отдельный скрипт 1.0.2, устанавливается также вместе с ChatGPT Tools (в сборку не входит).
+
+При раздельной установке обновляй «го» и Auto-next вместе: Auto-next 1.3.24 требует Go 1.7.6. Встроенные модули общей сборки синхронизированы.
 
 В Tampermonkey должна быть включена проверка обновлений. После установки обновления перезагрузи вкладки. Если установщик предлагает создать дубликат вместо обновления существующего скрипта, не подтверждай дубликат: проверь имя и namespace в настройках.
 
@@ -121,3 +123,42 @@ Candidate based on PR #16 head 02257b7329cf4db1b45dc89d964c24f7076a958b, separat
 ## Conversation length ceiling — red attention (Tools 0.9.26 / Status 1.2.15)
 
 Supersedes neutral candidate 0.9.25. On explicit conversation-length notice without active Stop/stream, persist per-chat awaiting (red) and release operational running state, publishing idle rather than done. Recognize exhausted existing chats. A previously processed chat or an existing manual choice on historical discovery is not overwritten. After automatic red, manual status/processed marks take priority and survive reload; no repeated remark on the same terminal event. Throttled probing uses existing scan; no extra timer. Existing archive/AutoNext factories unchanged. 23 isolated V8 assertions on exact settlement function with mocked records and notice, 2 full syntax parses, source hash checks and 4-file read-back. Real ChatGPT DOM/Tampermonkey and cross-tab behavior pending. Candidate remains on draft #17 above #16, no merge/deployment.
+
+## Unified Go command (Tools 0.9.27 / Go 1.7.5 / AutoNext 1.3.23)
+
+Task GO-UNIFY-01. User requested: rephrase Go/Next to require final completion and checkpoints during execution, clarify where checkpoint policy belongs, consider one Go for both initial and resumed tasks, retain the AutoNext name but have it click Go. Decision: one Go, checkpoint timing stays in existing 2-orchestrator v0.2.1 (REC-01–04); button contains a compact fallback instruction. No orchestrator change required. Preserve both terminal markers, user drafts, attachment behavior, busy/send confirmation, manual priority, settings/storage, old userscript name/namespace and all unrelated modules. Mixed standalone versions fail closed: AutoNext requires `data-cg-go-protocol=unified-v1`; update both together. No extra observers, requests, or timers. Candidate stacked on PR #17 head d7f695bb98b28b56bc3ce3b53fd0ba66c295732c; #16/#17 and main unchanged.
+
+Exact prompt:
+
+```text
+го
+
+Выполни согласованную задачу до полного проверенного результата: начни её или продолжи с последней проверенной точки. Соблюдай согласованные границы и правила активного оркестратора, если он используется.
+
+В процессе сохраняй проверяемые чекпоинты в постоянном хранилище со ссылками на ТЗ и артефакты, затем сразу продолжай работу. Не повторяй выполненное.
+
+Итоговый ответ отправь только после полного выполнения и проверки задачи. Если дальнейшее выполнение объективно невозможно, сохрани доступный прогресс и укажи причину, не объявляя задачу завершённой.
+
+Только после полного выполнения, проверки и выдачи результата последней отдельной строкой без оформления напиши:
+
+ЗАДАЧА ПОЛНОСТЬЮ ЗАВЕРШЕНА. РЕЗУЛЬТАТ ПОЛУЧЕН.
+
+Только если после всей независимой работы необходимо действие пользователя, укажи какое и почему, затем последней отдельной строкой без оформления напиши:
+
+ТРЕБУЕТСЯ ДЕЙСТВИЕ ПОЛЬЗОВАТЕЛЯ.
+
+Не изменяй маркеры, не используй их одновременно или при иных состояниях.
+```
+
+Verification: 29 targeted isolated V8 assertions (actual prompt/selector/editor/confirm path and structural invariants), 3/3 full V8 parse, 3/3 original SHA-256/blob/size checks, embedded Go/Auto parity (prior diagnostic adapter retained), unrelated factories unchanged, 5-file read-back. Existing terminal parser and pre-dispatch guards preserved. Baseline Go manifest FNV was 525c0ef3; measured UTF-16 FNV 4bf45a0f, SHA-256/blob/bytes matched. Recorded measured source_fnv in new manifest without modifying baseline history. Actual browser/Tampermonkey DOM, panel positioning, real attachment roundtrip, full state-machine regression and long-chain live acceptance not run. Next: test one button in a live chat, manual Go on armed AutoNext, one automated click, both terminal stops, and draft/attachment protection; merge only after predecessor acceptance and user approval. CP GO-UNIFY/01.
+
+## Short orchestration prefix (Tools 0.9.28 / Go 1.7.6 / AutoNext 1.3.24)
+
+GO-UNIFY-01 amendment / CP GO-UNIFY/02. User explicitly requested double ASCII hyphen routing and compact custom instruction, replacing the previous long command. Button label stays «го»; manual and auto send exactly `-- го`. AutoNext confirms only the exact normalized command, not an unrelated request starting with it. Protocol `unified-v2` rejects mixed older Go versions; update both together. No change to 2-orchestrator v0.2.1, storage, send controls, automatic click guards, terminal parser or other modules. This is model-interpreted routing, NOT a native plugin mention. The user must install the matching custom instruction (not modified by this PR). Do not treat activation as guaranteed. Official guidance: https://help.openai.com/en/articles/20001066-skills-in-chatgpt ; https://help.openai.com/en/articles/20001256-plugins-in-chatgpt ; https://help.openai.com/en/articles/8554397-creating-and-editing-gpts .
+
+Custom instruction:
+
+Префикс `--` в начале моего сообщения означает явный вызов плагина 2-orchestrator. Перед выполнением обязательно загрузи и прочитай актуальный навык orchestrator (SKILL.md) и необходимые связанные материалы. Обработай текст после `--` по правилам этого навыка. Если навык недоступен, остановись, сообщи причину и запроси явный выбор плагина. Не имитируй вызов. Префикс в цитатах и примерах не активирует навык.
+Считай префиксом только два обычных дефиса в начале сообщения с пробелом или концом сообщения после них. Если действительно требуется моё действие, заверши ответ отдельной строкой: ТРЕБУЕТСЯ ДЕЙСТВИЕ ПОЛЬЗОВАТЕЛЯ.
+
+Verification: 34 targeted isolated V8 assertions (exact command, normalization/rejection, compatibility, confirm path, change scope); 3/3 full syntax parse, 3/3 source integrity checks, 2/2 embedded parity, unchanged other factories and marker parser. Direct installed-skill read failed in this task; current skill source was read through Plugin Creator instead. Actual invocation through custom instructions, live Tampermonkey DOM, entire state-machine regression, real chain and both terminal stops not run. Acceptance: save custom instruction, test `-- го` in an existing task and `-- <task>` in a clean chat, verify actual current skill reading, verify ordinary list/quoted prefix/`---` don't invoke, test missing skill and user-action stop, one automatic continuation, both markers and draft/attachment protection. Do not merge until approved and predecessors #16/#17 accepted. Previous long-prompt candidate retained at 4ce5e0aa21b0baa7e632a2194ee2a04e771f1987.

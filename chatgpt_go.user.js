@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         ChatGPT: кнопки «го» и «next»
 // @namespace    https://chatgpt.com/
-// @version      1.7.4
-// @description  Кнопки «го» и «next» слева от поля ввода, адаптивное положение и отправка одним нажатием.
+// @version      1.7.6
+// @description  Единая кнопка «го» для запуска и продолжения согласованной задачи.
 // @match        https://chatgpt.com/*
 // @match        https://chat.openai.com/*
 // @run-at       document-idle
@@ -15,17 +15,9 @@
   'use strict';
 
   const ID = 'tm-chatgpt-go-button';
-  const NEXT_ID = 'tm-chatgpt-next-button';
   const STYLE_ID = 'tm-chatgpt-go-style';
-  // Exact terminal strings are consumed by auto-next and tab-status. No plugin detection required.
-  const RULES = `Продолжи текущую задачу с последней проверенной точки, соблюдая согласованные границы и правила активного оркестратора (если он используется). Выполни доступную работу, не повторяй готовое и не ограничивайся планом. Перед окончанием сохрани результат и, если работа не закончена, чекпоинт: что сделано и проверено, что осталось, где артефакты и следующий шаг. Не останавливайся из-за промежуточного итога.
-Только при полном выполнении, проверке и выдаче результата последней отдельной строкой без оформления напиши:
-ЗАДАЧА ПОЛНОСТЬЮ ЗАВЕРШЕНА. РЕЗУЛЬТАТ ПОЛУЧЕН.
-Только если после всей независимой работы необходимо действие пользователя, укажи какое и почему, затем последней отдельной строкой без оформления напиши:
-ТРЕБУЕТСЯ ДЕЙСТВИЕ ПОЛЬЗОВАТЕЛЯ.
-Не изменяй маркеры, не используй их одновременно или при иных состояниях.`;
-  const GO_PROMPT = `го\n\n${RULES}`;
-  const NEXT_PROMPT = `Продолжи выполнение текущей незавершённой задачи.\n\n${RULES}`;
+  // Short user-defined routing prefix; requires the matching ChatGPT custom instruction.
+  const GO_PROMPT = '-- го';
   const EDITOR_SELECTORS = [
     '[data-composer-input] [contenteditable="true"]',
     '#prompt-textarea[contenteditable="true"]',
@@ -37,7 +29,7 @@
     const style = document.createElement('style');
     style.id = STYLE_ID;
     style.textContent = `
-      #${ID}, #${NEXT_ID} {
+      #${ID}{
         all: initial !important;
         box-sizing: border-box !important; position:absolute !important; z-index:25 !important;
         left:-62px !important; bottom:9px !important;
@@ -51,22 +43,19 @@
         white-space:nowrap !important; text-align:center !important; cursor:pointer !important;
         user-select:none !important; transition:background .15s ease !important;
       }
-      #${ID} > .tm-go-label, #${NEXT_ID} > .tm-go-label {
+      #${ID} > .tm-go-label{
         all:initial !important; display:block !important; flex:none !important;
         font:inherit !important; color:inherit !important; white-space:nowrap !important;
         text-align:center !important; margin:0 !important; padding:0 !important;
       }
-      #${ID}::before, #${ID}::after, #${NEXT_ID}::before, #${NEXT_ID}::after {content:none !important;}
-      #${NEXT_ID} {left:-120px !important;}
-      #${ID}:hover,#${NEXT_ID}:hover {background:color-mix(in srgb, currentColor 8%, transparent) !important;}
-      #${ID}:active,#${NEXT_ID}:active {background:color-mix(in srgb, currentColor 14%, transparent) !important;}
-      @media(prefers-reduced-motion:reduce){#${ID},#${NEXT_ID}{transition:none !important;}}
-      #${ID}:focus-visible, #${NEXT_ID}:focus-visible {outline:2px solid currentColor !important;outline-offset:2px !important;}
-      #${NEXT_ID}[data-placement="stacked"] {left:-62px !important;bottom:51px !important;}
-      #${ID}[data-placement="above"], #${NEXT_ID}[data-placement="above"] {left:0 !important;top:-44px !important;bottom:auto !important;}
-      #${NEXT_ID}[data-placement="above"] {left:58px !important;}
-      #${ID}[data-busy="true"], #${NEXT_ID}[data-busy="true"] {cursor:wait !important;opacity:.75 !important;}
-      #${ID}[data-warning="true"],#${NEXT_ID}[data-warning="true"] {background:color-mix(in srgb,#D97706 15%,transparent) !important;}
+      #${ID}::before, #${ID}::after{content:none !important;}
+      #${ID}:hover{background:color-mix(in srgb, currentColor 8%, transparent) !important;}
+      #${ID}:active{background:color-mix(in srgb, currentColor 14%, transparent) !important;}
+      @media(prefers-reduced-motion:reduce){#${ID}{transition:none !important;}}
+      #${ID}:focus-visible{outline:2px solid currentColor !important;outline-offset:2px !important;}
+      #${ID}[data-placement="above"]{left:0 !important;top:-44px !important;bottom:auto !important;}
+      #${ID}[data-busy="true"]{cursor:wait !important;opacity:.75 !important;}
+      #${ID}[data-warning="true"]{background:color-mix(in srgb,#D97706 15%,transparent) !important;}
     `;
     (document.head || document.documentElement).appendChild(style);
   }
@@ -90,7 +79,7 @@
     return button;
   }
   const button = makeButton(ID, 'го');
-  const nextButton = makeButton(NEXT_ID, 'next');
+  button.dataset.cgGoProtocol='unified-v2';
 
   const visible = el => {
     const r = el.getBoundingClientRect();
@@ -128,12 +117,11 @@
   }
 
   function updatePlacement() {
-    if (!attachedForm || !button.isConnected || !nextButton.isConnected) return;
+    if (!attachedForm || !button.isConnected) return;
     const r = attachedForm.getBoundingClientRect();
     // Проверяем фактическое свободное место слева, а не ширину экрана.
     // Это учитывает открытую боковую панель и изменение размеров чата.
     button.dataset.placement = r.left >= 70 ? 'left' : 'above';
-    nextButton.dataset.placement = r.left >= 128 ? 'left' : r.left >= 70 ? 'stacked' : 'above';
   }
 
   const resizeObserver = new ResizeObserver(updatePlacement);
@@ -143,19 +131,17 @@
     const form = editor?.closest('form');
     if (!form) {
       if (button.isConnected) button.remove();
-      if (nextButton.isConnected) nextButton.remove();
       attachedForm = null;
       if (observedForm) resizeObserver.unobserve(observedForm);
       observedForm = null;
       return;
     }
 
-    if (attachedForm !== form || button.parentElement !== form || nextButton.parentElement !== form) {
+    if (attachedForm !== form || button.parentElement !== form) {
       // Не оборачиваем и не переносим штатные элементы ChatGPT.
-      // Добавляем только две кнопки внутри самой формы.
+      // Добавляем только одну кнопку внутри самой формы.
       if (getComputedStyle(form).position === 'static') form.style.position = 'relative';
       form.appendChild(button);
-      form.appendChild(nextButton);
       attachedForm = form;
       if (observedForm) resizeObserver.unobserve(observedForm);
       resizeObserver.observe(form);
@@ -203,14 +189,14 @@
   const explicitSend = el => el.matches(SEND_EXPLICIT)||labels(el).some(v=>SEND_LABEL.test(v));
   const visibleControl = el => !!el && el.isConnected && !el.closest('[hidden],[aria-hidden="true"],[inert]') && el.getClientRects().length>0 && getComputedStyle(el).visibility!=='hidden' && getComputedStyle(el).display!=='none';
   const enabledControl = el => visibleControl(el)&&!el.disabled&&!el.matches(':disabled')&&el.getAttribute('aria-disabled')!=='true';
-  let sendDiagnostic={version:'1.7.4',state:'idle',controls:[],scopes:[],polls:0};
+  let sendDiagnostic={version:'1.7.6',state:'idle',controls:[],scopes:[],polls:0};
   function getSendButton(form, editor) {
     // The composer may place its action row beside, not inside, the editor form.
     // Only expand to a nearby ancestor containing the same editor; no page-wide click.
     const own=el=>el.form===form||(form.contains(el)&&el.closest('form')===form);
     const otherEditor=scope=>[...scope.querySelectorAll(EDITOR_SELECTORS.join(','))].some(el=>el!==editor&&visible(el)&&!editor.contains(el)&&!el.contains(editor));
     const near=el=>{const a=editor.getBoundingClientRect(),b=el.getBoundingClientRect();return Math.max(a.left-b.right,b.left-a.right,0)<=120&&Math.max(a.top-b.bottom,b.top-a.bottom,0)<=160;};
-    const safe=el=>el!==button&&el!==nextButton&&!el.closest('[data-turn-key],[data-final-response]')&&visibleControl(el);
+    const safe=el=>el!==button&&!el.closest('[data-turn-key],[data-final-response]')&&visibleControl(el);
     const related=[...form.elements].filter(el=>el.matches(CONTROL));
     const found=new Set();sendDiagnostic.controls=[];sendDiagnostic.scopes=[];
     const structuralLabel=v=>SEND_LABEL.test(v)||STOP_LABEL.test(v)?v:v?'[redacted]':'';
@@ -241,7 +227,7 @@
   }
   function publishSendDiagnostic(state) {
     sendDiagnostic.state=state;
-    for(const b of [button,nextButton])b.dataset.sendState=state;
+    button.dataset.sendState=state;
     // Structural only: no composer text, prompts or attachment names.
     document.documentElement.setAttribute('data-cg-go-send-diagnostic',JSON.stringify(sendDiagnostic));
   }
@@ -252,7 +238,7 @@
       event.preventDefault();
       event.stopPropagation();
       if (busy) return;
-      sendDiagnostic={version:'1.7.4',state:'idle',controls:[],scopes:[],polls:0,command:caption};
+      sendDiagnostic={version:'1.7.6',state:'idle',controls:[],scopes:[],polls:0,command:caption};
       const editor = findEditor();
       const form = editor?.closest('form');
       if (!editor || !form) {publishSendDiagnostic('editor-not-found');return warn(button, caption, 'Поле ввода не найдено');}
@@ -302,11 +288,10 @@
     });
   }
   bindSend(button, GO_PROMPT, 'го');
-  bindSend(nextButton, NEXT_PROMPT, 'next');
 
   const mutationObserver = new MutationObserver(() => {
     // Во время генерации ответа DOM часто меняется. Не сканируем чат без нужды.
-    if (!attachedForm?.isConnected || !button.isConnected || !nextButton.isConnected) scheduleAttach();
+    if (!attachedForm?.isConnected || !button.isConnected) scheduleAttach();
   });
   mutationObserver.observe(document.documentElement, { childList: true, subtree: true });
   window.addEventListener('resize', updatePlacement, { passive: true });
