@@ -121,3 +121,31 @@ Candidate based on PR #16 head 02257b7329cf4db1b45dc89d964c24f7076a958b, separat
 ## Conversation length ceiling — red attention (Tools 0.9.26 / Status 1.2.15)
 
 Supersedes neutral candidate 0.9.25. On explicit conversation-length notice without active Stop/stream, persist per-chat awaiting (red) and release operational running state, publishing idle rather than done. Recognize exhausted existing chats. A previously processed chat or an existing manual choice on historical discovery is not overwritten. After automatic red, manual status/processed marks take priority and survive reload; no repeated remark on the same terminal event. Throttled probing uses existing scan; no extra timer. Existing archive/AutoNext factories unchanged. 23 isolated V8 assertions on exact settlement function with mocked records and notice, 2 full syntax parses, source hash checks and 4-file read-back. Real ChatGPT DOM/Tampermonkey and cross-tab behavior pending. Candidate remains on draft #17 above #16, no merge/deployment.
+
+## Unified Go command (Tools 0.9.27 / Go 1.7.5 / AutoNext 1.3.23)
+
+Task GO-UNIFY-01. User requested: rephrase Go/Next to require final completion and checkpoints during execution, clarify where checkpoint policy belongs, consider one Go for both initial and resumed tasks, retain the AutoNext name but have it click Go. Decision: one Go, checkpoint timing stays in existing 2-orchestrator v0.2.1 (REC-01–04); button contains a compact fallback instruction. No orchestrator change required. Preserve both terminal markers, user drafts, attachment behavior, busy/send confirmation, manual priority, settings/storage, old userscript name/namespace and all unrelated modules. Mixed standalone versions fail closed: AutoNext requires `data-cg-go-protocol=unified-v1`; update both together. No extra observers, requests, or timers. Candidate stacked on PR #17 head d7f695bb98b28b56bc3ce3b53fd0ba66c295732c; #16/#17 and main unchanged.
+
+Exact prompt:
+
+```text
+го
+
+Выполни согласованную задачу до полного проверенного результата: начни её или продолжи с последней проверенной точки. Соблюдай согласованные границы и правила активного оркестратора, если он используется.
+
+В процессе сохраняй проверяемые чекпоинты в постоянном хранилище со ссылками на ТЗ и артефакты, затем сразу продолжай работу. Не повторяй выполненное.
+
+Итоговый ответ отправь только после полного выполнения и проверки задачи. Если дальнейшее выполнение объективно невозможно, сохрани доступный прогресс и укажи причину, не объявляя задачу завершённой.
+
+Только после полного выполнения, проверки и выдачи результата последней отдельной строкой без оформления напиши:
+
+ЗАДАЧА ПОЛНОСТЬЮ ЗАВЕРШЕНА. РЕЗУЛЬТАТ ПОЛУЧЕН.
+
+Только если после всей независимой работы необходимо действие пользователя, укажи какое и почему, затем последней отдельной строкой без оформления напиши:
+
+ТРЕБУЕТСЯ ДЕЙСТВИЕ ПОЛЬЗОВАТЕЛЯ.
+
+Не изменяй маркеры, не используй их одновременно или при иных состояниях.
+```
+
+Verification: 29 targeted isolated V8 assertions (actual prompt/selector/editor/confirm path and structural invariants), 3/3 full V8 parse, 3/3 original SHA-256/blob/size checks, embedded Go/Auto parity (prior diagnostic adapter retained), unrelated factories unchanged, 5-file read-back. Existing terminal parser and pre-dispatch guards preserved. Baseline Go manifest FNV was 525c0ef3; measured UTF-16 FNV 4bf45a0f, SHA-256/blob/bytes matched. Recorded measured source_fnv in new manifest without modifying baseline history. Actual browser/Tampermonkey DOM, panel positioning, real attachment roundtrip, full state-machine regression and long-chain live acceptance not run. Next: test one button in a live chat, manual Go on armed AutoNext, one automated click, both terminal stops, and draft/attachment protection; merge only after predecessor acceptance and user approval. CP GO-UNIFY/01.
