@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         ChatGPT — статус ответа во вкладке
 // @namespace    local.chatgpt.tab-status
-// @version      1.2.17
+// @version      1.2.18
 // @description  Статусы ответа, настраиваемый звук и мигающие оповещения во вкладках ChatGPT.
 // @match        https://chatgpt.com/*
 // @match        https://chat.openai.com/*
@@ -56,7 +56,7 @@
   let pending = null, audio = null, previousStop = null, ignoredStop = null;
   let lastUser = null, lastAssistant = null, startingAssistant = null, sendAt = 0, source = '', seenBusy = false, fallbackRunning = false, userAt = 0;
   let diagnosticUntil = 0, diagnosticState = 'running', iconBlocked = false, lastError = '', scanCount = 0;
-  const VERSION = '1.2.17';
+  const VERSION = '1.2.18';
   const icons = new Map(), iconCache = new Map();
   let ownedIcon = null;
   let runSerial=0, runToken='', initialAnswerKey=null, initialAnswerText='';
@@ -1256,7 +1256,10 @@
     const priorAssistant = lastAssistant;
     lastUser = userKey; lastAssistant = assistantKey;
     previousStop = stop || null;
-    if (ignoredStop && stop === ignoredStop) { render(); return; }
+    // A reused composer Stop can belong to the new route. Current-turn evidence overrides the stale-node guard.
+    if (ignoredStop && stop === ignoredStop && !stream && !pair.inProgress && !(newUser && sendAt > 0 && now - sendAt < 15000)) {
+      source = 'ignored-previous-route-stop'; render(); return;
+    }
     ignoredStop = null;
     if (settleConversationLimit(stop,stream,now,newUser&&sendAt>0&&now-sendAt<15000)) {
       render(); refreshTabControls(); return;
@@ -1347,7 +1350,7 @@
   GM_registerMenuCommand('Диагностика: скопировать состояние', () => {
     const stop = stopButton(), assistant = currentPair().assistant;
     const controls = [...document.querySelectorAll(CONTROL)].filter(el => visible(el) && (el.closest(COMPOSER) || el.id === 'composer-submit-button' || isStop(el))).slice(-20).map(el => ({id: el.id || '', testid: el.getAttribute('data-testid') || '', label: el.getAttribute('aria-label') || '', title: el.getAttribute('title') || ''}));
-    const data = JSON.stringify({version:VERSION, state, source, visualState:displayStatus(),manualStatus:manualStatus(currentChat()),conversationLengthLimit:conversationLimitNotice(),manualLock:{busy:chatBusy(currentChat()),pairInProgress:!!currentPair().inProgress,remoteRunning:remoteRunning(currentChat()),localRunning:state==='running'},inbox:{enabled:gmRead(INBOX_ENABLED,true)!==false,rows:inboxRows.size,error:inboxError,layout:inboxLayoutReport()}, scans:scanCount, stop:!!stop, stream:!!streaming(assistant), newTurnFallback:fallbackRunning, iconLinks:document.head.querySelectorAll(ICON).length, ownIcon:!!ownedIcon?.isConnected, iconBlocked, titlePrefix:document.title.match(prefix)?.[0]?.trim() || '', lastError, sound:prefs.sound, notificationSettings:prefs, remoteNoticeCount:remoteNotices.length, audioState:audio?.state || 'not-initialized', controls}, null, 2);
+    const data = JSON.stringify({version:VERSION, state, source, visualState:displayStatus(),manualStatus:manualStatus(currentChat()),conversationLengthLimit:conversationLimitNotice(),manualLock:{busy:chatBusy(currentChat()),pairInProgress:!!currentPair().inProgress,remoteRunning:remoteRunning(currentChat()),localRunning:state==='running'},inbox:{enabled:gmRead(INBOX_ENABLED,true)!==false,rows:inboxRows.size,error:inboxError,layout:inboxLayoutReport()}, scans:scanCount, stop:!!stop, ignoredPreviousStop:!!ignoredStop&&stop===ignoredStop, stream:!!streaming(assistant), newTurnFallback:fallbackRunning, iconLinks:document.head.querySelectorAll(ICON).length, ownIcon:!!ownedIcon?.isConnected, iconBlocked, titlePrefix:document.title.match(prefix)?.[0]?.trim() || '', lastError, sound:prefs.sound, notificationSettings:prefs, remoteNoticeCount:remoteNotices.length, audioState:audio?.state || 'not-initialized', controls}, null, 2);
     try { GM_setClipboard(data, 'text'); alert('Диагностика скопирована. Вставь её в чат.'); } catch (_) { alert(data); }
   });
   if(savedAction()) setState('action');
