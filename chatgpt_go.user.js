@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         ChatGPT: кнопки «го» и «next»
 // @namespace    https://chatgpt.com/
-// @version      1.8.3
+// @version      1.8.4
 // @description  «го» отправляет команду с 2-orchestrator, «орк» вставляет упоминание.
 // @match        https://chatgpt.com/*
 // @match        https://chat.openai.com/*
@@ -21,6 +21,7 @@
   const ORK = 'tm-chatgpt-ork-button';
   const CHAT = 'tm-chatgpt-chat-button';
   const MIN = 'tm-chatgpt-min-button';
+  const MAX = 'tm-chatgpt-max-button';
   const EDITOR_SELECTORS = [
     '.ProseMirror[data-composer-markdown][contenteditable="true"]',
     '[data-composer-input] [contenteditable="true"]',
@@ -33,7 +34,7 @@
     const style = document.createElement('style');
     style.id = STYLE_ID;
     style.textContent = `
-      :is(#${ID},#${ORK},#${CHAT},#${MIN}){
+      :is(#${ID},#${ORK},#${CHAT},#${MIN},#${MAX}){
         all: initial !important;
         box-sizing: border-box !important; position:absolute !important; z-index:25 !important;
         left:-58px !important; bottom:9px !important;
@@ -47,26 +48,28 @@
         white-space:nowrap !important; text-align:center !important; cursor:pointer !important;
         user-select:none !important; transition:background .15s ease !important;
       }
-      :is(#${ID},#${ORK},#${CHAT},#${MIN}) > .tm-go-label{
+      :is(#${ID},#${ORK},#${CHAT},#${MIN},#${MAX}) > .tm-go-label{
         all:initial !important; display:block !important; flex:none !important;
         font:inherit !important; color:inherit !important; white-space:nowrap !important;
         text-align:center !important; margin:0 !important; padding:0 !important;
       }
-      :is(#${ID},#${ORK},#${CHAT},#${MIN})::before, :is(#${ID},#${ORK},#${CHAT},#${MIN})::after{content:none !important;}
-      :is(#${ID},#${ORK},#${CHAT},#${MIN}):hover{background:color-mix(in srgb, currentColor 8%, transparent) !important;}
-      :is(#${ID},#${ORK},#${CHAT},#${MIN}):active{background:color-mix(in srgb, currentColor 14%, transparent) !important;}
-      @media(prefers-reduced-motion:reduce){:is(#${ID},#${ORK},#${CHAT},#${MIN}){transition:none !important;}}
-      :is(#${ID},#${ORK},#${CHAT},#${MIN}):focus-visible{outline:2px solid currentColor !important;outline-offset:2px !important;}
-      :is(#${ID},#${ORK},#${CHAT},#${MIN})[data-busy="true"]{cursor:wait !important;opacity:.75 !important;}
-      :is(#${ID},#${ORK},#${CHAT},#${MIN})[data-warning="true"]{background:color-mix(in srgb,#D97706 15%,transparent) !important;}
-      #${ORK}{left:-214px !important;}
-      #${ID}{left:-162px !important;}
-      #${CHAT}{left:-110px !important;}
-      form[data-cg-go-inset]{padding-left:216px !important;box-sizing:border-box !important;}
+      :is(#${ID},#${ORK},#${CHAT},#${MIN},#${MAX})::before, :is(#${ID},#${ORK},#${CHAT},#${MIN},#${MAX})::after{content:none !important;}
+      :is(#${ID},#${ORK},#${CHAT},#${MIN},#${MAX}):hover{background:color-mix(in srgb, currentColor 8%, transparent) !important;}
+      :is(#${ID},#${ORK},#${CHAT},#${MIN},#${MAX}):active{background:color-mix(in srgb, currentColor 14%, transparent) !important;}
+      @media(prefers-reduced-motion:reduce){:is(#${ID},#${ORK},#${CHAT},#${MIN},#${MAX}){transition:none !important;}}
+      :is(#${ID},#${ORK},#${CHAT},#${MIN},#${MAX}):focus-visible{outline:2px solid currentColor !important;outline-offset:2px !important;}
+      :is(#${ID},#${ORK},#${CHAT},#${MIN},#${MAX})[data-busy="true"]{cursor:wait !important;opacity:.75 !important;}
+      :is(#${ID},#${ORK},#${CHAT},#${MIN},#${MAX})[data-warning="true"]{background:color-mix(in srgb,#D97706 15%,transparent) !important;}
+      #${ORK}{left:-266px !important;}
+      #${ID}{left:-214px !important;}
+      #${MIN}{left:-110px !important;}
+      #${CHAT}{left:-162px !important;}
+      form[data-cg-go-inset]{padding-left:268px !important;box-sizing:border-box !important;}
       form[data-cg-go-inset] > #${ORK}{left:4px !important;}
       form[data-cg-go-inset] > #${ID}{left:56px !important;}
       form[data-cg-go-inset] > #${CHAT}{left:108px !important;}
       form[data-cg-go-inset] > #${MIN}{left:160px !important;}
+      form[data-cg-go-inset] > #${MAX}{left:212px !important;}
     `;
     (document.head || document.documentElement).appendChild(style);
   }
@@ -99,6 +102,10 @@
   min.disabled = true;
   min.title = 'MIN: переключение ещё не реализовано';
   min.setAttribute('aria-label',min.title);
+  const max = makeButton(MAX,'MAX');
+  max.disabled = true;
+  max.title = 'MAX: переключение ещё не реализовано';
+  max.setAttribute('aria-label',max.title);
   button.dataset.cgGoProtocol='mention-v3';
 
   const visible = el => {
@@ -144,8 +151,8 @@
   function updatePlacement() {
     if (!attachedForm || !button.isConnected) return;
     const r = attachedForm.getBoundingClientRect();
-    attachedForm.toggleAttribute('data-cg-go-inset', r.left < 218);
-    for(const control of [button,ork,chat,min]){
+    attachedForm.toggleAttribute('data-cg-go-inset', r.left < 270);
+    for(const control of [button,ork,chat,min,max]){
       const label=control.firstElementChild;
       const ctx=document.createElement('canvas').getContext('2d');
       if(!ctx||!label)continue;
@@ -176,6 +183,7 @@
       ork.remove();
       chat.remove();
       min.remove();
+      max.remove();
       if (button.isConnected) button.remove();
       attachedForm = null;
       if (observedForm) resizeObserver.unobserve(observedForm);
@@ -183,10 +191,10 @@
       return;
     }
 
-    if (attachedForm !== form || button.parentElement !== form || ork.parentElement !== form || chat.parentElement !== form || min.parentElement !== form) {
+    if (attachedForm !== form || button.parentElement !== form || ork.parentElement !== form || chat.parentElement !== form || min.parentElement !== form || max.parentElement !== form) {
       // Не оборачиваем и не переносим штатные элементы ChatGPT.
       if (getComputedStyle(form).position === 'static') form.style.position = 'relative';
-      form.append(button,ork,chat,min);
+      form.append(button,ork,chat,min,max);
       attachedForm = form;
       if (observedForm) resizeObserver.unobserve(observedForm);
       resizeObserver.observe(form);
@@ -253,7 +261,7 @@
     const own=el=>el.form===form||(form.contains(el)&&el.closest('form')===form);
     const otherEditor=scope=>[...scope.querySelectorAll(EDITOR_SELECTORS.join(','))].some(el=>el!==editor&&visible(el)&&!editor.contains(el)&&!el.contains(editor));
     const near=el=>{const a=editor.getBoundingClientRect(),b=el.getBoundingClientRect();return Math.max(a.left-b.right,b.left-a.right,0)<=120&&Math.max(a.top-b.bottom,b.top-a.bottom,0)<=160;};
-    const safe=el=>el!==button&&el!==ork&&el!==chat&&el!==min&&!el.closest('[data-turn-key],[data-final-response]')&&visibleControl(el);
+    const safe=el=>el!==button&&el!==ork&&el!==chat&&el!==min&&el!==max&&!el.closest('[data-turn-key],[data-final-response]')&&visibleControl(el);
     const related=[...form.elements].filter(el=>el.matches(CONTROL));
     const found=new Set();sendDiagnostic.controls=[];sendDiagnostic.scopes=[];
     const structuralLabel=v=>SEND_LABEL.test(v)||STOP_LABEL.test(v)?v:v?'[redacted]':'';
@@ -370,7 +378,7 @@
 
   const mutationObserver = new MutationObserver(() => {
     // Во время генерации ответа DOM часто меняется. Не сканируем чат без нужды.
-    if (!attachedForm?.isConnected || !button.isConnected || !ork.isConnected || !chat.isConnected || !min.isConnected) scheduleAttach();
+    if (!attachedForm?.isConnected || !button.isConnected || !ork.isConnected || !chat.isConnected || !min.isConnected || !max.isConnected) scheduleAttach();
   });
   mutationObserver.observe(document.documentElement, { childList: true, subtree: true });
   window.addEventListener('resize', updatePlacement, { passive: true });
