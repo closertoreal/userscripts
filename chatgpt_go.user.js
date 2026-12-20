@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         ChatGPT: кнопки «го» и «next»
 // @namespace    https://chatgpt.com/
-// @version      1.7.6
-// @description  Единая кнопка «го» для запуска и продолжения согласованной задачи.
+// @version      1.8.0
+// @description  «го» отправляет команду с 2-orchestrator, «орк» вставляет упоминание.
 // @match        https://chatgpt.com/*
 // @match        https://chat.openai.com/*
 // @run-at       document-idle
@@ -16,9 +16,11 @@
 
   const ID = 'tm-chatgpt-go-button';
   const STYLE_ID = 'tm-chatgpt-go-style';
-  // Short user-defined routing prefix; requires the matching ChatGPT custom instruction.
-  const GO_PROMPT = '-- го';
+  const GO_PROMPT = 'го';
+  const APP = '2-orchestrator', PATH = 'app://plugins_6b1bce9235048191af5a4af4ffc41dcc';
+  const ORK = 'tm-chatgpt-ork-button';
   const EDITOR_SELECTORS = [
+    '.ProseMirror[data-composer-markdown][contenteditable="true"]',
     '[data-composer-input] [contenteditable="true"]',
     '#prompt-textarea[contenteditable="true"]',
     'form[data-type="unified-composer"] [contenteditable="true"]',
@@ -29,7 +31,7 @@
     const style = document.createElement('style');
     style.id = STYLE_ID;
     style.textContent = `
-      #${ID}{
+      :is(#${ID},#${ORK}){
         all: initial !important;
         box-sizing: border-box !important; position:absolute !important; z-index:25 !important;
         left:-62px !important; bottom:9px !important;
@@ -37,25 +39,27 @@
         height:36px !important; min-height:36px !important; max-height:36px !important;
         display:flex !important; align-items:center !important; justify-content:center !important;
         flex:none !important; margin:0 !important; padding:0 !important;
-        border:0 !important; border-radius:9px !important;
-        background:transparent !important; color:var(--text-primary,CanvasText) !important;
+        border:1px solid color-mix(in srgb,currentColor 20%,transparent) !important; border-radius:18px !important;
+        background:var(--main-surface-primary,Canvas) !important; color:var(--text-primary,CanvasText) !important;
         font:550 13px/1 system-ui,sans-serif !important;
         white-space:nowrap !important; text-align:center !important; cursor:pointer !important;
         user-select:none !important; transition:background .15s ease !important;
       }
-      #${ID} > .tm-go-label{
+      :is(#${ID},#${ORK}) > .tm-go-label{
         all:initial !important; display:block !important; flex:none !important;
         font:inherit !important; color:inherit !important; white-space:nowrap !important;
         text-align:center !important; margin:0 !important; padding:0 !important;
       }
-      #${ID}::before, #${ID}::after{content:none !important;}
-      #${ID}:hover{background:color-mix(in srgb, currentColor 8%, transparent) !important;}
-      #${ID}:active{background:color-mix(in srgb, currentColor 14%, transparent) !important;}
-      @media(prefers-reduced-motion:reduce){#${ID}{transition:none !important;}}
-      #${ID}:focus-visible{outline:2px solid currentColor !important;outline-offset:2px !important;}
-      #${ID}[data-placement="above"]{left:0 !important;top:-44px !important;bottom:auto !important;}
-      #${ID}[data-busy="true"]{cursor:wait !important;opacity:.75 !important;}
-      #${ID}[data-warning="true"]{background:color-mix(in srgb,#D97706 15%,transparent) !important;}
+      :is(#${ID},#${ORK})::before, :is(#${ID},#${ORK})::after{content:none !important;}
+      :is(#${ID},#${ORK}):hover{background:color-mix(in srgb, currentColor 8%, transparent) !important;}
+      :is(#${ID},#${ORK}):active{background:color-mix(in srgb, currentColor 14%, transparent) !important;}
+      @media(prefers-reduced-motion:reduce){:is(#${ID},#${ORK}){transition:none !important;}}
+      :is(#${ID},#${ORK}):focus-visible{outline:2px solid currentColor !important;outline-offset:2px !important;}
+      :is(#${ID},#${ORK})[data-busy="true"]{cursor:wait !important;opacity:.75 !important;}
+      :is(#${ID},#${ORK})[data-warning="true"]{background:color-mix(in srgb,#D97706 15%,transparent) !important;}
+      #${ORK}{bottom:50px !important;}
+      form[data-cg-go-inset]{padding-left:64px !important;box-sizing:border-box !important;}
+      form[data-cg-go-inset] > :is(#${ID},#${ORK}){left:4px !important;}
     `;
     (document.head || document.documentElement).appendChild(style);
   }
@@ -65,7 +69,7 @@
   let scheduled = false;
   let busy = false;
   const warningTimers = new Map();
-  const titleFor = command => `Отправить отдельное сообщение «${command}»`;
+  const titleFor = command => command==="орк" ? "Вставить 2-orchestrator без отправки" : `Отправить отдельное сообщение «${command}»`;
   function makeButton(id, command) {
     const button = document.createElement('button');
     button.id = id;
@@ -75,11 +79,12 @@
     label.textContent = command;
     button.appendChild(label);
     button.title = titleFor(command);
-    button.setAttribute('aria-label', `Отправить сообщение «${command}»`);
+    button.setAttribute('aria-label', titleFor(command));
     return button;
   }
   const button = makeButton(ID, 'го');
-  button.dataset.cgGoProtocol='unified-v2';
+  const ork = makeButton(ORK,'орк');
+  button.dataset.cgGoProtocol='mention-v3';
 
   const visible = el => {
     const r = el.getBoundingClientRect();
@@ -100,9 +105,14 @@
     return value.replace(/[\u200B-\u200D\uFEFF]/g, '').trim();
   }
 
-  // React/ProseMirror may reserialize the same paragraphs with different blank lines.
-  const normalizedCommand = s => s.replace(/\r\n?/g, '\n').replace(/\u00a0/g, ' ').split('\n').map(l=>l.trim()).filter(Boolean).join('\n');
-  const commandMatches = (el, command) => !!el && normalizedCommand(readText(el))===normalizedCommand(command);
+  const model = el => el?.pmViewDesc?.node?.toJSON?.();
+  const target = n => n?.type==='appMention' && n.attrs?.path===PATH && n.attrs.name===APP;
+  function commandMatches(el, command) {
+    const blocks=model(el)?.content;
+    const nodes=blocks?.[0]?.content;
+    return blocks?.length===1 && blocks[0].type==='paragraph' && nodes?.length===2 &&
+      target(nodes[0]) && nodes[1].type==='text' && nodes[1].text.trim()===command;
+  }
   const textShape = el => {const t=el?readText(el):'';return {length:t.length,lines:t.split('\n').length,nonemptyLines:t.split('\n').filter(l=>l.trim()).length};};
 
   function warn(button, command, message) {
@@ -119,9 +129,7 @@
   function updatePlacement() {
     if (!attachedForm || !button.isConnected) return;
     const r = attachedForm.getBoundingClientRect();
-    // Проверяем фактическое свободное место слева, а не ширину экрана.
-    // Это учитывает открытую боковую панель и изменение размеров чата.
-    button.dataset.placement = r.left >= 70 ? 'left' : 'above';
+    attachedForm.toggleAttribute('data-cg-go-inset', r.left < 66);
   }
 
   const resizeObserver = new ResizeObserver(updatePlacement);
@@ -129,7 +137,9 @@
   function attach() {
     const editor = findEditor();
     const form = editor?.closest('form');
+    if (attachedForm && attachedForm!==form) attachedForm.removeAttribute('data-cg-go-inset');
     if (!form) {
+      ork.remove();
       if (button.isConnected) button.remove();
       attachedForm = null;
       if (observedForm) resizeObserver.unobserve(observedForm);
@@ -137,11 +147,10 @@
       return;
     }
 
-    if (attachedForm !== form || button.parentElement !== form) {
+    if (attachedForm !== form || button.parentElement !== form || ork.parentElement !== form) {
       // Не оборачиваем и не переносим штатные элементы ChatGPT.
-      // Добавляем только одну кнопку внутри самой формы.
       if (getComputedStyle(form).position === 'static') form.style.position = 'relative';
-      form.appendChild(button);
+      form.append(button,ork);
       attachedForm = form;
       if (observedForm) resizeObserver.unobserve(observedForm);
       resizeObserver.observe(form);
@@ -160,24 +169,36 @@
   }
 
   function insertCommand(editor, command) {
+    const doc=model(editor);
+    if (!doc || doc.content?.[0]?.type!=='paragraph') return false;
+    const mentions=[];
+    function scan(n){if(n.type==='appMention') mentions.push(n);n.content?.forEach(scan);}
+    scan(doc);
+    if(mentions.some(target)) return !command;
+    const chip=document.createElement('span');
+    const icon='data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><rect width="24" height="24" fill="#2db7be" rx="4"/><text x="12" y="16" text-anchor="middle" font-family="Arial" font-weight="700" font-size="12" fill="white">2</text></svg>');
+    for(const [key,value] of Object.entries({'app-mention-name':APP,'app-mention-display-name':APP,
+      'app-mention-path':PATH,'app-mention-icon':icon,'app-mention-description':'Управление рабочим циклом',
+      'app-mention-brand-color':'','data-prompt-link-href':PATH,'data-prompt-link-label':'$'+APP,
+      contenteditable:'false'})) chip.setAttribute(key,value);
+    chip.textContent=APP;
     editor.focus();
-    if ('value' in editor) {
-      const setter = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')?.set;
-      if (setter) setter.call(editor, command);
-      else editor.value = command;
-      editor.dispatchEvent(new InputEvent('input', { bubbles: true, data: command, inputType: 'insertText' }));
-      return readText(editor) === command;
-    }
-
-    // execCommand генерирует события редактирования, понятные ProseMirror.
-    let inserted = false;
-    try { inserted = document.execCommand('insertText', false, command); } catch (_) { /* fallback below */ }
-    if (!commandMatches(editor, command) && !readText(editor)) {
-      editor.textContent = command;
-      editor.dispatchEvent(new InputEvent('input', { bubbles: true, data: command, inputType: 'insertText' }));
-    }
-    return commandMatches(editor, command);
+    const range=document.createRange();
+    range.setStart(editor.querySelector('p')||editor,0);
+    range.collapse(true);
+    const sel=window.getSelection();
+    sel.removeAllRanges();sel.addRange(range);
+    const data=new DataTransfer();
+    data.setData('text/html',chip.outerHTML+' '+command);
+    editor.dispatchEvent(new ClipboardEvent('paste',{clipboardData:data,bubbles:true,cancelable:true}));
+    return command ? commandMatches(editor,command) : target(model(editor)?.content?.[0]?.content?.[0]);
   }
+  ork.addEventListener('click',e=>{
+    e.preventDefault();e.stopPropagation();
+    if(busy)return;
+    const editor=findEditor();
+    if(!editor || !insertCommand(editor,'')) warn(ork,'орк','Не удалось подтвердить упоминание. Выбери 2-orchestrator вручную.');
+  });
 
   const CONTROL = 'button,[role="button"],input[type="submit"]';
   const SEND_EXPLICIT = '#composer-submit-button,[data-testid="send-button"],[data-testid="composer-send-button"],[data-testid="composer-submit-button"],[data-composer-submit-button],[data-composer-send-button]';
@@ -189,14 +210,14 @@
   const explicitSend = el => el.matches(SEND_EXPLICIT)||labels(el).some(v=>SEND_LABEL.test(v));
   const visibleControl = el => !!el && el.isConnected && !el.closest('[hidden],[aria-hidden="true"],[inert]') && el.getClientRects().length>0 && getComputedStyle(el).visibility!=='hidden' && getComputedStyle(el).display!=='none';
   const enabledControl = el => visibleControl(el)&&!el.disabled&&!el.matches(':disabled')&&el.getAttribute('aria-disabled')!=='true';
-  let sendDiagnostic={version:'1.7.6',state:'idle',controls:[],scopes:[],polls:0};
+  let sendDiagnostic={version:'1.8.0',state:'idle',controls:[],scopes:[],polls:0};
   function getSendButton(form, editor) {
     // The composer may place its action row beside, not inside, the editor form.
     // Only expand to a nearby ancestor containing the same editor; no page-wide click.
     const own=el=>el.form===form||(form.contains(el)&&el.closest('form')===form);
     const otherEditor=scope=>[...scope.querySelectorAll(EDITOR_SELECTORS.join(','))].some(el=>el!==editor&&visible(el)&&!editor.contains(el)&&!el.contains(editor));
     const near=el=>{const a=editor.getBoundingClientRect(),b=el.getBoundingClientRect();return Math.max(a.left-b.right,b.left-a.right,0)<=120&&Math.max(a.top-b.bottom,b.top-a.bottom,0)<=160;};
-    const safe=el=>el!==button&&!el.closest('[data-turn-key],[data-final-response]')&&visibleControl(el);
+    const safe=el=>el!==button&&el!==ork&&!el.closest('[data-turn-key],[data-final-response]')&&visibleControl(el);
     const related=[...form.elements].filter(el=>el.matches(CONTROL));
     const found=new Set();sendDiagnostic.controls=[];sendDiagnostic.scopes=[];
     const structuralLabel=v=>SEND_LABEL.test(v)||STOP_LABEL.test(v)?v:v?'[redacted]':'';
@@ -233,16 +254,38 @@
   }
   const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
 
-  function bindSend(button, command, caption = command) {
+  const bindingKey=()=>location.pathname.match(/\/c\/([\w-]+)\/?$/)?.[1];
+  const routePattern=/^[\p{L}\d_.-]{1,80} https:\/\/app\.notion\.com\/p\/[a-f0-9]{32}$/iu;
+  function resolveCommand(event,command){
+    const chat=bindingKey();
+    if(!chat){if(event.shiftKey)throw Error('Сначала открой сохранённый чат');return command;}
+    const key='cg-orch-route:'+chat;
+    const route=localStorage.getItem(key)||'';
+    if(event.shiftKey){
+      const raw=prompt('ID задачи и ссылка https://app.notion.com/p/… через пробел. Пусто - снять привязку.',route);
+      if(raw===null)return null;
+      const value=raw.trim();
+      if(value&&!routePattern.test(value))throw Error('Проверь ID и ссылку на журнал');
+      if(value)localStorage.setItem(key,value);else localStorage.removeItem(key);
+      return null;
+    }
+    if(route&&!routePattern.test(route))throw Error('Проверь привязку через Shift + го');
+    return route ? command+' '+route : command;
+  }
+  function bindSend(button, baseCommand, caption = baseCommand) {
     button.addEventListener('click', async event => {
       event.preventDefault();
       event.stopPropagation();
       if (busy) return;
-      sendDiagnostic={version:'1.7.6',state:'idle',controls:[],scopes:[],polls:0,command:caption};
+      let command;
+      try{command=resolveCommand(event,baseCommand);}catch(e){return warn(button,caption,e.message);}
+      if(!command)return;
+      button.dataset.goCommand=command;
+      sendDiagnostic={version:'1.8.0',state:'idle',controls:[],scopes:[],polls:0,command:caption};
       const editor = findEditor();
       const form = editor?.closest('form');
       if (!editor || !form) {publishSendDiagnostic('editor-not-found');return warn(button, caption, 'Поле ввода не найдено');}
-      if (readText(editor)) {publishSendDiagnostic('draft-present');return warn(button, caption, 'В поле уже есть черновик. Он не изменён.');}
+      if (readText(editor) || model(editor)?.content?.length!==1 || model(editor).content[0].content?.length) {publishSendDiagnostic('draft-present');return warn(button, caption, 'В поле уже есть черновик. Он не изменён.');}
       busy = true;
       button.dataset.busy = 'true';
       const initialRoute=location.pathname;
@@ -251,7 +294,7 @@
       try {
         const inserted=insertCommand(editor, command);
         sendDiagnostic.insertedShape=textShape(editor);
-        if(!inserted){publishSendDiagnostic('insert-mismatch');return warn(button, caption, 'Не удалось вставить текст команды полностью');}
+        if(!inserted){publishSendDiagnostic('insert-mismatch');return warn(button, caption, 'Не подтверждено упоминание 2-orchestrator. Отправка отменена.');}
         document.addEventListener('input',markUserEdit,true);
         publishSendDiagnostic('waiting-native');
         let failure='native-not-found';
@@ -291,7 +334,7 @@
 
   const mutationObserver = new MutationObserver(() => {
     // Во время генерации ответа DOM часто меняется. Не сканируем чат без нужды.
-    if (!attachedForm?.isConnected || !button.isConnected) scheduleAttach();
+    if (!attachedForm?.isConnected || !button.isConnected || !ork.isConnected) scheduleAttach();
   });
   mutationObserver.observe(document.documentElement, { childList: true, subtree: true });
   window.addEventListener('resize', updatePlacement, { passive: true });
