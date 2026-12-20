@@ -253,6 +253,23 @@
   const runningControl = el => el.matches('[data-testid="stop-button"],[data-testid="composer-stop-button"]')||labels(el).some(v=>STOP_LABEL.test(v))||(el.matches(SEND_EXPLICIT)&&stopLike(el));
   const explicitSend = el => el.matches(SEND_EXPLICIT)||labels(el).some(v=>SEND_LABEL.test(v));
   const visibleControl = el => !!el && el.isConnected && !el.closest('[hidden],[aria-hidden="true"],[inert]') && el.getClientRects().length>0 && getComputedStyle(el).visibility!=='hidden' && getComputedStyle(el).display!=='none';
+  // S07.1: read-only discovery; never click a candidate during discovery.
+  function findModelControlCandidates(root = document) {
+    const selectors = [
+      'button[data-testid="model-switcher-dropdown-button"]',
+      'button[data-testid="model-selector"]',
+      '[role="button"][data-testid="model-switcher-dropdown-button"]',
+      'button[aria-haspopup="menu"]',
+      'button[aria-haspopup="listbox"]'
+    ];
+    const candidates = [...new Set(selectors.flatMap(selector => [...root.querySelectorAll(selector)]))];
+    return candidates.filter(el => {
+      const testid = el.getAttribute('data-testid') || '';
+      const label = [el.getAttribute('aria-label'), el.getAttribute('title')].filter(Boolean).join(' ');
+      return /^(model-switcher-dropdown-button|model-selector)$/.test(testid) ||
+        /^(?:select|choose|switch|change) (?:a |the )?model\b|^(?:выбрать|сменить|переключить) модель\b/iu.test(label);
+    });
+  }
   const enabledControl = el => visibleControl(el)&&!el.disabled&&!el.matches(':disabled')&&el.getAttribute('aria-disabled')!=='true';
   let sendDiagnostic={version:'1.8.1',state:'idle',controls:[],scopes:[],polls:0};
   function getSendButton(form, editor) {
