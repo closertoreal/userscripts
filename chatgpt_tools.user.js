@@ -42,7 +42,7 @@
 (() => {
 'use strict';
 if (window.top!==window.self) return;
-const VERSION='0.10.0', MANIFEST=[{"id":"files","title":"Копирование и скачивание","icon":"⇩","version":"1.4.8","file":"chatgpt_file_actions_1.4.8.txt","gm":false,"marker":"[data-cg-file-actions-instance]","available":true,"scope":"chat","runAt":"document-start","name":"ChatGPT — действия с файлами","namespace":"local.chatgpt.fileactions","sha256":"b6b53dcf3cf251035fda3a8c2f76a218ad8b4bf730e9260e72f133fafdaff2a0","menuCalls":["File Actions 1.4.8 — диагностика"],"bytes":43376},{"id":"newchat","title":"Новый чат в новой вкладке","icon":"↗","version":"1.0.0","file":"chatgpt_new_chat_tab_1.0.0.txt","gm":false,"marker":"","available":true,"scope":"chat","runAt":"document-start","name":"ChatGPT - Новый чат в новой вкладке","namespace":"local.chatgpt.new-chat-tab","sha256":"8956841db8b4eeb77fd6974ee2166743d0f0c2134b03d17c8e634db4f35469d9","menuCalls":[],"bytes":2442},{"id":"status","title":"Статус ответа во вкладке","icon":"◉","version":"1.2.15","file":"chatgpt_tab_status.user.js","gm":true,"marker":"[data-cg-tab-status-installed]","available":true,"scope":"chat","runAt":"document-idle","name":"ChatGPT — статус ответа во вкладке","namespace":"local.chatgpt.tab-status","sha256":"36782c10cab2a6cae95cb77f696731607f6ebb446bbdcf7d7a9f397c3c41be8e","menuCalls":["Переименовать вкладку","Нужно действие / снять отметку","Настройки уведомлений: звук, мелодии, мигание","Вернуть кнопки уведомлений под заголовок","Звук: включить","Звук: выключить","Проверить звук (после клика в чате)","Проверить индикатор (8 секунд)","Диагностика: скопировать состояние"],"bytes":151661,"updatedAt":"2026-12-15","updatedVersion":"1.2.15"},{"id":"go","title":"Кнопки «го» и «орк»","icon":"»","version":"1.8.0","file":"chatgpt_go.user.js","gm":false,"marker":"#tm-chatgpt-go-style,#tm-chatgpt-go-button","available":true,"scope":"chat","runAt":"document-idle","name":"ChatGPT: кнопки «го» и «next»","namespace":"https://chatgpt.com/","sha256":"522827b14a6c2fe4ea366e3694bc7fa0b2716e4dc95b6194ab32f5981191c70c","menuCalls":[],"bytes":20048,"updatedAt":"2026-12-20","updatedVersion":"1.8.0"},{"id":"auto","title":"Авто-next","icon":"↻","version":"1.4.0","file":"chatgpt_auto_next.user.js","gm":false,"marker":"[data-cg-auto-next-installed]","available":true,"scope":"chat","runAt":"document-idle","name":"ChatGPT — авто-next после ответа","namespace":"local.chatgpt.auto-next","sha256":"ab8d7b6ab2d66d50df28787e77381c3be067c8e10d641290ffbdb54e74b87093","menuCalls":["Авто-next: включить (1–20 повторов)","Авто-next: включить до результата","Авто-next: выключить","Авто-next: состояние","Авто-next: показать панель справа","Авто-next: вернуть панель под заголовок","Авто-next: снять разметку двух сообщений","Авто-next: скачать расширенную диагностику (JSON)","Авто-next: скопировать расширенную диагностику","Авто-next: скопировать диагностику"],"bytes":85614,"updatedAt":"2026-12-20","updatedVersion":"1.4.0"},{"id":"comments","title":"На будущее · комментарии","icon":"✎","version":"1.2.3","file":"chatgpt_comments_v123.txt","gm":true,"marker":"#gpt-threads-root","available":true,"scope":"chat","runAt":"document-idle","name":"ChatGPT · Комментарии к абзацам и ветки","namespace":"local.chatgpt.inline-threads","sha256":"11c6ccddcb4f11088d89c1bf53c21b32343abb1a7300f25f6a2014aa9926b809","menuCalls":["На будущее: открыть список","Комментарии: прежний интерфейс (перезагрузка)","На будущее: диагностика","На будущее: простой интерфейс (перезагрузка)","Комментарии: диагностика производительности","Комментарии: список и история","Комментарии: перенести в поле ввода","Комментарии: экспорт JSON","Исследование: открыть / закрыть панель"],"bytes":160141},{"id":"time","title":"Время сообщений","icon":"◷","version":"1.4.16","file":"chatgpt_message_timestamps_1.4.16.txt","gm":false,"marker":"#cgpt-clock-debug","available":true,"scope":"chat","runAt":"document-idle","name":"ChatGPT — время сообщений","namespace":"local.chatgpt.timestamps","sha256":"0ae18fc620417d4bd7dcfa31dd5adaf8c88962d6237163d9ae9165e4ffb4fa20","menuCalls":[],"bytes":54033},{"id":"html","title":"Сохранение внешнего HTML","icon":"▤","version":"1.4.0","file":"chatgpt_save_external_html_v1.4.0.txt","gm":true,"marker":"#tm-save-external-html-v1","available":true,"scope":"all-http","runAt":"document-idle","name":"ChatGPT — сохранить внешний HTML","namespace":"local.chatgpt.ntd","sha256":"85ef7a2da7c2633b24711636f2452e4cc3f1bdc91b4f9dc3f95b477b22b082c7","menuCalls":["HTML: сохранить открытый документ","HTML: последний отчёт","HTML: последняя сверка папки"],"bytes":42792},{"id":"bookmarks","title":"Место чтения и закладки","icon":"⚑","version":"1.0.2","file":null,"gm":true,"marker":"","available":false,"scope":"chat","runAt":"document-idle","reason":"Отдельный скрипт в GitHub: chatgpt_reading_bookmarks.user.js. Используется вместе со сборкой без миграции данных.","updatedAt":"2026-12-13T11:56:32Z","updatedVersion":"1.0.2"}];
+const VERSION='0.10.0', MANIFEST=[{"id":"files","title":"Копирование и скачивание","icon":"⇩","version":"1.4.8","file":"chatgpt_file_actions_1.4.8.txt","gm":false,"marker":"[data-cg-file-actions-instance]","available":true,"scope":"chat","runAt":"document-start","name":"ChatGPT — действия с файлами","namespace":"local.chatgpt.fileactions","sha256":"b6b53dcf3cf251035fda3a8c2f76a218ad8b4bf730e9260e72f133fafdaff2a0","menuCalls":["File Actions 1.4.8 — диагностика"],"bytes":43376},{"id":"newchat","title":"Новый чат в новой вкладке","icon":"↗","version":"1.0.0","file":"chatgpt_new_chat_tab_1.0.0.txt","gm":false,"marker":"","available":true,"scope":"chat","runAt":"document-start","name":"ChatGPT - Новый чат в новой вкладке","namespace":"local.chatgpt.new-chat-tab","sha256":"8956841db8b4eeb77fd6974ee2166743d0f0c2134b03d17c8e634db4f35469d9","menuCalls":[],"bytes":2442},{"id":"status","title":"Статус ответа во вкладке","icon":"◉","version":"1.2.18","file":"chatgpt_tab_status.user.js","gm":true,"marker":"[data-cg-tab-status-installed]","available":true,"scope":"chat","runAt":"document-idle","name":"ChatGPT — статус ответа во вкладке","namespace":"local.chatgpt.tab-status","sha256":"a334a1f8cf37b1621c5ec9121cf17c06ad272c8dbb0e0ba99cad9d0d46d2381a","menuCalls":["Переименовать вкладку","Нужно действие / снять отметку","Настройки уведомлений: звук, мелодии, мигание","Вернуть кнопки уведомлений под заголовок","Звук: включить","Звук: выключить","Проверить звук (после клика в чате)","Проверить индикатор (8 секунд)","Диагностика: скопировать состояние","Архив чатов"],"bytes":134978,"updatedAt":"2026-12-17","updatedVersion":"1.2.18"},{"id":"go","title":"Кнопки «го» и «орк»","icon":"»","version":"1.8.0","file":"chatgpt_go.user.js","gm":false,"marker":"#tm-chatgpt-go-style,#tm-chatgpt-go-button","available":true,"scope":"chat","runAt":"document-idle","name":"ChatGPT: кнопки «го» и «next»","namespace":"https://chatgpt.com/","sha256":"522827b14a6c2fe4ea366e3694bc7fa0b2716e4dc95b6194ab32f5981191c70c","menuCalls":[],"bytes":20048,"updatedAt":"2026-12-20","updatedVersion":"1.8.0"},{"id":"auto","title":"Авто-next","icon":"↻","version":"1.4.0","file":"chatgpt_auto_next.user.js","gm":false,"marker":"[data-cg-auto-next-installed]","available":true,"scope":"chat","runAt":"document-idle","name":"ChatGPT — авто-next после ответа","namespace":"local.chatgpt.auto-next","sha256":"ab8d7b6ab2d66d50df28787e77381c3be067c8e10d641290ffbdb54e74b87093","menuCalls":["Авто-next: включить (1–20 повторов)","Авто-next: включить до результата","Авто-next: выключить","Авто-next: состояние","Авто-next: показать панель справа","Авто-next: вернуть панель под заголовок","Авто-next: снять разметку двух сообщений","Авто-next: скачать расширенную диагностику (JSON)","Авто-next: скопировать расширенную диагностику","Авто-next: скопировать диагностику"],"bytes":85614,"updatedAt":"2026-12-20","updatedVersion":"1.4.0"},{"id":"comments","title":"На будущее · комментарии","icon":"✎","version":"1.2.3","file":"chatgpt_comments_v123.txt","gm":true,"marker":"#gpt-threads-root","available":true,"scope":"chat","runAt":"document-idle","name":"ChatGPT · Комментарии к абзацам и ветки","namespace":"local.chatgpt.inline-threads","sha256":"11c6ccddcb4f11088d89c1bf53c21b32343abb1a7300f25f6a2014aa9926b809","menuCalls":["На будущее: открыть список","Комментарии: прежний интерфейс (перезагрузка)","На будущее: диагностика","На будущее: простой интерфейс (перезагрузка)","Комментарии: диагностика производительности","Комментарии: список и история","Комментарии: перенести в поле ввода","Комментарии: экспорт JSON","Исследование: открыть / закрыть панель"],"bytes":160141},{"id":"time","title":"Время сообщений","icon":"◷","version":"1.4.16","file":"chatgpt_message_timestamps_1.4.16.txt","gm":false,"marker":"#cgpt-clock-debug","available":true,"scope":"chat","runAt":"document-idle","name":"ChatGPT — время сообщений","namespace":"local.chatgpt.timestamps","sha256":"0ae18fc620417d4bd7dcfa31dd5adaf8c88962d6237163d9ae9165e4ffb4fa20","menuCalls":[],"bytes":54033},{"id":"html","title":"Сохранение внешнего HTML","icon":"▤","version":"1.4.0","file":"chatgpt_save_external_html_v1.4.0.txt","gm":true,"marker":"#tm-save-external-html-v1","available":true,"scope":"all-http","runAt":"document-idle","name":"ChatGPT — сохранить внешний HTML","namespace":"local.chatgpt.ntd","sha256":"85ef7a2da7c2633b24711636f2452e4cc3f1bdc91b4f9dc3f95b477b22b082c7","menuCalls":["HTML: сохранить открытый документ","HTML: последний отчёт","HTML: последняя сверка папки"],"bytes":42792},{"id":"bookmarks","title":"Место чтения и закладки","icon":"⚑","version":"1.0.2","file":null,"gm":true,"marker":"","available":false,"scope":"chat","runAt":"document-idle","reason":"Отдельный скрипт в GitHub: chatgpt_reading_bookmarks.user.js. Используется вместе со сборкой без миграции данных.","updatedAt":"2026-12-13T11:56:32Z","updatedVersion":"1.0.2"}];
 const factories={
 "files": function(api){
   const {GM_getValue,GM_setValue,GM_listValues,GM_deleteValue,GM_addValueChangeListener,GM_removeValueChangeListener,GM_registerMenuCommand,__moduleDiagnostics,__moduleCommand,setTimeout,setInterval,requestAnimationFrame,MutationObserver,ResizeObserver,IntersectionObserver}=api;
@@ -833,7 +833,7 @@ const factories={
   let pending = null, audio = null, previousStop = null, ignoredStop = null;
   let lastUser = null, lastAssistant = null, startingAssistant = null, sendAt = 0, source = '', seenBusy = false, fallbackRunning = false, userAt = 0;
   let diagnosticUntil = 0, diagnosticState = 'running', iconBlocked = false, lastError = '', scanCount = 0;
-  const VERSION = '1.2.15';
+  const VERSION = '1.2.18';
   const icons = new Map(), iconCache = new Map();
   let ownedIcon = null;
   let runSerial=0, runToken='', initialAnswerKey=null, initialAnswerText='';
@@ -1085,9 +1085,8 @@ const factories={
   const BRAIN_SVG='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="'+BRAIN_PATH+'"/></svg>';
   const INBOX_PREFIX='cg-tab-inbox-processed-v1:', INBOX_ENABLED='cg-tab-inbox-enabled-v1';
   const INBOX_ROOTS='#stage-sidebar,#stage-slideover-sidebar,[data-testid="sidebar"],nav[aria-label="Chat history" i],nav[aria-label="История чатов" i]';
-  const INBOX_SECTIONS='cg-tab-inbox-sections-v2', INBOX_SPLIT='cg-tab-inbox-split-v1';
   let inboxError='';
-  const inboxRows=new Map(), inboxBars=new Map(), inboxWrappers=new Set(), inboxCheckParents=new Set(), inboxCompactRows=new Set(), inboxCompactGroups=new Set();
+  const inboxRows=new Map(), inboxBars=new Map();
   const validInboxId=id=>typeof id==='string'&&/^[A-Za-z0-9_-]{1,160}$/.test(id);
   const MANUAL_STATUSES=['viewed','done','awaiting','action','idle'];
   const STATUS_CHOICES=[['auto','Автоматически'],['viewed','Прочитано'],['done','Прочитать'],['awaiting','Ждёт действия'],['action','Надо подумать'],['idle','Без отметки'],['processed','Отработано']];
@@ -1110,7 +1109,6 @@ const factories={
   function knownArchiveIds(){
     try{return typeof GM_listValues==='function'?GM_listValues().filter(k=>k.startsWith(INBOX_PREFIX)).map(k=>k.slice(INBOX_PREFIX.length)).filter(id=>validInboxId(id)&&inboxRecord(id)&&!nativeArchiveMarker(id)):[];}catch(_){return [];}
   }
-  function archiveSections(){const v=gmRead(INBOX_SECTIONS,{});return {active:v?.active!==false,processed:v?.processed!==false};}
   function setInboxDone(id,done,meta){
     if(!validInboxId(id)||chatBusy(id))return false;
     const old=chatRecord(id), next={...old,done:!!done,at:Date.now(),...chatMeta(id,meta)};
@@ -1150,17 +1148,41 @@ const factories={
     link.removeAttribute('data-cg-inbox-row');link.removeAttribute('data-cg-inbox-hidden');link.removeAttribute('data-cg-inbox-processed');
     entry.check.remove();entry.badge?.remove();inboxRows.delete(link);
   }
-  function clearInbox(){
-    for(const [link,entry] of inboxRows)removeInboxRow(link,entry);
-    for(const bar of inboxBars.values()){removeInboxBar(bar);}inboxBars.clear();
-    for(const wrapper of inboxWrappers)wrapper.removeAttribute('data-cg-inbox-wrapper-hidden');inboxWrappers.clear();
-    for(const [set,key] of [[inboxCheckParents,'data-cg-inbox-check-parent'],[inboxCompactRows,'data-cg-inbox-compact-row'],[inboxCompactGroups,'data-cg-inbox-compact-group']]){for(const el of set)el.removeAttribute(key);set.clear();}
+  let legacySidebarCleaned=false;
+  function clearLegacySidebar(){
+    if(legacySidebarCleaned)return;legacySidebarCleaned=true;
+    for(const el of document.querySelectorAll('[data-cg-inbox-toolbar],[data-cg-inbox-archive]'))el.remove();
+    for(const el of document.querySelectorAll('[data-cg-inbox-check],[data-cg-inbox-status]'))el.remove();
+    for(const key of ['row','processed','hidden','wrapper-hidden','viewport','viewport-hidden','compact-row','compact-group','check-parent']){
+      for(const el of document.querySelectorAll('[data-cg-inbox-'+key+']')){el.removeAttribute('data-cg-inbox-'+key);if(key==='viewport')el.style.removeProperty('--cg-inbox-active-max');}
+    }
     document.getElementById('cg-tab-inbox-style')?.remove();
+  }
+  function clearInbox(){
+    clearLegacySidebar();
+    for(const [link,entry] of inboxRows)removeInboxRow(link,entry);
+    for(const bar of inboxBars.values())removeNativeHeader(bar);inboxBars.clear();
+    document.getElementById('cg-tab-inbox-style')?.remove();
+    document.getElementById('cg-tab-native-archive-notice')?.remove();
   }
   function inboxStyle(){
     if(document.getElementById('cg-tab-inbox-style'))return;
     const style=document.createElement('style');style.id='cg-tab-inbox-style';
-    style.textContent="\n[data-cg-inbox-toolbar],[data-cg-inbox-archive]{flex:none;min-width:0;color:var(--text-primary,CanvasText);font-family:var(--cg-inbox-font,inherit);font-size:var(--cg-inbox-font-size,inherit);line-height:var(--cg-inbox-line-height,inherit);font-weight:var(--cg-inbox-font-weight,inherit)}\n[data-cg-inbox-section]{width:100%;display:flex;align-items:center;gap:6px;border:0;border-radius:6px;background:transparent;color:inherit;padding:6px 8px;font:inherit;font-weight:var(--cg-inbox-heading-weight,600);font-size:var(--cg-inbox-heading-size,inherit);cursor:pointer;text-align:start}\n[data-cg-inbox-section]:hover,[data-cg-inbox-check]:hover,[data-cg-inbox-archive-row] button:hover{background:color-mix(in srgb,currentColor 8%,transparent)}\n[data-cg-inbox-section] svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.75;flex:none}\n[data-cg-inbox-section][aria-expanded=false] svg{transform:rotate(-90deg)}\n[data-cg-inbox-section]:focus-visible,[data-cg-inbox-check]:focus-visible,[data-cg-inbox-archive-row] button:focus-visible,[data-cg-inbox-split]:focus-visible{outline:2px solid currentColor;outline-offset:1px}\n[data-cg-inbox-summary]{font-size:inherit;color:var(--text-secondary,GrayText);padding:0 8px}\n[data-cg-inbox-summary]:empty{display:none}\n[data-cg-inbox-check-parent]{position:relative!important}\n[data-cg-inbox-check]{position:absolute;z-index:2;margin:0!important;left:var(--cg-check-left,4px);top:var(--cg-check-top,50%);transform:translateY(-50%);width:24px;height:24px;border:0;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;background:transparent;color:var(--text-secondary,GrayText);cursor:pointer;padding:3px;box-sizing:border-box}\n[data-cg-inbox-check] svg,[data-cg-inbox-status] svg,[data-cg-inbox-archive-row] button svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}\n[data-cg-inbox-check][aria-checked=false] path{display:none}\n[data-cg-inbox-check]:disabled,[data-cg-inbox-archive-row] button:disabled{opacity:.4;cursor:default}\na[data-cg-inbox-row]{padding-inline-start:32px!important}\na[data-cg-inbox-processed=true]{text-decoration:line-through;color:var(--text-secondary,GrayText)}\n[data-cg-inbox-hidden=true],[data-cg-inbox-wrapper-hidden=true],[data-cg-inbox-viewport-hidden=true],[data-cg-inbox-archive] [hidden]{display:none!important}\n[data-cg-inbox-status]{display:inline-flex;align-items:center;justify-content:center;flex:none;color:var(--text-secondary,GrayText);width:16px;height:16px;margin-inline-start:4px;pointer-events:none}\n[data-cg-inbox-viewport]{max-height:var(--cg-inbox-active-max,none)!important;min-height:0!important;height:auto!important;overflow-y:auto!important;flex:none!important;align-content:start!important;justify-content:flex-start!important;overscroll-behavior:contain}\n[data-cg-inbox-compact-group]{height:auto!important;min-height:0!important;display:flex!important;flex-direction:column!important;justify-content:flex-start!important;align-content:start!important}\n[data-cg-inbox-compact-row]{position:relative!important;inset:auto!important;transform:none!important;translate:none!important;grid-row:auto!important;flex:none!important}\n[data-cg-inbox-split]{display:flex;align-items:center;justify-content:center;height:10px;width:100%;cursor:row-resize;touch-action:none;border:0;background:transparent;color:var(--text-secondary,GrayText);padding:0}\n[data-cg-inbox-split]::before{content:'';width:100%;height:2px;background:color-mix(in srgb,currentColor 48%,transparent)}\n[data-cg-inbox-split]:hover::before,[data-cg-inbox-split]:focus-visible::before{height:3px;background:currentColor}[data-cg-inbox-split][aria-disabled=true]{cursor:default}\n[data-cg-inbox-archive-list]{display:flex;flex-direction:column;gap:var(--cg-inbox-row-gap,0px);overflow-y:auto;overscroll-behavior:contain;max-height:var(--cg-inbox-archive-max,none)}\n[data-cg-inbox-archive-row]{display:flex;flex:none;align-items:center;gap:4px;height:var(--cg-inbox-row-height,32px);min-height:var(--cg-inbox-row-height,32px);padding:0 4px;box-sizing:border-box}\n[data-cg-inbox-archive-row] a{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text-secondary,GrayText);text-decoration:line-through;font:inherit}\n[data-cg-inbox-archive-row] button{flex:none;width:24px;height:24px;min-height:0;border:0;border-radius:6px;background:transparent;color:inherit;cursor:pointer;padding:3px;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box}\n[data-cg-inbox-empty]{padding:6px 8px;color:var(--text-secondary,GrayText)}\n";
+    style.textContent=`
+      [data-cg-inbox-check]{flex:0 0 20px;width:20px;height:20px;min-width:20px;padding:2px;border:0;border-radius:4px;background:transparent;color:var(--text-secondary,GrayText);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;box-sizing:border-box}
+      [data-cg-inbox-check] svg,[data-cg-inbox-status] svg,[data-cg-inbox-native-toolbar] svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+      [data-cg-inbox-check][aria-checked=false] path{display:none}
+      [data-cg-inbox-check]:disabled{opacity:.55;cursor:default}
+      [data-cg-inbox-check]:hover:not(:disabled),[data-cg-inbox-native-toolbar] button:hover{background:color-mix(in srgb,currentColor 8%,transparent)}
+      [data-cg-inbox-check]:focus-visible,[data-cg-inbox-native-toolbar] button:focus-visible{outline:2px solid currentColor;outline-offset:1px}
+      [data-cg-inbox-status]{display:inline-flex;align-items:center;justify-content:center;flex:none;color:var(--text-secondary,GrayText);width:16px;height:16px;margin-inline-start:4px;pointer-events:none}
+      [data-cg-inbox-native-toolbar]{display:inline-flex;align-items:center;flex-wrap:wrap;gap:4px;max-width:100%;vertical-align:middle}
+      [data-cg-inbox-native-toolbar] button:disabled{opacity:.5;cursor:default}
+      #cg-tab-native-archive-notice [hidden]{display:none!important}
+      [data-cg-inbox-native-toolbar] button{display:inline-flex;align-items:center;gap:4px;padding:3px 6px;min-height:24px;border:1px solid var(--border-medium,#888);border-radius:6px;background:transparent;color:inherit;font:inherit;font-size:12px;cursor:pointer}
+      #cg-tab-native-archive-notice{position:fixed;bottom:16px;right:16px;z-index:2147483000;max-width:min(360px,calc(100vw - 32px));padding:10px 12px;border:1px solid var(--border-medium,#888);border-radius:8px;background:var(--main-surface-primary,Canvas);color:var(--text-primary,CanvasText);font:13px/1.4 system-ui,sans-serif;box-shadow:0 3px 16px #0003;display:flex;gap:8px;align-items:center}
+      #cg-tab-native-archive-notice button{border:0;background:transparent;color:inherit;font:inherit;cursor:pointer;padding:4px}
+    `;
     (document.head||root).append(style);
   }
   const INBOX_STATUS_PATHS={running:'M12 6v6l4 2 M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20',awaiting:'M12 7v6m0 4h.01 M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20',action:BRAIN_PATH,done:'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20 M7 12l3 3 7-7',viewed:'M2 12s4-6 10-6 10 6 10 6-4 6-10 6-10-6-10-6m10-3a3 3 0 1 0 0 6 3 3 0 0 0 0-6',stopped:'M9 5v14m6-14v14'};
@@ -1189,76 +1211,7 @@ const factories={
     sh.querySelector('.back').onclick=e=>{if(e.target===sh.querySelector('.back'))close();};sh.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();close();}});root.append(host);sh.querySelector('[aria-pressed=true]')?.focus();
   }
   function nativeInboxLinks(side){return [...side.querySelectorAll('a[href]')].filter(a=>!a.closest('[data-cg-inbox-archive]')).map(link=>({link,id:inboxId(link)})).filter(x=>x.id);}
-  function inboxOwn(el){return !!el.closest('[data-cg-inbox-toolbar],[data-cg-inbox-archive]');}
-  function isLoadMore(el){
-    return [el.getAttribute('aria-label'),el.getAttribute('title'),el.textContent].some(t=>/^(показать (?:ещ[её]|больше)(?: чатов)?|загрузить (?:ещ[её]|больше)(?: чатов)?|show more(?: chats)?|load more(?: chats)?|view more)$/iu.test((t||'').trim()));
-  }
-  const INBOX_CONTROLS='button,[role="button"],a[href],input,select,textarea,[role="link"],[role="menuitem"]';
-  const INBOX_BOUNDARY='h1,h2,h3,h4,h5,h6,[role="heading"],nav,header,footer,form,aside,main,[role="navigation"],[role="list"],ul,ol';
-  function inboxLoadGroup(el){
-    if(el.matches(INBOX_CONTROLS))return isLoadMore(el);
-    if(el.querySelector(INBOX_BOUNDARY))return false;
-    const controls=[...el.querySelectorAll(INBOX_CONTROLS)].filter(c=>!inboxOwn(c));
-    return controls.length===1&&isLoadMore(controls[0]);
-  }
-  function inboxRowControl(el){
-    if(inboxMenuControl(el))return true;
-    if(!el.matches('button,[role="button"]')||isLoadMore(el))return false;
-    const label=[el.getAttribute('aria-label'),el.getAttribute('title'),el.getAttribute('data-testid')].filter(Boolean).join(' ');
-    if(/(?:history[-_ ]?item|chat[-_ ]?item|conversation[-_ ]?item).*?(?:menu|options|more|actions)|(?:меню|действия)\s+(?:для\s+)?(?:чата|беседы)/iu.test(label))return true;
-    return !label&&/^(?:…|⋯|\.\.\.)?$/.test(el.textContent.trim())&&!!el.querySelector('svg');
-  }
-  function inboxControlInRow(control,container){
-    for(let p=control.parentElement;p&&p!==container.parentElement;p=p.parentElement){
-      const links=nativeInboxLinks(p);
-      if(links.length>1)return false;
-      if(links.length===1)return p!==container||!p.matches(INBOX_BOUNDARY);
-    }
-    return false;
-  }
-  function inboxGroupSlots(container){
-    const slots=new Map();let other=0;
-    for(const slot of container.children){
-      if(inboxOwn(slot)||slot.hasAttribute('data-cg-inbox-check')||inboxLoadGroup(slot))continue;
-      const self=inboxId(slot),links=self?[{link:slot,id:self}]:nativeInboxLinks(slot);
-      if(links.length!==1||slot.matches(INBOX_BOUNDARY)||slot.querySelector(INBOX_BOUNDARY+',input,select,textarea')||[...slot.querySelectorAll('a[href]')].some(a=>!inboxId(a))){other++;continue;}
-      slots.set(links[0].link,slot);
-    }
-    return {slots,complete:slots.size>=2&&other===0};
-  }
-  function safeViewport(side,container){
-    const historyNav=container===side&&side.matches('nav[aria-label="Chat history" i],nav[aria-label="История чатов" i]');
-    if(!container.parentElement||(!historyNav&&(container===side||!side.contains(container.parentElement))))return false;
-    for(const a of container.querySelectorAll('a[href]'))if(!inboxOwn(a)&&!inboxId(a)&&!isLoadMore(a))return false;
-    if(inboxGroupSlots(container).complete)return true;
-    for(const b of container.querySelectorAll(INBOX_CONTROLS)){
-      if(inboxOwn(b)||b.closest('a[href]')||b.hasAttribute('data-cg-inbox-check')||isLoadMore(b))continue;
-      if(b.matches('button,[role="button"]')&&nativeInboxLinks(b).length===1)continue;
-      if(inboxRowControl(b)&&inboxControlInRow(b,container))continue;
-      return false;
-    }
-    return true;
-  }
-  function inboxContainer(side,links){
-    if(!links.length){const prior=inboxBars.get(side)?.container;return prior?.isConnected?prior:side;}
-    let parent=links[0].link.parentElement;
-    while(parent&&parent!==side&&!links.every(x=>parent.contains(x.link)))parent=parent.parentElement;
-    if(!parent||!side.contains(parent))return side;
-    // Include a native pagination sibling, but never expand to unrelated sidebar controls.
-    if(links.length===1){const link=links[0].link,slot=inboxRowWrapper(link,inboxRows.get(link),side,side)||link;parent=slot.parentElement&&side.contains(slot.parentElement)?slot.parentElement:parent;}
-    for(let p=parent.parentElement;p&&p!==side&&side.contains(p);p=p.parentElement){
-      if(!safeViewport(side,p))break;
-      const siblings=[...p.children].filter(el=>el!==parent&&!inboxOwn(el));
-      if(siblings.length&&!siblings.every(inboxLoadGroup))break;
-      parent=p;
-    }
-    return parent;
-  }
   function inboxStyleValue(el,key,value){if(el.style.getPropertyValue(key)!==value)el.style.setProperty(key,value);}
-  function clearInboxViewport(el){if(!el)return;el.removeAttribute('data-cg-inbox-viewport');el.removeAttribute('data-cg-inbox-viewport-hidden');el.style.removeProperty('--cg-inbox-active-max');}
-  function removeInboxBar(bar){bar.stopDrag?.();clearInboxViewport(bar.viewport);bar.el.remove();bar.archive.remove();}
-  function splitRatio(){const n=Number(gmRead(INBOX_SPLIT,.6));return Number.isFinite(n)?Math.min(.85,Math.max(.15,n)):.6;}
-
   // Native archive: user-initiated only. No visit tracking, polling or observers.
   const NATIVE_ARCHIVE_LOCK='cg-chatgpt-native-archive-v1';
   const NATIVE_ARCHIVE_ICON='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 4h16v5H4zM6 9v11h12V9M10 13h4"/></svg>';
@@ -1488,193 +1441,130 @@ const factories={
     try{seed();render();d.showModal();if(scope==='all'||scope==='active')loadRemote();}catch(e){dispose();inboxError='Не удалось открыть окно архивации: '+String(e?.message||e);renderInbox();}
   }
 
-  function inboxBar(side,container){
-    let bar=inboxBars.get(side);
-    if(!bar){
-      const el=document.createElement('div');el.setAttribute('data-cg-inbox-toolbar','');
-      const archive=document.createElement('section');archive.setAttribute('data-cg-inbox-archive','');
-      const makeHeader=key=>{const b=document.createElement('button');b.type='button';b.setAttribute('data-cg-inbox-section',key);b.innerHTML='<svg aria-hidden="true" viewBox="0 0 16 16"><path d="m4 6 4 4 4-4"/></svg><span></span>';b.onclick=()=>{const v=archiveSections();if(gmWrite(INBOX_SECTIONS,{...v,[key]:!v[key]}))renderInbox();};return b;};
-      const active=makeHeader('active'),processed=makeHeader('processed'),summary=document.createElement('span'),list=document.createElement('div'),split=document.createElement('div');
-      active.title='Количество загруженных активных чатов';summary.setAttribute('data-cg-inbox-summary','');summary.setAttribute('role','status');list.setAttribute('data-cg-inbox-archive-list','');
-      split.setAttribute('data-cg-inbox-split','');split.setAttribute('role','separator');split.setAttribute('aria-orientation','horizontal');split.setAttribute('aria-label','Высота списка активных чатов');split.setAttribute('aria-valuemin','15');split.setAttribute('aria-valuemax','85');split.title='Перетащи вверх или вниз';split.tabIndex=0;
-      const archiveHead=document.createElement('div');archiveHead.style.cssText='display:flex;align-items:center;gap:4px';processed.style.minWidth='0';const makeBulk=scope=>{const b=archiveSmallButton('Массовая архивация',()=>openNativeArchive(null,scope));b.style.cssText='flex:none;height:28px;padding:3px 6px;border:1px solid var(--border-medium,#888);border-radius:6px;background:transparent;color:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:3px;font:inherit;font-size:12px;';b.querySelector('svg').style.cssText='width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.75';b.append(document.createTextNode('Архив'));return b;};archiveHead.append(processed,makeBulk('done'));const activeHead=document.createElement('div');activeHead.style.cssText='display:flex;align-items:center;gap:4px';active.style.minWidth='0';activeHead.append(active,makeBulk('active'));el.append(activeHead,summary);archive.append(split,archiveHead,list);bar={el,archive,active,processed,summary,list,split,signature:'',side,viewport:null,container:null,drag:null,ratio:null,available:200};inboxBars.set(side,bar);
-      const move=e=>{if(bar.drag?.id!==e.pointerId)return;bar.ratio=Math.max(.15,Math.min(.85,bar.drag.ratio+(e.clientY-bar.drag.y)/bar.drag.available));layoutInbox(bar,archiveSections());e.preventDefault();};
-      const stop=()=>{document.removeEventListener('pointermove',move,true);document.removeEventListener('pointerup',end,true);document.removeEventListener('pointercancel',end,true);bar.drag=null;bar.ratio=null;};
-      const end=e=>{if(bar.drag?.id!==e.pointerId)return;if(bar.ratio!==null)gmWrite(INBOX_SPLIT,bar.ratio);stop();renderInbox();};
-      bar.stopDrag=stop;
-      split.addEventListener('pointerdown',e=>{if(e.button!==0||bar.split.getAttribute('aria-disabled')==='true'||bar.drag)return;const available=Math.max(80,bar.available);bar.drag={id:e.pointerId,y:e.clientY,available,ratio:bar.viewport?Math.min(.85,Math.max(.15,bar.viewport.clientHeight/available)):splitRatio()};document.addEventListener('pointermove',move,true);document.addEventListener('pointerup',end,true);document.addEventListener('pointercancel',end,true);e.preventDefault();});
-      split.addEventListener('keydown',e=>{if(bar.split.getAttribute('aria-disabled')==='true'||!['ArrowUp','ArrowDown'].includes(e.key))return;e.preventDefault();gmWrite(INBOX_SPLIT,Math.max(.15,Math.min(.85,splitRatio()+(e.key==='ArrowDown'?.05:-.05))));renderInbox();});
+  // Native sidebar owns row visibility, grouping, scrolling and pagination.
+  let quickArchivePending=null,quickArchiveWorkspace=null;
+  const quickArchiveVerified=new Set(),quickArchiveSelected=new Set();
+  function syncQuickArchiveWorkspace(){
+    const scope=archiveWorkspace();
+    if(quickArchiveWorkspace!==scope){quickArchiveWorkspace=scope;quickArchiveSelected.clear();quickArchiveVerified.clear();}
+    return scope;
+  }
+  function toggleQuickArchive(id){
+    syncQuickArchiveWorkspace();
+    if(!validInboxId(id)||quickArchivePending!==null||quickArchiveVerified.has(id))return false;
+    if(quickArchiveSelected.has(id))quickArchiveSelected.delete(id);
+    else{if(chatBusy(id))return false;quickArchiveSelected.add(id);}
+    renderInbox();return true;
+  }
+  function showArchiveNotice(message,refresh=false){
+    let box=document.getElementById('cg-tab-native-archive-notice');
+    if(!box){
+      box=document.createElement('div');box.id='cg-tab-native-archive-notice';box.setAttribute('role','status');box.setAttribute('aria-live','polite');
+      const label=document.createElement('span'),update=document.createElement('button'),close=document.createElement('button');
+      update.type='button';update.textContent='Обновить страницу';update.title='Обновить список; несохранённый черновик может потеряться';update.onclick=e=>{if(e.isTrusted&&confirm('Обновить страницу? Несохранённый черновик может потеряться.'))location.reload();};
+      close.type='button';close.textContent='×';close.setAttribute('aria-label','Закрыть уведомление');close.onclick=()=>box.remove();box.append(label,update,close);(document.body||root).append(box);
     }
-    const viewport=safeViewport(side,container)?container:null;
-    if(bar.viewport!==viewport){clearInboxViewport(bar.viewport);bar.viewport=viewport;}
-    bar.container=container;
-    if(viewport){
-      if(bar.el.nextElementSibling!==viewport)viewport.before(bar.el);
-      if(viewport.nextElementSibling!==bar.archive)viewport.after(bar.archive);
-      inboxAttr(viewport,'data-cg-inbox-viewport','');
-    }else{
-      // Do not constrain the entire native navigation if its structure has no safe chat-only container.
-      const direct=[...container.children].filter(el=>!inboxOwn(el)&&(inboxId(el)||nativeInboxLinks(el).length));
-      if(direct.length){
-        const first=direct[0];let last=direct.at(-1),next=last.nextElementSibling;
-        while(next&&(inboxOwn(next)||inboxLoadGroup(next))){if(!inboxOwn(next))last=next;next=next.nextElementSibling;}
-        const firstCheck=inboxRows.get(first)?.check,anchor=firstCheck?.parentElement===container?firstCheck:first;
-        if(bar.el.nextElementSibling!==anchor)anchor.before(bar.el);
-        if(last.nextElementSibling!==bar.archive)last.after(bar.archive);
-      }else{
-        if(bar.el.parentElement!==container)container.prepend(bar.el);
-        if(bar.archive.parentElement!==container)container.append(bar.archive);
-      }
+    inboxText(box.firstElementChild,message);box.children[1].hidden=!refresh;
+  }
+  async function quickArchiveSelectedChats(){
+    const scope=syncQuickArchiveWorkspace();
+    if(quickArchivePending!==null||!quickArchiveSelected.size)return false;
+    const ids=[...quickArchiveSelected].filter(id=>validInboxId(id)&&!quickArchiveVerified.has(id));
+    if(!ids.length)return false;
+    quickArchivePending=ids;renderInbox();showArchiveNotice('Архивируем выбранные: 0/'+ids.length+'…');
+    try{
+      const results=await archiveExclusive(async()=>{
+        if(archiveWorkspace()!==scope)throw Error('Рабочее пространство изменилось');
+        const api=await archiveApi();
+        return archiveRunCore(ids,api,archiveBusy,x=>markNativeArchived(x,true),
+          ()=>archiveWorkspace()!==scope,(_,n)=>showArchiveNotice('Архивируем выбранные: '+n+'/'+ids.length+'…'));
+      });
+      const done=results.filter(r=>r.status==='ok'||r.status==='already');
+      if(syncQuickArchiveWorkspace()===scope)for(const r of done){quickArchiveSelected.delete(r.id);quickArchiveVerified.add(r.id);}
+      const issues=results.filter(r=>r.status!=='ok'&&r.status!=='already');
+      const reasons=[...new Set(issues.map(r=>safeArchiveDiagnostic(r.reason||r.status)))];
+      const message='Архивировано: '+results.filter(r=>r.status==='ok').length+'; уже в архиве: '+results.filter(r=>r.status==='already').length+'; не завершено: '+(ids.length-done.length)+'.'+(reasons.length?' '+reasons.join('; ').slice(0,240)+'.':'')+(done.some(r=>r.local===false)?' Часть локальных отметок не сохранена.':'')+(done.length?' Если строки остались, обнови страницу один раз.':'');
+      showArchiveNotice(message,done.length>0);if(done.length)renderTasks(true);
+      return done.length===ids.length;
+    }catch(e){showArchiveNotice('Архивация не подтверждена: '+safeArchiveDiagnostic(e?.message||e));return false;}
+    finally{quickArchivePending=null;renderInbox();}
+  }
+  function updateNativeArchiveToolbar(bar){
+    const count=quickArchiveSelected.size,pending=quickArchivePending!==null;
+    inboxText(bar.quick,pending?'Архивация…':'В архив ('+count+')');
+    if(bar.quick.disabled!==(pending||!count))bar.quick.disabled=pending||!count;
+    if(bar.bulk.disabled!==pending)bar.bulk.disabled=pending;
+  }
+  function removeNativeHeader(bar){
+    if(bar.node?.nodeValue===bar.replacement)bar.node.nodeValue=bar.original;
+    bar.toolbar?.remove();
+  }
+  function nativeRecentHeader(side){
+    const walker=document.createTreeWalker(side,NodeFilter.SHOW_TEXT),matches=[];
+    let n;
+    while((n=walker.nextNode())){
+      const value=n.nodeValue.trim(),parent=n.parentElement;
+      if(!/^(?:Недавние|Recent|Recents|Recent chats)$/i.test(value)||!parent||parent.closest('a,[data-cg-inbox-native-toolbar],[data-cg-inbox-check],[data-cg-inbox-status],[role="group"].sidebar-item'))continue;
+      const heading=parent.closest('h1,h2,h3,h4,[role="heading"]');
+      const control=parent.closest('button,[role="button"]');
+      const anchor=control||heading||parent;
+      if(anchor===side||!side.contains(anchor)||anchor.closest('a')||nativeInboxLinks(anchor).length)continue;
+      matches.push({node:n,anchor,semantic:!!(heading||control)});
     }
-    return bar;
+    const semantic=matches.filter(x=>x.semantic),eligible=semantic.length?semantic:matches;
+    return eligible.length===1?eligible[0]:null;
   }
-  function inboxCaps(available,ratio,aNeed,bNeed,activeOpen,processedOpen,hasActive){
-    let aMax=activeOpen?(processedOpen?available*ratio:available):0;
-    if(hasActive)aMax=Math.min(aMax,aNeed);
-    const bMax=processedOpen?Math.min(bNeed,Math.max(32,available-aMax)):0;
-    return {aMax,bMax};
-  }
-  function layoutInbox(bar,sections){
-    const active=bar.viewport,ratio=bar.ratio??splitRatio();
-    const outer=bar.side.closest('#stage-sidebar,#stage-slideover-sidebar,[data-testid="sidebar"]')||bar.side.parentElement||bar.side;
-    const available=Math.max(80,Math.min(innerHeight,outer.getBoundingClientRect().bottom||innerHeight)-bar.el.getBoundingClientRect().top-bar.el.offsetHeight-bar.processed.offsetHeight-16);
-    bar.available=available;
-    if(bar.split.hidden)bar.split.hidden=false;
-    const adjustable=sections.active&&sections.processed;
-    inboxAttr(bar.split,'aria-disabled',String(!adjustable));
-    inboxAttr(bar.split,'title',!adjustable?'Раскрой обе области для изменения высоты':active?'Перетащи вверх или вниз':'Активный список не распознан: регулируется только «Отработано»');
-    bar.layoutReason=active?'native-viewport':'archive-only: unsafe active viewport';
-    inboxAttr(bar.split,'aria-valuenow',String(Math.round(ratio*100)));
-    if(active)inboxAttr(active,'data-cg-inbox-viewport-hidden',String(!sections.active&&!active.querySelector('h1,h2,h3,[role="heading"]')));
-    const aNeed=sections.active&&active?active.scrollHeight:0,bNeed=sections.processed?bar.list.scrollHeight:0;
-    const {aMax,bMax}=inboxCaps(available,ratio,aNeed,bNeed,sections.active,sections.processed,!!active);
-    if(active)inboxStyleValue(active,'--cg-inbox-active-max',!sections.active&&active.querySelector('h1,h2,h3,[role="heading"]')?'none':Math.max(32,Math.floor(aMax))+'px');
-    inboxStyleValue(bar.archive,'--cg-inbox-archive-max',Math.max(32,Math.floor(bMax))+'px');
-  }
-  function renderArchive(bar,records,expanded){
-    const sig=JSON.stringify(records.map(r=>[r.id,r.title,r.url,r.status,chatBusy(r.id)]));
-    if(bar.signature!==sig){
-      bar.signature=sig;const children=[];
-      for(const r of records){const row=document.createElement('div');row.setAttribute('data-cg-inbox-archive-row',r.id);const check=document.createElement('button');check.type='button';check.setAttribute('role','checkbox');check.setAttribute('aria-checked','true');check.setAttribute('data-cg-inbox-archive-check',r.id);check.title='Вернуть в активные чаты';check.setAttribute('aria-label',check.title+': '+r.title);check.disabled=chatBusy(r.id);check.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="m7 12 3 3 7-7"/></svg>';check.onclick=()=>setInboxDone(r.id,false);const a=document.createElement('a');a.href=r.url;a.textContent=r.title;a.title=r.title;const b=document.createElement('button');b.type='button';updateStatusButton(b,r.id);b.onclick=()=>openStatusPicker(r.id);const archiveButton=archiveSmallButton('Архивировать чат: '+r.title,()=>openNativeArchive(r.id));archiveButton.disabled=chatBusy(r.id);row.append(check,a,b,archiveButton);children.push(row);}
-      if(!children.length){const empty=document.createElement('div');empty.setAttribute('data-cg-inbox-empty','');empty.textContent='Нет отработанных чатов';children.push(empty);}bar.list.replaceChildren(...children);
-    }
-    if(bar.list.hidden===expanded)bar.list.hidden=!expanded;
-  }
-  // A row wrapper may also contain its native contextual menu. Do not hide a
-  // container that includes another chat, a section heading or unrelated controls.
-  function inboxMenuControl(el){
-    if(!el.matches('button,[role="button"]'))return false;
-    if(el.getAttribute('aria-haspopup')==='menu')return true;
-    const labels=[el.getAttribute('aria-label'),el.getAttribute('title'),el.getAttribute('data-testid')].filter(Boolean);
-    return labels.some(label=>/^(?:(?:open|show)[\s_-]+)?(?:(?:chat|conversation)[\s_-]+)?(?:menu|options|more(?:[\s_-]+actions)?|actions)(?:$|[\s_-])|^(?:меню|открыть\s+меню|дополнительн[а-яё]*\s+действи|другие\s+действия)/iu.test(label.trim()));
-  }
-  function inboxMenuSibling(el){
-    if(inboxMenuControl(el))return true;
-    if(!el.matches('div,span'))return false;
-    const controls=[...el.querySelectorAll('button,[role="button"],a,input,select,textarea,[role="link"]')];
-    return controls.length===1&&inboxMenuControl(controls[0])&&/^(?:…|⋯|\.\.\.)?$/.test(el.textContent.trim());
-  }
-  // Ascend through nested, exclusively owned row wrappers, not unrelated groups.
-  function inboxRowWrapper(link,entry,side,container){
-    const owned=node=>{
-      if(node===link||node===entry?.check||node===entry?.badge)return true;
-      if(node.nodeType===3)return !node.textContent.trim()||/^(?:…|⋯|\.\.\.)$/.test(node.textContent.trim());
-      if(node.nodeType!==1)return true;
-      if(inboxOwn(node)||node.matches(INBOX_BOUNDARY)||isLoadMore(node))return false;
-      if(node.matches(INBOX_CONTROLS))return inboxRowControl(node);
-      if(node.matches('svg,[aria-hidden="true"],.sr-only,.visually-hidden,[hidden]')&&!node.querySelector(INBOX_CONTROLS))return true;
-      // Row internals may be arbitrary noninteractive wrappers (e.g. article, span, tooltip div).
-      return !node.querySelector(INBOX_BOUNDARY)&&[...node.childNodes].every(owned);
-    };
-    let slot=null;
-    for(let p=link.parentElement;p&&p!==side&&p!==container;p=p.parentElement){
-      if(p.matches(INBOX_BOUNDARY)||p.matches('a,button,input,textarea,select')||nativeInboxLinks(p).length!==1)break;
-      if(![...p.childNodes].every(owned))break;
-      slot=p;
-    }
-    return slot;
-  }
-  function reconcileInboxAttrs(previous,next,attribute){
-    for(const el of previous)if(!next.has(el)){el.removeAttribute(attribute);previous.delete(el);}
-    for(const el of next){inboxAttr(el,attribute,'');previous.add(el);}
-  }
-  function alignInboxChecks(bar,links,measureOnly=false){
-    let sample=null;
-    for(const {link} of links){
-      const r=link.getBoundingClientRect();if(!r.height)continue;
-      if(!sample){const outer=bar.groupSlots?.get(link)?.getBoundingClientRect();sample={link,r:outer?.height?outer:r};}
-      if(measureOnly)continue;
-      const entry=inboxRows.get(link),p=entry?.check.offsetParent||link.parentElement;if(!entry||!p)continue;
-      const pr=p.getBoundingClientRect();
-      inboxStyleValue(entry.check,'--cg-check-top',(r.top-pr.top+p.scrollTop-p.clientTop+r.height/2)+'px');
-      inboxStyleValue(entry.check,'--cg-check-left',(r.left-pr.left+p.scrollLeft-p.clientLeft+4)+'px');
-    }
-    if(sample){
-      const {link,r}=sample;const text=[...link.querySelectorAll('span,div')].find(e=>e.textContent.trim()===link.textContent.trim()&&e.getClientRects().length)||link,cs=getComputedStyle(text);
-      const h=bar.side.querySelector('h2,h3,[role="heading"]'),hs=h?getComputedStyle(h):null;
-      const next=links.map(x=>(bar.groupSlots?.get(x.link)||x.link).getBoundingClientRect()).find(q=>q.height&&q.top>r.top&&q.top-r.top>=r.height-.5&&q.top-r.top<=r.height+16);
-      if(next)bar.rowGap=Math.max(0,next.top-r.top-r.height);else if(bar.groupSlots?.size)bar.rowGap=0;
-      for(const node of [bar.el,bar.archive]){
-        for(const [k,v] of [['font',cs.fontFamily],['font-size',cs.fontSize],['line-height',cs.lineHeight],['font-weight',cs.fontWeight],['heading-size',hs?.fontSize||cs.fontSize],['heading-weight',hs?.fontWeight||'600'],['row-height',Math.max(24,r.height)+'px'],['row-gap',(bar.rowGap||0)+'px']])inboxStyleValue(node,'--cg-inbox-'+k,v);
-      }
-    }
+  function decorateNativeHeader(side){
+    const prior=inboxBars.get(side);
+    if(prior&&prior.node.isConnected&&side.contains(prior.node)&&prior.node.nodeValue===prior.replacement&&prior.toolbar.isConnected){updateNativeArchiveToolbar(prior);return;}
+    if(prior){removeNativeHeader(prior);inboxBars.delete(side);}
+    const candidate=nativeRecentHeader(side);if(!candidate)return;
+    const {node,anchor}=candidate,original=node.nodeValue,replacement=original.replace(original.trim(),'Что делаем');
+    const toolbar=document.createElement('span');toolbar.setAttribute('data-cg-inbox-native-toolbar','');
+    const button=archiveSmallButton('Массовая архивация',()=>openNativeArchive(null,'done'));button.append(document.createTextNode('Архив'));const quick=document.createElement('button');quick.type='button';quick.title='Архивировать отмеченные чаты без дополнительного диалога';quick.onclick=e=>{if(e.isTrusted)void quickArchiveSelectedChats();};toolbar.append(button,quick);
+    node.nodeValue=replacement;anchor.after(toolbar);
+    const bar={node,original,replacement,toolbar,bulk:button,quick};inboxBars.set(side,bar);updateNativeArchiveToolbar(bar);
   }
   function inboxLayoutReport(){
-    const geom=el=>{const r=el.getBoundingClientRect(),c=getComputedStyle(el);return {tag:el.localName,children:el.childElementCount,display:c.display,position:c.position,height:Math.round(r.height*10)/10,top:Math.round(r.top*10)/10,scrollHeight:el.scrollHeight,clientHeight:el.clientHeight,gridRows:c.gridTemplateRows==='none'?0:c.gridTemplateRows.split(/\s+/).length,translated:c.transform!=='none'||!!(c.translate&&c.translate!=='none'),slotHidden:el.hasAttribute('data-cg-inbox-wrapper-hidden'),viewport:el.hasAttribute('data-cg-inbox-viewport')};};
-    return [...inboxBars.values()].slice(0,4).map(bar=>({mode:bar.layoutReason||'unknown',directSlots:bar.groupSlots?.size||0,completeGroup:!!bar.groupComplete,available:bar.available,ratio:bar.ratio??splitRatio(),splitVisible:!bar.split.hidden,splitDisabled:bar.split.getAttribute('aria-disabled')==='true',container:geom(bar.container||bar.side),archive:geom(bar.list),rows:nativeInboxLinks(bar.side).slice(0,80).map(({link,id})=>{const ancestors=[];for(let p=link;p&&p!==bar.side&&ancestors.length<14;p=p.parentElement)ancestors.push(geom(p));return {processed:!!inboxRecord(id),ancestors};})}));
+    return {mode:'native-sidebar',headers:inboxBars.size,rows:inboxRows.size,legacyMarks:knownArchiveIds().length,pending:quickArchivePending!==null,verified:quickArchiveVerified.size,selected:quickArchiveSelected.size};
   }
   function renderInbox(){try{if(inboxError.startsWith('Инбокс: '))inboxError='';renderInboxImpl();}catch(e){inboxError='Инбокс: '+String(e?.message||e);try{clearInbox();}catch(_){} }}
   function renderInboxImpl(){
-    if(gmRead(INBOX_ENABLED,true)===false){clearInbox();return;}
+    clearLegacySidebar();
+    syncQuickArchiveWorkspace();
+    if(gmRead(INBOX_ENABLED,true)===false){quickArchiveSelected.clear();clearInbox();return;}
     const allSides=[...document.querySelectorAll(INBOX_ROOTS)];
-    const sides=allSides.filter(side=>nativeInboxLinks(side).length||inboxBars.has(side)||side.matches('nav[aria-label="Chat history" i],nav[aria-label="История чатов" i]'));
-    const archivedIds=knownArchiveIds();if(!sides.length&&archivedIds.length&&allSides.length)sides.push(allSides[0]);
-    const roots=sides.filter(side=>!sides.some(other=>other!==side&&side.contains(other)));
-    const found=new Set(),wrappers=new Set(),checkParents=new Set(),compactRows=new Set(),compactGroups=new Set(),sections=archiveSections(),layouts=[];
-    for(const [side,bar] of inboxBars)if(!roots.includes(side)){removeInboxBar(bar);inboxBars.delete(side);}
-    if(roots.length)inboxStyle();
-    for(const side of roots){
-      const links=nativeInboxLinks(side),ids=new Set(links.map(x=>x.id)),records=new Map(),archives=new Map();
-      for(const id of archivedIds){const r=inboxRecord(id);if(r)archives.set(id,{id,...chatMeta(id),at:r.at||0,status:inboxStatus(id)});}
-      for(const {link,id} of links){const r=inboxRecord(id),nativeArchived=nativeArchiveMarker(id);records.set(id,!!r||nativeArchived);if(r&&!nativeArchived){const meta=chatMeta(id,{title:link.textContent.trim(),url:link.href});archives.set(id,{id,...meta,at:r.at||0,status:inboxStatus(id)});if(r.title!==meta.title||r.url!==meta.url)gmWrite(INBOX_PREFIX+id,{...r,...meta});}}
-      const container=inboxContainer(side,links),bar=inboxBar(side,container),slots=new Map();
-      const recognized=inboxGroupSlots(container);bar.groupSlots=recognized.slots.size>=2?recognized.slots:new Map();bar.groupComplete=recognized.complete;
-      if(!bar.measured){alignInboxChecks(bar,links,true);bar.measured=links.some(x=>x.link.getBoundingClientRect().height>0);}
-      inboxText(bar.active.querySelector('span'),'Активные чаты '+[...ids].filter(id=>!records.get(id)).length);inboxAttr(bar.active,'aria-expanded',String(sections.active));
-      inboxText(bar.processed.querySelector('span'),'Отработано '+archives.size);inboxAttr(bar.processed,'aria-expanded',String(sections.processed));
-      inboxText(bar.summary,inboxError||'');
-      for(const {link,id} of links){
-        found.add(link);let entry=inboxRows.get(link);
+    const roots=allSides.filter(side=>!allSides.some(other=>other!==side&&side.contains(other)));
+    // Select outermost matching root to retain the native headings.
+    const outer=allSides.filter(side=>!allSides.some(other=>other!==side&&other.contains(side)));
+    const sides=outer.length?outer:roots,found=new Set(),ids=new Set();
+    for(const [side,bar] of inboxBars)if(!sides.includes(side)){removeNativeHeader(bar);inboxBars.delete(side);}
+    if(sides.length)inboxStyle();
+    for(const side of sides){
+      decorateNativeHeader(side);
+      for(const {link,id} of nativeInboxLinks(side)){
+        found.add(link);ids.add(id);let entry=inboxRows.get(link);
         if(!entry){
-          const check=document.createElement('button');check.type='button';check.setAttribute('data-cg-inbox-check','');check.setAttribute('role','checkbox');check.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="m7 12 3 3 7-7"/></svg>';
-          check.onclick=e=>{e.preventDefault();e.stopPropagation();const cid=check.getAttribute('data-cg-inbox-id');if(validInboxId(cid))setInboxDone(cid,!inboxRecord(cid),{title:link.textContent.trim(),url:link.href});};entry={check,badge:null};inboxRows.set(link,entry);
+          const check=document.createElement('button');check.type='button';check.setAttribute('data-cg-inbox-check','');check.setAttribute('role','checkbox');
+          check.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="m7 12 3 3 7-7"/></svg>';
+          check.onclick=e=>{e.preventDefault();e.stopPropagation();if(!e.isTrusted)return;const cid=inboxId(link);if(cid&&link.isConnected)toggleQuickArchive(cid);};
+          entry={check,badge:null};inboxRows.set(link,entry);
         }
-        if(entry.check.nextElementSibling!==link)link.before(entry.check);
-        const done=records.get(id),hide=done||!sections.active;
-        inboxAttr(link,'data-cg-inbox-row','');inboxAttr(link,'data-cg-inbox-processed',String(done));inboxAttr(link,'data-cg-inbox-hidden',String(hide));
-        inboxAttr(entry.check,'data-cg-inbox-id',id);inboxAttr(entry.check,'data-cg-inbox-hidden',String(hide));inboxAttr(entry.check,'aria-checked',String(done));inboxAttr(entry.check,'title','Отметить чат отработанным');inboxAttr(entry.check,'aria-label','Отметить чат отработанным: '+link.textContent.trim().slice(0,180));{const busy=chatBusy(id);if(entry.check.disabled!==busy)entry.check.disabled=busy;}
-        const cp=link.parentElement;if(cp&&(inboxCheckParents.has(cp)||getComputedStyle(cp).position==='static'))checkParents.add(cp);
-        const slot=bar.groupSlots.get(link)||inboxRowWrapper(link,entry,side,container)||link;if(slot){if(hide)wrappers.add(slot);const parent=slot.parentElement;if(parent){if(!slots.has(parent))slots.set(parent,new Set());slots.get(parent).add(slot);}}
+        inboxAttr(link,'data-cg-inbox-row','');
+        // Do not force geometry on native rows: add only to an existing horizontal flex container.
+        const parent=link.parentElement,cs=parent?getComputedStyle(parent):null;
+        const inline=!!cs&&/^(?:inline-)?flex$/.test(cs.display)&&/^row/.test(cs.flexDirection);
+        if(inline){if(entry.check.nextElementSibling!==link)link.before(entry.check);}
+        else if(entry.check.isConnected)entry.check.remove();
+        const archived=quickArchiveVerified.has(id),pending=quickArchivePending?.includes(id),selected=quickArchiveSelected.has(id);
+        const label=archived?'Архивирован — обнови список':pending?'Архивация…':selected?'Снять выбор для архивации':'Выбрать для архивации';
+        inboxAttr(entry.check,'aria-checked',String(archived||selected));inboxAttr(entry.check,'aria-label',label+': '+link.textContent.trim().slice(0,180));inboxAttr(entry.check,'title',label);
+        const disabled=archived||quickArchivePending!==null||(!selected&&chatBusy(id));if(entry.check.disabled!==disabled)entry.check.disabled=disabled;
         const st=inboxStatus(id);if(INBOX_STATUS_PATHS[st]){if(!entry.badge){entry.badge=document.createElement('span');entry.badge.setAttribute('data-cg-inbox-status','');entry.badge.setAttribute('role','img');}if(entry.badge.parentElement!==link)link.append(entry.badge);if(entry.badge.getAttribute('data-state')!==st){entry.badge.innerHTML=statusSvg(st);entry.badge.setAttribute('data-state',st);entry.badge.style.color=ICON_COLORS[st]||'';}inboxAttr(entry.badge,'aria-label',STATUS_LABELS[st]);inboxAttr(entry.badge,'title',STATUS_LABELS[st]);}else if(entry.badge){entry.badge.remove();entry.badge=null;}
       }
-      // Compact only a dedicated group of recognized slots. Leave other native controls in place.
-      for(const [parent,group] of slots){
-        if((parent===side&&bar.viewport!==parent)||![...parent.children].every(el=>group.has(el)||inboxLoadGroup(el)||inboxOwn(el)||el.hasAttribute('data-cg-inbox-check')))continue;
-        const style=getComputedStyle(parent);
-        if(inboxCompactGroups.has(parent)||style.display.includes('grid')||/^space-(?:between|around|evenly)$/.test(style.justifyContent)||!!parent.style.height||!!parent.style.minHeight||[...group].some(el=>{const c=getComputedStyle(el);return c.position==='absolute'||c.transform!=='none'||(c.translate&&c.translate!=='none');})){
-          compactGroups.add(parent);for(const el of group)compactRows.add(el);
-        }
-      }
-      renderArchive(bar,[...archives.values()].sort((a,b)=>b.at-a.at||a.title.localeCompare(b.title,'ru')),sections.processed);
-      layouts.push({bar,links});
     }
     for(const [link,entry] of inboxRows)if(!found.has(link))removeInboxRow(link,entry);
-    for(const parent of inboxWrappers)if(!wrappers.has(parent)){parent.removeAttribute('data-cg-inbox-wrapper-hidden');inboxWrappers.delete(parent);}
-    for(const parent of wrappers){inboxAttr(parent,'data-cg-inbox-wrapper-hidden','true');inboxWrappers.add(parent);}
-    reconcileInboxAttrs(inboxCheckParents,checkParents,'data-cg-inbox-check-parent');
-    reconcileInboxAttrs(inboxCompactRows,compactRows,'data-cg-inbox-compact-row');
-    reconcileInboxAttrs(inboxCompactGroups,compactGroups,'data-cg-inbox-compact-group');
-    for(const {bar,links} of layouts){layoutInbox(bar,sections);alignInboxChecks(bar,links);}
+    for(const id of quickArchiveVerified)if(!ids.has(id))quickArchiveVerified.delete(id);
   }
 
   function applyTaskSize(){
@@ -1907,7 +1797,7 @@ const factories={
       <label class="check"><input id="activeSound" type="checkbox">Звук и в активной вкладке</label>
       <p>Прослушивание работает по нажатию, даже если уведомления выключены. Громкость зависит также от микшера системы.</p><hr>
       <label class="check"><input id="blink" type="checkbox">Мигание заголовка вкладки</label><label for="intensity">Интенсивность уведомлений</label><select id="intensity"><option value="quiet">Без мигания · значок</option><option value="brief">Кратко · 6 секунд</option><option value="persistent">До просмотра</option></select><label for="titleMode">Подпись вкладки</label><select id="titleMode"><option value="name">Название · статус в значке</option><option value="both">Статус и название</option><option value="status">Только статус</option><option value="active">Название активной, статус фоновых</option></select><label class="check"><input id="allTabs" type="checkbox">Оповещать во всех вкладках ChatGPT</label>
-      <hr><div class="line"><button id="renameTab" type="button">Переименовать вкладку</button><button id="resetTitle" type="button">Сбросить имя</button></div><div class="line"><button id="manualAction" type="button" style="display:inline-flex;align-items:center;gap:6px"><span style="display:inline-flex;width:18px;height:18px">${BRAIN_SVG}</span><span id="manualActionLabel">Надо подумать</span></button></div><p id="tabInfo"></p><label class="check"><input id="inboxEnabled" type="checkbox">Инбокс в боковой панели</label><p>Отработанные чаты переносятся в нижнюю область списка только визуально. История ChatGPT не изменяется.</p>
+      <hr><div class="line"><button id="renameTab" type="button">Переименовать вкладку</button><button id="resetTitle" type="button">Сбросить имя</button></div><div class="line"><button id="manualAction" type="button" style="display:inline-flex;align-items:center;gap:6px"><span style="display:inline-flex;width:18px;height:18px">${BRAIN_SVG}</span><span id="manualActionLabel">Надо подумать</span></button></div><p id="tabInfo"></p><label class="check"><input id="inboxEnabled" type="checkbox">Инбокс в боковой панели</label><p>Чекбокс выбирает чат без сетевого запроса. Кнопка «В архив» архивирует выбранные чаты без дополнительного диалога. Старые локальные отметки доступны в диалоге «Архив». Закреплённые, проектные и выполняющиеся чаты защищены.</p>
       <p>Пурпурная отметка «Надо подумать» — ручная, доступна также при ожидании действия. Снимается вручную или при новой генерации; сама не запускает звук. Синяя точка — непрочитанный ответ; после просмотра значок приглушается. Красное ожидание можно снять через «Изменить статус» → «Прочитано» без нового сообщения. Ручной статус действует до новой генерации или сброса в автоматический. Другие вкладки не меняют свой цвет и не дублируют звук. Настройки сохраняются автоматически.</p><p id="message" role="status" aria-live="polite"></p></section></div>`;
     document.documentElement.append(settingsHost);
     const el=id=>sh.getElementById(id);
@@ -2143,7 +2033,10 @@ const factories={
     const priorAssistant = lastAssistant;
     lastUser = userKey; lastAssistant = assistantKey;
     previousStop = stop || null;
-    if (ignoredStop && stop === ignoredStop) { render(); return; }
+    // A reused composer Stop can belong to the new route. Current-turn evidence overrides the stale-node guard.
+    if (ignoredStop && stop === ignoredStop && !stream && !pair.inProgress && !(newUser && sendAt > 0 && now - sendAt < 15000)) {
+      source = 'ignored-previous-route-stop'; render(); return;
+    }
     ignoredStop = null;
     if (settleConversationLimit(stop,stream,now,newUser&&sendAt>0&&now-sendAt<15000)) {
       render(); refreshTabControls(); return;
@@ -2233,9 +2126,10 @@ const factories={
   function __statusDiagnostics() {
     const stop = stopButton(), assistant = currentPair().assistant;
     const controls = [...document.querySelectorAll(CONTROL)].filter(el => visible(el) && (el.closest(COMPOSER) || el.id === 'composer-submit-button' || isStop(el))).slice(-20).map(el => ({id: el.id || '', testid: el.getAttribute('data-testid') || '', label: el.getAttribute('aria-label') || '', title: el.getAttribute('title') || ''}));
-    return {version:VERSION, state, source, visualState:displayStatus(),manualStatus:manualStatus(currentChat()),conversationLengthLimit:conversationLimitNotice(),manualLock:{busy:chatBusy(currentChat()),pairInProgress:!!currentPair().inProgress,remoteRunning:remoteRunning(currentChat()),localRunning:state==='running'},inbox:{enabled:gmRead(INBOX_ENABLED,true)!==false,sections:archiveSections(),rows:inboxRows.size,error:inboxError,layout:inboxLayoutReport()}, scans:scanCount, stop:!!stop, stream:!!streaming(assistant), newTurnFallback:fallbackRunning, iconLinks:document.head.querySelectorAll(ICON).length, ownIcon:!!ownedIcon?.isConnected, iconBlocked, titlePrefix:document.title.match(prefix)?.[0]?.trim() || '', lastError, sound:prefs.sound, notificationSettings:prefs, remoteNoticeCount:remoteNotices.length, audioState:audio?.state || 'not-initialized', controls};
+    return {version:VERSION, state, source, visualState:displayStatus(),manualStatus:manualStatus(currentChat()),conversationLengthLimit:conversationLimitNotice(),manualLock:{busy:chatBusy(currentChat()),pairInProgress:!!currentPair().inProgress,remoteRunning:remoteRunning(currentChat()),localRunning:state==='running'},inbox:{enabled:gmRead(INBOX_ENABLED,true)!==false,rows:inboxRows.size,error:inboxError,layout:inboxLayoutReport()}, scans:scanCount, stop:!!stop, ignoredPreviousStop:!!ignoredStop&&stop===ignoredStop, stream:!!streaming(assistant), newTurnFallback:fallbackRunning, iconLinks:document.head.querySelectorAll(ICON).length, ownIcon:!!ownedIcon?.isConnected, iconBlocked, titlePrefix:document.title.match(prefix)?.[0]?.trim() || '', lastError, sound:prefs.sound, notificationSettings:prefs, remoteNoticeCount:remoteNotices.length, audioState:audio?.state || 'not-initialized', controls};
   }
   __moduleDiagnostics(__statusDiagnostics);
+  GM_registerMenuCommand('Архив чатов', () => openNativeArchive(null,'done'));
   GM_registerMenuCommand('Диагностика: скопировать состояние', () => {
     const data=JSON.stringify(__statusDiagnostics(),null,2);
     try { GM_setClipboard(data, 'text'); alert('Диагностика скопирована. Вставь её в чат.'); } catch (_) { alert(data); }

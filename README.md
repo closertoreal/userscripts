@@ -6,13 +6,11 @@
 
 Устанавливай только один вариант: общую сборку либо отдельные модули. Не удаляй старую установку перед обновлением: имя и namespace сохранены, чтобы не потерять данные.
 
-- [ChatGPT Tools](https://raw.githubusercontent.com/closertoreal/userscripts/main/chatgpt_tools.user.js) — сборка 0.10.0.
-- [Го](https://raw.githubusercontent.com/closertoreal/userscripts/main/chatgpt_go.user.js) — 1.8.0.
-- [Auto-next](https://raw.githubusercontent.com/closertoreal/userscripts/main/chatgpt_auto_next.user.js) — 1.4.0.
-- [Статус вкладки](https://raw.githubusercontent.com/closertoreal/userscripts/main/chatgpt_tab_status.user.js) — 1.2.15.
+- [ChatGPT Tools](https://raw.githubusercontent.com/closertoreal/userscripts/main/chatgpt_tools.user.js) — сборка 0.9.30 после слияния этого PR.
+- [Go / Next](https://raw.githubusercontent.com/closertoreal/userscripts/main/chatgpt_go.user.js) — 1.7.4.
+- [Auto-next](https://raw.githubusercontent.com/closertoreal/userscripts/main/chatgpt_auto_next.user.js) — 1.3.22.
+- [Статус вкладки](https://raw.githubusercontent.com/closertoreal/userscripts/main/chatgpt_tab_status.user.js) — 1.2.13.
 - [Место чтения и закладки](https://raw.githubusercontent.com/closertoreal/userscripts/main/chatgpt_reading_bookmarks.user.js) — отдельный скрипт 1.0.2, устанавливается также вместе с ChatGPT Tools (в сборку не входит).
-
-При раздельной установке обновляй «го» и Auto-next вместе: Auto-next 1.4.0 требует Go 1.8.0. Встроенные модули общей сборки синхронизированы.
 
 В Tampermonkey должна быть включена проверка обновлений. После установки обновления перезагрузи вкладки. Если установщик предлагает создать дубликат вместо обновления существующего скрипта, не подтверждай дубликат: проверь имя и namespace в настройках.
 
@@ -124,36 +122,27 @@ Candidate based on PR #16 head 02257b7329cf4db1b45dc89d964c24f7076a958b, separat
 
 Supersedes neutral candidate 0.9.25. On explicit conversation-length notice without active Stop/stream, persist per-chat awaiting (red) and release operational running state, publishing idle rather than done. Recognize exhausted existing chats. A previously processed chat or an existing manual choice on historical discovery is not overwritten. After automatic red, manual status/processed marks take priority and survive reload; no repeated remark on the same terminal event. Throttled probing uses existing scan; no extra timer. Existing archive/AutoNext factories unchanged. 23 isolated V8 assertions on exact settlement function with mocked records and notice, 2 full syntax parses, source hash checks and 4-file read-back. Real ChatGPT DOM/Tampermonkey and cross-tab behavior pending. Candidate remains on draft #17 above #16, no merge/deployment.
 
-## Unified Go command (Tools 0.9.27 / Go 1.7.5 / AutoNext 1.3.23)
+## Native sidebar simplification (Tools 0.9.29 / Status 1.2.16)
 
-Task GO-UNIFY-01. User requested: rephrase Go/Next to require final completion and checkpoints during execution, clarify where checkpoint policy belongs, consider one Go for both initial and resumed tasks, retain the AutoNext name but have it click Go. Decision: one Go, checkpoint timing stays in existing 2-orchestrator v0.2.1 (REC-01–04); button contains a compact fallback instruction. No orchestrator change required. Preserve both terminal markers, user drafts, attachment behavior, busy/send confirmation, manual priority, settings/storage, old userscript name/namespace and all unrelated modules. Mixed standalone versions fail closed: AutoNext requires `data-cg-go-protocol=unified-v1`; update both together. No extra observers, requests, or timers. Candidate stacked on PR #17 head d7f695bb98b28b56bc3ce3b53fd0ba66c295732c; #16/#17 and main unchanged.
+INBOX-SIMPLIFY/02 (16.12.2026). Actual DOM diagnostic: 22 rows, 9 hidden; 8/8 sampled hidden links and inner wrappers have zero height while their outer native row and wrapper still occupy 36 px. Remove local sidebar splitting, hidden-row layout, drag, and scroll constraints. Preserve native grouping, pagination and status icons. Exact native Recent heading is relabelled «Что делаем» if unambiguous; archive dialog also available via menu. Sidebar checkbox explicitly archives one chat immediately, without a confirmation dialog, through the unchanged protected archive core and server verification; no automatic archive on update, no forced refresh or fake row hiding. If native cache remains stale, show verified result and ask user to refresh manually. Old local done marks, storage keys, task panel and bulk confirmation remain. Only horizontal flex row containers receive the checkbox. PR #18 excluded; version 0.9.29 reserves distinct upgrade number. Do not merge before live acceptance. Verification: 18 static/isolated V8 assertions (including full parse of both scripts); real browser DOM, archive API and full regression not exercised. No CI result.
 
-Exact prompt:
+### 0.9.30 / Status 1.2.17 — INBOX-SIMPLIFY/05 (16.12.2026)
 
-```text
-го
+User live acceptance of 0.9.29: both duplicate sections and gaps gone, renamed heading and icons working, single archive and existing mass archive working. Single archive latency and stale native list make it unsuitable for marking multiple chats. Superseding change: checkbox is synchronous in-memory selection (no network); adjacent «В архив (N)» performs exactly the selected IDs through the unchanged protected archive core, no extra confirmation, with progress. On partial failure, only verified successful/already archived IDs leave selection; remaining IDs can be deselected or retried. Selection is local to the current page/workspace, no auto-archive on update. Existing «Архив» dialog remains intact. No automatic reload or synthetic hiding; after a batch the notice offers a single explicit refresh with draft warning if native list remains stale. Native server requests are still sequential and throttled by the existing core. 21 local static/isolated V8 assertions passed; real 0.9.30 browser acceptance pending. Previous candidate retained in commit history; PR #18 untouched.
 
-Выполни согласованную задачу до полного проверенного результата: начни её или продолжи с последней проверенной точки. Соблюдай согласованные границы и правила активного оркестратора, если он используется.
 
-В процессе сохраняй проверяемые чекпоинты в постоянном хранилище со ссылками на ТЗ и артефакты, затем сразу продолжай работу. Не повторяй выполненное.
+### 2026-12-17: reused Stop after navigation (candidate)
 
-Итоговый ответ отправь только после полного выполнения и проверки задачи. Если дальнейшее выполнение объективно невозможно, сохрани доступный прогресс и укажи причину, не объявляя задачу завершённой.
+Status 1.2.18 / Tools 0.9.31. Based on PR #19 head 6480a6cc64b4db4daadb934bd55e110ff77068d0. A current rail pair in progress, streaming marker or confirmed new user turn overrides the stale previous-route Stop node guard. Historical completed pairs still suppress the stale node. Added ignoredPreviousStop and explicit suppression source to diagnostics. Original reproduced with stop=true, pair.inProgress=true, idle; isolated scan tests in both variants confirm running, completion and one chime, plus stale-node suppression. Full JS parse and original SHA-256 verified; real ChatGPT DOM, audio and full regression not tested. No archive or other factory changes. Do not merge before live acceptance.
 
-Только после полного выполнения, проверки и выдачи результата последней отдельной строкой без оформления напиши:
-
-ЗАДАЧА ПОЛНОСТЬЮ ЗАВЕРШЕНА. РЕЗУЛЬТАТ ПОЛУЧЕН.
-
-Только если после всей независимой работы необходимо действие пользователя, укажи какое и почему, затем последней отдельной строкой без оформления напиши:
-
-ТРЕБУЕТСЯ ДЕЙСТВИЕ ПОЛЬЗОВАТЕЛЯ.
-
-Не изменяй маркеры, не используй их одновременно или при иных состояниях.
-```
-
-Verification: 29 targeted isolated V8 assertions (actual prompt/selector/editor/confirm path and structural invariants), 3/3 full V8 parse, 3/3 original SHA-256/blob/size checks, embedded Go/Auto parity (prior diagnostic adapter retained), unrelated factories unchanged, 5-file read-back. Existing terminal parser and pre-dispatch guards preserved. Baseline Go manifest FNV was 525c0ef3; measured UTF-16 FNV 4bf45a0f, SHA-256/blob/bytes matched. Recorded measured source_fnv in new manifest without modifying baseline history. Actual browser/Tampermonkey DOM, panel positioning, real attachment roundtrip, full state-machine regression and long-chain live acceptance not run. Next: test one button in a live chat, manual Go on armed AutoNext, one automated click, both terminal stops, and draft/attachment protection; merge only after predecessor acceptance and user approval. CP GO-UNIFY/01.
 
 ## Нативное упоминание 2-orchestrator
 
 Слева от поля «орк» добавляет упоминание в начало черновика без отправки. «го» в пустом редакторе вставляет упоминание и команду го, проверяет appMention и путь в модели ProseMirror перед отправкой. AutoNext использует ту же кнопку и протокол mention-v3. При несовместимой разметке проверь поле вручную. Отправка не гарантирует активацию на сервере. Правила продолжения и next_action находятся в 2-orchestrator 0.3.0. Пользовательская инструкция не требуется.
 
 Необязательно - Shift + клик по «го» в сохранённом чате задаёт привязку без отправки. Введи ID задачи и каноническую ссылку на журнал через пробел, например EXAMPLE https://app.notion.com/p/00000000000000000000000000000000. Пустой ввод снимает привязку. Данные видны сайту в localStorage и передаются в сообщении. Не вводи секреты. Без привязки используется назначение чата. Исторические описания предыдущих версий выше не являются текущими инструкциями.
+
+
+## Combined 0.10.0
+
+PR #18 integrates PR #19 (0.9.31 / Status 1.2.18) and native Go 1.8.0 / AutoNext 1.4.0. Live acceptance pending; user merges manually.
