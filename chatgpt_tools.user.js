@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         ChatGPT Tools
 // @namespace    local.chatgpt.tools
-// @version      0.9.26
+// @version      0.10.0
 // @description  Модульное управление ChatGPT; предварительная сборка, исходники закладок пока недоступны.
 // @match        https://*/*
 // @match        http://*/*
@@ -42,7 +42,7 @@
 (() => {
 'use strict';
 if (window.top!==window.self) return;
-const VERSION='0.9.26', MANIFEST=[{"id":"files","title":"Копирование и скачивание","icon":"⇩","version":"1.4.8","file":"chatgpt_file_actions_1.4.8.txt","gm":false,"marker":"[data-cg-file-actions-instance]","available":true,"scope":"chat","runAt":"document-start","name":"ChatGPT — действия с файлами","namespace":"local.chatgpt.fileactions","sha256":"b6b53dcf3cf251035fda3a8c2f76a218ad8b4bf730e9260e72f133fafdaff2a0","menuCalls":["File Actions 1.4.8 — диагностика"],"bytes":43376},{"id":"newchat","title":"Новый чат в новой вкладке","icon":"↗","version":"1.0.0","file":"chatgpt_new_chat_tab_1.0.0.txt","gm":false,"marker":"","available":true,"scope":"chat","runAt":"document-start","name":"ChatGPT - Новый чат в новой вкладке","namespace":"local.chatgpt.new-chat-tab","sha256":"8956841db8b4eeb77fd6974ee2166743d0f0c2134b03d17c8e634db4f35469d9","menuCalls":[],"bytes":2442},{"id":"status","title":"Статус ответа во вкладке","icon":"◉","version":"1.2.15","file":"chatgpt_tab_status.user.js","gm":true,"marker":"[data-cg-tab-status-installed]","available":true,"scope":"chat","runAt":"document-idle","name":"ChatGPT — статус ответа во вкладке","namespace":"local.chatgpt.tab-status","sha256":"36782c10cab2a6cae95cb77f696731607f6ebb446bbdcf7d7a9f397c3c41be8e","menuCalls":["Переименовать вкладку","Нужно действие / снять отметку","Настройки уведомлений: звук, мелодии, мигание","Вернуть кнопки уведомлений под заголовок","Звук: включить","Звук: выключить","Проверить звук (после клика в чате)","Проверить индикатор (8 секунд)","Диагностика: скопировать состояние"],"bytes":151661,"updatedAt":"2026-12-15","updatedVersion":"1.2.15"},{"id":"go","title":"Кнопки «го» и next","icon":"»","version":"1.7.4","file":"chatgpt_go.user.js","gm":false,"marker":"#tm-chatgpt-go-style,#tm-chatgpt-next-button","available":true,"scope":"chat","runAt":"document-idle","name":"ChatGPT: кнопки «го» и «next»","namespace":"https://chatgpt.com/","sha256":"e604df01200831b500c3dfb75072042fdc80e17bfd45a5bbaf468cf2555c5166","menuCalls":[],"bytes":19902,"updatedAt":"2026-12-12T18:17:51Z","updatedVersion":"1.7.4"},{"id":"auto","title":"Авто-next","icon":"↻","version":"1.3.22","file":"chatgpt_auto_next.user.js","gm":false,"marker":"[data-cg-auto-next-installed]","available":true,"scope":"chat","runAt":"document-idle","name":"ChatGPT — авто-next после ответа","namespace":"local.chatgpt.auto-next","sha256":"46dc5cdf2fc008fc3c5c07c19d167a9fe7114d6afbbc42be59dbd8b0113df494","menuCalls":["Авто-next: включить (1–20 повторов)","Авто-next: включить до результата","Авто-next: выключить","Авто-next: состояние","Авто-next: показать панель справа","Авто-next: вернуть панель под заголовок","Авто-next: снять разметку двух сообщений","Авто-next: скачать расширенную диагностику (JSON)","Авто-next: скопировать расширенную диагностику","Авто-next: скопировать диагностику"],"bytes":85391,"updatedAt":"2026-12-13T21:55:00Z","updatedVersion":"1.3.22"},{"id":"comments","title":"На будущее · комментарии","icon":"✎","version":"1.2.3","file":"chatgpt_comments_v123.txt","gm":true,"marker":"#gpt-threads-root","available":true,"scope":"chat","runAt":"document-idle","name":"ChatGPT · Комментарии к абзацам и ветки","namespace":"local.chatgpt.inline-threads","sha256":"11c6ccddcb4f11088d89c1bf53c21b32343abb1a7300f25f6a2014aa9926b809","menuCalls":["На будущее: открыть список","Комментарии: прежний интерфейс (перезагрузка)","На будущее: диагностика","На будущее: простой интерфейс (перезагрузка)","Комментарии: диагностика производительности","Комментарии: список и история","Комментарии: перенести в поле ввода","Комментарии: экспорт JSON","Исследование: открыть / закрыть панель"],"bytes":160141},{"id":"time","title":"Время сообщений","icon":"◷","version":"1.4.16","file":"chatgpt_message_timestamps_1.4.16.txt","gm":false,"marker":"#cgpt-clock-debug","available":true,"scope":"chat","runAt":"document-idle","name":"ChatGPT — время сообщений","namespace":"local.chatgpt.timestamps","sha256":"0ae18fc620417d4bd7dcfa31dd5adaf8c88962d6237163d9ae9165e4ffb4fa20","menuCalls":[],"bytes":54033},{"id":"html","title":"Сохранение внешнего HTML","icon":"▤","version":"1.4.0","file":"chatgpt_save_external_html_v1.4.0.txt","gm":true,"marker":"#tm-save-external-html-v1","available":true,"scope":"all-http","runAt":"document-idle","name":"ChatGPT — сохранить внешний HTML","namespace":"local.chatgpt.ntd","sha256":"85ef7a2da7c2633b24711636f2452e4cc3f1bdc91b4f9dc3f95b477b22b082c7","menuCalls":["HTML: сохранить открытый документ","HTML: последний отчёт","HTML: последняя сверка папки"],"bytes":42792},{"id":"bookmarks","title":"Место чтения и закладки","icon":"⚑","version":"1.0.2","file":null,"gm":true,"marker":"","available":false,"scope":"chat","runAt":"document-idle","reason":"Отдельный скрипт в GitHub: chatgpt_reading_bookmarks.user.js. Используется вместе со сборкой без миграции данных.","updatedAt":"2026-12-13T11:56:32Z","updatedVersion":"1.0.2"}];
+const VERSION='0.10.0', MANIFEST=[{"id":"files","title":"Копирование и скачивание","icon":"⇩","version":"1.4.8","file":"chatgpt_file_actions_1.4.8.txt","gm":false,"marker":"[data-cg-file-actions-instance]","available":true,"scope":"chat","runAt":"document-start","name":"ChatGPT — действия с файлами","namespace":"local.chatgpt.fileactions","sha256":"b6b53dcf3cf251035fda3a8c2f76a218ad8b4bf730e9260e72f133fafdaff2a0","menuCalls":["File Actions 1.4.8 — диагностика"],"bytes":43376},{"id":"newchat","title":"Новый чат в новой вкладке","icon":"↗","version":"1.0.0","file":"chatgpt_new_chat_tab_1.0.0.txt","gm":false,"marker":"","available":true,"scope":"chat","runAt":"document-start","name":"ChatGPT - Новый чат в новой вкладке","namespace":"local.chatgpt.new-chat-tab","sha256":"8956841db8b4eeb77fd6974ee2166743d0f0c2134b03d17c8e634db4f35469d9","menuCalls":[],"bytes":2442},{"id":"status","title":"Статус ответа во вкладке","icon":"◉","version":"1.2.18","file":"chatgpt_tab_status.user.js","gm":true,"marker":"[data-cg-tab-status-installed]","available":true,"scope":"chat","runAt":"document-idle","name":"ChatGPT — статус ответа во вкладке","namespace":"local.chatgpt.tab-status","sha256":"a334a1f8cf37b1621c5ec9121cf17c06ad272c8dbb0e0ba99cad9d0d46d2381a","menuCalls":["Переименовать вкладку","Нужно действие / снять отметку","Настройки уведомлений: звук, мелодии, мигание","Вернуть кнопки уведомлений под заголовок","Звук: включить","Звук: выключить","Проверить звук (после клика в чате)","Проверить индикатор (8 секунд)","Диагностика: скопировать состояние","Архив чатов"],"bytes":134978,"updatedAt":"2026-12-17","updatedVersion":"1.2.18"},{"id":"go","title":"Кнопки «го» и «орк»","icon":"»","version":"1.8.0","file":"chatgpt_go.user.js","gm":false,"marker":"#tm-chatgpt-go-style,#tm-chatgpt-go-button","available":true,"scope":"chat","runAt":"document-idle","name":"ChatGPT: кнопки «го» и «next»","namespace":"https://chatgpt.com/","sha256":"522827b14a6c2fe4ea366e3694bc7fa0b2716e4dc95b6194ab32f5981191c70c","menuCalls":[],"bytes":20048,"updatedAt":"2026-12-20","updatedVersion":"1.8.0"},{"id":"auto","title":"Авто-next","icon":"↻","version":"1.4.0","file":"chatgpt_auto_next.user.js","gm":false,"marker":"[data-cg-auto-next-installed]","available":true,"scope":"chat","runAt":"document-idle","name":"ChatGPT — авто-next после ответа","namespace":"local.chatgpt.auto-next","sha256":"ab8d7b6ab2d66d50df28787e77381c3be067c8e10d641290ffbdb54e74b87093","menuCalls":["Авто-next: включить (1–20 повторов)","Авто-next: включить до результата","Авто-next: выключить","Авто-next: состояние","Авто-next: показать панель справа","Авто-next: вернуть панель под заголовок","Авто-next: снять разметку двух сообщений","Авто-next: скачать расширенную диагностику (JSON)","Авто-next: скопировать расширенную диагностику","Авто-next: скопировать диагностику"],"bytes":85614,"updatedAt":"2026-12-20","updatedVersion":"1.4.0"},{"id":"comments","title":"На будущее · комментарии","icon":"✎","version":"1.2.3","file":"chatgpt_comments_v123.txt","gm":true,"marker":"#gpt-threads-root","available":true,"scope":"chat","runAt":"document-idle","name":"ChatGPT · Комментарии к абзацам и ветки","namespace":"local.chatgpt.inline-threads","sha256":"11c6ccddcb4f11088d89c1bf53c21b32343abb1a7300f25f6a2014aa9926b809","menuCalls":["На будущее: открыть список","Комментарии: прежний интерфейс (перезагрузка)","На будущее: диагностика","На будущее: простой интерфейс (перезагрузка)","Комментарии: диагностика производительности","Комментарии: список и история","Комментарии: перенести в поле ввода","Комментарии: экспорт JSON","Исследование: открыть / закрыть панель"],"bytes":160141},{"id":"time","title":"Время сообщений","icon":"◷","version":"1.4.16","file":"chatgpt_message_timestamps_1.4.16.txt","gm":false,"marker":"#cgpt-clock-debug","available":true,"scope":"chat","runAt":"document-idle","name":"ChatGPT — время сообщений","namespace":"local.chatgpt.timestamps","sha256":"0ae18fc620417d4bd7dcfa31dd5adaf8c88962d6237163d9ae9165e4ffb4fa20","menuCalls":[],"bytes":54033},{"id":"html","title":"Сохранение внешнего HTML","icon":"▤","version":"1.4.0","file":"chatgpt_save_external_html_v1.4.0.txt","gm":true,"marker":"#tm-save-external-html-v1","available":true,"scope":"all-http","runAt":"document-idle","name":"ChatGPT — сохранить внешний HTML","namespace":"local.chatgpt.ntd","sha256":"85ef7a2da7c2633b24711636f2452e4cc3f1bdc91b4f9dc3f95b477b22b082c7","menuCalls":["HTML: сохранить открытый документ","HTML: последний отчёт","HTML: последняя сверка папки"],"bytes":42792},{"id":"bookmarks","title":"Место чтения и закладки","icon":"⚑","version":"1.0.2","file":null,"gm":true,"marker":"","available":false,"scope":"chat","runAt":"document-idle","reason":"Отдельный скрипт в GitHub: chatgpt_reading_bookmarks.user.js. Используется вместе со сборкой без миграции данных.","updatedAt":"2026-12-13T11:56:32Z","updatedVersion":"1.0.2"}];
 const factories={
 "files": function(api){
   const {GM_getValue,GM_setValue,GM_listValues,GM_deleteValue,GM_addValueChangeListener,GM_removeValueChangeListener,GM_registerMenuCommand,__moduleDiagnostics,__moduleCommand,setTimeout,setInterval,requestAnimationFrame,MutationObserver,ResizeObserver,IntersectionObserver}=api;
@@ -833,7 +833,7 @@ const factories={
   let pending = null, audio = null, previousStop = null, ignoredStop = null;
   let lastUser = null, lastAssistant = null, startingAssistant = null, sendAt = 0, source = '', seenBusy = false, fallbackRunning = false, userAt = 0;
   let diagnosticUntil = 0, diagnosticState = 'running', iconBlocked = false, lastError = '', scanCount = 0;
-  const VERSION = '1.2.15';
+  const VERSION = '1.2.18';
   const icons = new Map(), iconCache = new Map();
   let ownedIcon = null;
   let runSerial=0, runToken='', initialAnswerKey=null, initialAnswerText='';
@@ -1085,9 +1085,8 @@ const factories={
   const BRAIN_SVG='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="'+BRAIN_PATH+'"/></svg>';
   const INBOX_PREFIX='cg-tab-inbox-processed-v1:', INBOX_ENABLED='cg-tab-inbox-enabled-v1';
   const INBOX_ROOTS='#stage-sidebar,#stage-slideover-sidebar,[data-testid="sidebar"],nav[aria-label="Chat history" i],nav[aria-label="История чатов" i]';
-  const INBOX_SECTIONS='cg-tab-inbox-sections-v2', INBOX_SPLIT='cg-tab-inbox-split-v1';
   let inboxError='';
-  const inboxRows=new Map(), inboxBars=new Map(), inboxWrappers=new Set(), inboxCheckParents=new Set(), inboxCompactRows=new Set(), inboxCompactGroups=new Set();
+  const inboxRows=new Map(), inboxBars=new Map();
   const validInboxId=id=>typeof id==='string'&&/^[A-Za-z0-9_-]{1,160}$/.test(id);
   const MANUAL_STATUSES=['viewed','done','awaiting','action','idle'];
   const STATUS_CHOICES=[['auto','Автоматически'],['viewed','Прочитано'],['done','Прочитать'],['awaiting','Ждёт действия'],['action','Надо подумать'],['idle','Без отметки'],['processed','Отработано']];
@@ -1110,7 +1109,6 @@ const factories={
   function knownArchiveIds(){
     try{return typeof GM_listValues==='function'?GM_listValues().filter(k=>k.startsWith(INBOX_PREFIX)).map(k=>k.slice(INBOX_PREFIX.length)).filter(id=>validInboxId(id)&&inboxRecord(id)&&!nativeArchiveMarker(id)):[];}catch(_){return [];}
   }
-  function archiveSections(){const v=gmRead(INBOX_SECTIONS,{});return {active:v?.active!==false,processed:v?.processed!==false};}
   function setInboxDone(id,done,meta){
     if(!validInboxId(id)||chatBusy(id))return false;
     const old=chatRecord(id), next={...old,done:!!done,at:Date.now(),...chatMeta(id,meta)};
@@ -1150,17 +1148,41 @@ const factories={
     link.removeAttribute('data-cg-inbox-row');link.removeAttribute('data-cg-inbox-hidden');link.removeAttribute('data-cg-inbox-processed');
     entry.check.remove();entry.badge?.remove();inboxRows.delete(link);
   }
-  function clearInbox(){
-    for(const [link,entry] of inboxRows)removeInboxRow(link,entry);
-    for(const bar of inboxBars.values()){removeInboxBar(bar);}inboxBars.clear();
-    for(const wrapper of inboxWrappers)wrapper.removeAttribute('data-cg-inbox-wrapper-hidden');inboxWrappers.clear();
-    for(const [set,key] of [[inboxCheckParents,'data-cg-inbox-check-parent'],[inboxCompactRows,'data-cg-inbox-compact-row'],[inboxCompactGroups,'data-cg-inbox-compact-group']]){for(const el of set)el.removeAttribute(key);set.clear();}
+  let legacySidebarCleaned=false;
+  function clearLegacySidebar(){
+    if(legacySidebarCleaned)return;legacySidebarCleaned=true;
+    for(const el of document.querySelectorAll('[data-cg-inbox-toolbar],[data-cg-inbox-archive]'))el.remove();
+    for(const el of document.querySelectorAll('[data-cg-inbox-check],[data-cg-inbox-status]'))el.remove();
+    for(const key of ['row','processed','hidden','wrapper-hidden','viewport','viewport-hidden','compact-row','compact-group','check-parent']){
+      for(const el of document.querySelectorAll('[data-cg-inbox-'+key+']')){el.removeAttribute('data-cg-inbox-'+key);if(key==='viewport')el.style.removeProperty('--cg-inbox-active-max');}
+    }
     document.getElementById('cg-tab-inbox-style')?.remove();
+  }
+  function clearInbox(){
+    clearLegacySidebar();
+    for(const [link,entry] of inboxRows)removeInboxRow(link,entry);
+    for(const bar of inboxBars.values())removeNativeHeader(bar);inboxBars.clear();
+    document.getElementById('cg-tab-inbox-style')?.remove();
+    document.getElementById('cg-tab-native-archive-notice')?.remove();
   }
   function inboxStyle(){
     if(document.getElementById('cg-tab-inbox-style'))return;
     const style=document.createElement('style');style.id='cg-tab-inbox-style';
-    style.textContent="\n[data-cg-inbox-toolbar],[data-cg-inbox-archive]{flex:none;min-width:0;color:var(--text-primary,CanvasText);font-family:var(--cg-inbox-font,inherit);font-size:var(--cg-inbox-font-size,inherit);line-height:var(--cg-inbox-line-height,inherit);font-weight:var(--cg-inbox-font-weight,inherit)}\n[data-cg-inbox-section]{width:100%;display:flex;align-items:center;gap:6px;border:0;border-radius:6px;background:transparent;color:inherit;padding:6px 8px;font:inherit;font-weight:var(--cg-inbox-heading-weight,600);font-size:var(--cg-inbox-heading-size,inherit);cursor:pointer;text-align:start}\n[data-cg-inbox-section]:hover,[data-cg-inbox-check]:hover,[data-cg-inbox-archive-row] button:hover{background:color-mix(in srgb,currentColor 8%,transparent)}\n[data-cg-inbox-section] svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.75;flex:none}\n[data-cg-inbox-section][aria-expanded=false] svg{transform:rotate(-90deg)}\n[data-cg-inbox-section]:focus-visible,[data-cg-inbox-check]:focus-visible,[data-cg-inbox-archive-row] button:focus-visible,[data-cg-inbox-split]:focus-visible{outline:2px solid currentColor;outline-offset:1px}\n[data-cg-inbox-summary]{font-size:inherit;color:var(--text-secondary,GrayText);padding:0 8px}\n[data-cg-inbox-summary]:empty{display:none}\n[data-cg-inbox-check-parent]{position:relative!important}\n[data-cg-inbox-check]{position:absolute;z-index:2;margin:0!important;left:var(--cg-check-left,4px);top:var(--cg-check-top,50%);transform:translateY(-50%);width:24px;height:24px;border:0;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;background:transparent;color:var(--text-secondary,GrayText);cursor:pointer;padding:3px;box-sizing:border-box}\n[data-cg-inbox-check] svg,[data-cg-inbox-status] svg,[data-cg-inbox-archive-row] button svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}\n[data-cg-inbox-check][aria-checked=false] path{display:none}\n[data-cg-inbox-check]:disabled,[data-cg-inbox-archive-row] button:disabled{opacity:.4;cursor:default}\na[data-cg-inbox-row]{padding-inline-start:32px!important}\na[data-cg-inbox-processed=true]{text-decoration:line-through;color:var(--text-secondary,GrayText)}\n[data-cg-inbox-hidden=true],[data-cg-inbox-wrapper-hidden=true],[data-cg-inbox-viewport-hidden=true],[data-cg-inbox-archive] [hidden]{display:none!important}\n[data-cg-inbox-status]{display:inline-flex;align-items:center;justify-content:center;flex:none;color:var(--text-secondary,GrayText);width:16px;height:16px;margin-inline-start:4px;pointer-events:none}\n[data-cg-inbox-viewport]{max-height:var(--cg-inbox-active-max,none)!important;min-height:0!important;height:auto!important;overflow-y:auto!important;flex:none!important;align-content:start!important;justify-content:flex-start!important;overscroll-behavior:contain}\n[data-cg-inbox-compact-group]{height:auto!important;min-height:0!important;display:flex!important;flex-direction:column!important;justify-content:flex-start!important;align-content:start!important}\n[data-cg-inbox-compact-row]{position:relative!important;inset:auto!important;transform:none!important;translate:none!important;grid-row:auto!important;flex:none!important}\n[data-cg-inbox-split]{display:flex;align-items:center;justify-content:center;height:10px;width:100%;cursor:row-resize;touch-action:none;border:0;background:transparent;color:var(--text-secondary,GrayText);padding:0}\n[data-cg-inbox-split]::before{content:'';width:100%;height:2px;background:color-mix(in srgb,currentColor 48%,transparent)}\n[data-cg-inbox-split]:hover::before,[data-cg-inbox-split]:focus-visible::before{height:3px;background:currentColor}[data-cg-inbox-split][aria-disabled=true]{cursor:default}\n[data-cg-inbox-archive-list]{display:flex;flex-direction:column;gap:var(--cg-inbox-row-gap,0px);overflow-y:auto;overscroll-behavior:contain;max-height:var(--cg-inbox-archive-max,none)}\n[data-cg-inbox-archive-row]{display:flex;flex:none;align-items:center;gap:4px;height:var(--cg-inbox-row-height,32px);min-height:var(--cg-inbox-row-height,32px);padding:0 4px;box-sizing:border-box}\n[data-cg-inbox-archive-row] a{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text-secondary,GrayText);text-decoration:line-through;font:inherit}\n[data-cg-inbox-archive-row] button{flex:none;width:24px;height:24px;min-height:0;border:0;border-radius:6px;background:transparent;color:inherit;cursor:pointer;padding:3px;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box}\n[data-cg-inbox-empty]{padding:6px 8px;color:var(--text-secondary,GrayText)}\n";
+    style.textContent=`
+      [data-cg-inbox-check]{flex:0 0 20px;width:20px;height:20px;min-width:20px;padding:2px;border:0;border-radius:4px;background:transparent;color:var(--text-secondary,GrayText);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;box-sizing:border-box}
+      [data-cg-inbox-check] svg,[data-cg-inbox-status] svg,[data-cg-inbox-native-toolbar] svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+      [data-cg-inbox-check][aria-checked=false] path{display:none}
+      [data-cg-inbox-check]:disabled{opacity:.55;cursor:default}
+      [data-cg-inbox-check]:hover:not(:disabled),[data-cg-inbox-native-toolbar] button:hover{background:color-mix(in srgb,currentColor 8%,transparent)}
+      [data-cg-inbox-check]:focus-visible,[data-cg-inbox-native-toolbar] button:focus-visible{outline:2px solid currentColor;outline-offset:1px}
+      [data-cg-inbox-status]{display:inline-flex;align-items:center;justify-content:center;flex:none;color:var(--text-secondary,GrayText);width:16px;height:16px;margin-inline-start:4px;pointer-events:none}
+      [data-cg-inbox-native-toolbar]{display:inline-flex;align-items:center;flex-wrap:wrap;gap:4px;max-width:100%;vertical-align:middle}
+      [data-cg-inbox-native-toolbar] button:disabled{opacity:.5;cursor:default}
+      #cg-tab-native-archive-notice [hidden]{display:none!important}
+      [data-cg-inbox-native-toolbar] button{display:inline-flex;align-items:center;gap:4px;padding:3px 6px;min-height:24px;border:1px solid var(--border-medium,#888);border-radius:6px;background:transparent;color:inherit;font:inherit;font-size:12px;cursor:pointer}
+      #cg-tab-native-archive-notice{position:fixed;bottom:16px;right:16px;z-index:2147483000;max-width:min(360px,calc(100vw - 32px));padding:10px 12px;border:1px solid var(--border-medium,#888);border-radius:8px;background:var(--main-surface-primary,Canvas);color:var(--text-primary,CanvasText);font:13px/1.4 system-ui,sans-serif;box-shadow:0 3px 16px #0003;display:flex;gap:8px;align-items:center}
+      #cg-tab-native-archive-notice button{border:0;background:transparent;color:inherit;font:inherit;cursor:pointer;padding:4px}
+    `;
     (document.head||root).append(style);
   }
   const INBOX_STATUS_PATHS={running:'M12 6v6l4 2 M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20',awaiting:'M12 7v6m0 4h.01 M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20',action:BRAIN_PATH,done:'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20 M7 12l3 3 7-7',viewed:'M2 12s4-6 10-6 10 6 10 6-4 6-10 6-10-6-10-6m10-3a3 3 0 1 0 0 6 3 3 0 0 0 0-6',stopped:'M9 5v14m6-14v14'};
@@ -1189,76 +1211,7 @@ const factories={
     sh.querySelector('.back').onclick=e=>{if(e.target===sh.querySelector('.back'))close();};sh.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();close();}});root.append(host);sh.querySelector('[aria-pressed=true]')?.focus();
   }
   function nativeInboxLinks(side){return [...side.querySelectorAll('a[href]')].filter(a=>!a.closest('[data-cg-inbox-archive]')).map(link=>({link,id:inboxId(link)})).filter(x=>x.id);}
-  function inboxOwn(el){return !!el.closest('[data-cg-inbox-toolbar],[data-cg-inbox-archive]');}
-  function isLoadMore(el){
-    return [el.getAttribute('aria-label'),el.getAttribute('title'),el.textContent].some(t=>/^(показать (?:ещ[её]|больше)(?: чатов)?|загрузить (?:ещ[её]|больше)(?: чатов)?|show more(?: chats)?|load more(?: chats)?|view more)$/iu.test((t||'').trim()));
-  }
-  const INBOX_CONTROLS='button,[role="button"],a[href],input,select,textarea,[role="link"],[role="menuitem"]';
-  const INBOX_BOUNDARY='h1,h2,h3,h4,h5,h6,[role="heading"],nav,header,footer,form,aside,main,[role="navigation"],[role="list"],ul,ol';
-  function inboxLoadGroup(el){
-    if(el.matches(INBOX_CONTROLS))return isLoadMore(el);
-    if(el.querySelector(INBOX_BOUNDARY))return false;
-    const controls=[...el.querySelectorAll(INBOX_CONTROLS)].filter(c=>!inboxOwn(c));
-    return controls.length===1&&isLoadMore(controls[0]);
-  }
-  function inboxRowControl(el){
-    if(inboxMenuControl(el))return true;
-    if(!el.matches('button,[role="button"]')||isLoadMore(el))return false;
-    const label=[el.getAttribute('aria-label'),el.getAttribute('title'),el.getAttribute('data-testid')].filter(Boolean).join(' ');
-    if(/(?:history[-_ ]?item|chat[-_ ]?item|conversation[-_ ]?item).*?(?:menu|options|more|actions)|(?:меню|действия)\s+(?:для\s+)?(?:чата|беседы)/iu.test(label))return true;
-    return !label&&/^(?:…|⋯|\.\.\.)?$/.test(el.textContent.trim())&&!!el.querySelector('svg');
-  }
-  function inboxControlInRow(control,container){
-    for(let p=control.parentElement;p&&p!==container.parentElement;p=p.parentElement){
-      const links=nativeInboxLinks(p);
-      if(links.length>1)return false;
-      if(links.length===1)return p!==container||!p.matches(INBOX_BOUNDARY);
-    }
-    return false;
-  }
-  function inboxGroupSlots(container){
-    const slots=new Map();let other=0;
-    for(const slot of container.children){
-      if(inboxOwn(slot)||slot.hasAttribute('data-cg-inbox-check')||inboxLoadGroup(slot))continue;
-      const self=inboxId(slot),links=self?[{link:slot,id:self}]:nativeInboxLinks(slot);
-      if(links.length!==1||slot.matches(INBOX_BOUNDARY)||slot.querySelector(INBOX_BOUNDARY+',input,select,textarea')||[...slot.querySelectorAll('a[href]')].some(a=>!inboxId(a))){other++;continue;}
-      slots.set(links[0].link,slot);
-    }
-    return {slots,complete:slots.size>=2&&other===0};
-  }
-  function safeViewport(side,container){
-    const historyNav=container===side&&side.matches('nav[aria-label="Chat history" i],nav[aria-label="История чатов" i]');
-    if(!container.parentElement||(!historyNav&&(container===side||!side.contains(container.parentElement))))return false;
-    for(const a of container.querySelectorAll('a[href]'))if(!inboxOwn(a)&&!inboxId(a)&&!isLoadMore(a))return false;
-    if(inboxGroupSlots(container).complete)return true;
-    for(const b of container.querySelectorAll(INBOX_CONTROLS)){
-      if(inboxOwn(b)||b.closest('a[href]')||b.hasAttribute('data-cg-inbox-check')||isLoadMore(b))continue;
-      if(b.matches('button,[role="button"]')&&nativeInboxLinks(b).length===1)continue;
-      if(inboxRowControl(b)&&inboxControlInRow(b,container))continue;
-      return false;
-    }
-    return true;
-  }
-  function inboxContainer(side,links){
-    if(!links.length){const prior=inboxBars.get(side)?.container;return prior?.isConnected?prior:side;}
-    let parent=links[0].link.parentElement;
-    while(parent&&parent!==side&&!links.every(x=>parent.contains(x.link)))parent=parent.parentElement;
-    if(!parent||!side.contains(parent))return side;
-    // Include a native pagination sibling, but never expand to unrelated sidebar controls.
-    if(links.length===1){const link=links[0].link,slot=inboxRowWrapper(link,inboxRows.get(link),side,side)||link;parent=slot.parentElement&&side.contains(slot.parentElement)?slot.parentElement:parent;}
-    for(let p=parent.parentElement;p&&p!==side&&side.contains(p);p=p.parentElement){
-      if(!safeViewport(side,p))break;
-      const siblings=[...p.children].filter(el=>el!==parent&&!inboxOwn(el));
-      if(siblings.length&&!siblings.every(inboxLoadGroup))break;
-      parent=p;
-    }
-    return parent;
-  }
   function inboxStyleValue(el,key,value){if(el.style.getPropertyValue(key)!==value)el.style.setProperty(key,value);}
-  function clearInboxViewport(el){if(!el)return;el.removeAttribute('data-cg-inbox-viewport');el.removeAttribute('data-cg-inbox-viewport-hidden');el.style.removeProperty('--cg-inbox-active-max');}
-  function removeInboxBar(bar){bar.stopDrag?.();clearInboxViewport(bar.viewport);bar.el.remove();bar.archive.remove();}
-  function splitRatio(){const n=Number(gmRead(INBOX_SPLIT,.6));return Number.isFinite(n)?Math.min(.85,Math.max(.15,n)):.6;}
-
   // Native archive: user-initiated only. No visit tracking, polling or observers.
   const NATIVE_ARCHIVE_LOCK='cg-chatgpt-native-archive-v1';
   const NATIVE_ARCHIVE_ICON='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 4h16v5H4zM6 9v11h12V9M10 13h4"/></svg>';
@@ -1488,193 +1441,130 @@ const factories={
     try{seed();render();d.showModal();if(scope==='all'||scope==='active')loadRemote();}catch(e){dispose();inboxError='Не удалось открыть окно архивации: '+String(e?.message||e);renderInbox();}
   }
 
-  function inboxBar(side,container){
-    let bar=inboxBars.get(side);
-    if(!bar){
-      const el=document.createElement('div');el.setAttribute('data-cg-inbox-toolbar','');
-      const archive=document.createElement('section');archive.setAttribute('data-cg-inbox-archive','');
-      const makeHeader=key=>{const b=document.createElement('button');b.type='button';b.setAttribute('data-cg-inbox-section',key);b.innerHTML='<svg aria-hidden="true" viewBox="0 0 16 16"><path d="m4 6 4 4 4-4"/></svg><span></span>';b.onclick=()=>{const v=archiveSections();if(gmWrite(INBOX_SECTIONS,{...v,[key]:!v[key]}))renderInbox();};return b;};
-      const active=makeHeader('active'),processed=makeHeader('processed'),summary=document.createElement('span'),list=document.createElement('div'),split=document.createElement('div');
-      active.title='Количество загруженных активных чатов';summary.setAttribute('data-cg-inbox-summary','');summary.setAttribute('role','status');list.setAttribute('data-cg-inbox-archive-list','');
-      split.setAttribute('data-cg-inbox-split','');split.setAttribute('role','separator');split.setAttribute('aria-orientation','horizontal');split.setAttribute('aria-label','Высота списка активных чатов');split.setAttribute('aria-valuemin','15');split.setAttribute('aria-valuemax','85');split.title='Перетащи вверх или вниз';split.tabIndex=0;
-      const archiveHead=document.createElement('div');archiveHead.style.cssText='display:flex;align-items:center;gap:4px';processed.style.minWidth='0';const makeBulk=scope=>{const b=archiveSmallButton('Массовая архивация',()=>openNativeArchive(null,scope));b.style.cssText='flex:none;height:28px;padding:3px 6px;border:1px solid var(--border-medium,#888);border-radius:6px;background:transparent;color:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:3px;font:inherit;font-size:12px;';b.querySelector('svg').style.cssText='width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.75';b.append(document.createTextNode('Архив'));return b;};archiveHead.append(processed,makeBulk('done'));const activeHead=document.createElement('div');activeHead.style.cssText='display:flex;align-items:center;gap:4px';active.style.minWidth='0';activeHead.append(active,makeBulk('active'));el.append(activeHead,summary);archive.append(split,archiveHead,list);bar={el,archive,active,processed,summary,list,split,signature:'',side,viewport:null,container:null,drag:null,ratio:null,available:200};inboxBars.set(side,bar);
-      const move=e=>{if(bar.drag?.id!==e.pointerId)return;bar.ratio=Math.max(.15,Math.min(.85,bar.drag.ratio+(e.clientY-bar.drag.y)/bar.drag.available));layoutInbox(bar,archiveSections());e.preventDefault();};
-      const stop=()=>{document.removeEventListener('pointermove',move,true);document.removeEventListener('pointerup',end,true);document.removeEventListener('pointercancel',end,true);bar.drag=null;bar.ratio=null;};
-      const end=e=>{if(bar.drag?.id!==e.pointerId)return;if(bar.ratio!==null)gmWrite(INBOX_SPLIT,bar.ratio);stop();renderInbox();};
-      bar.stopDrag=stop;
-      split.addEventListener('pointerdown',e=>{if(e.button!==0||bar.split.getAttribute('aria-disabled')==='true'||bar.drag)return;const available=Math.max(80,bar.available);bar.drag={id:e.pointerId,y:e.clientY,available,ratio:bar.viewport?Math.min(.85,Math.max(.15,bar.viewport.clientHeight/available)):splitRatio()};document.addEventListener('pointermove',move,true);document.addEventListener('pointerup',end,true);document.addEventListener('pointercancel',end,true);e.preventDefault();});
-      split.addEventListener('keydown',e=>{if(bar.split.getAttribute('aria-disabled')==='true'||!['ArrowUp','ArrowDown'].includes(e.key))return;e.preventDefault();gmWrite(INBOX_SPLIT,Math.max(.15,Math.min(.85,splitRatio()+(e.key==='ArrowDown'?.05:-.05))));renderInbox();});
+  // Native sidebar owns row visibility, grouping, scrolling and pagination.
+  let quickArchivePending=null,quickArchiveWorkspace=null;
+  const quickArchiveVerified=new Set(),quickArchiveSelected=new Set();
+  function syncQuickArchiveWorkspace(){
+    const scope=archiveWorkspace();
+    if(quickArchiveWorkspace!==scope){quickArchiveWorkspace=scope;quickArchiveSelected.clear();quickArchiveVerified.clear();}
+    return scope;
+  }
+  function toggleQuickArchive(id){
+    syncQuickArchiveWorkspace();
+    if(!validInboxId(id)||quickArchivePending!==null||quickArchiveVerified.has(id))return false;
+    if(quickArchiveSelected.has(id))quickArchiveSelected.delete(id);
+    else{if(chatBusy(id))return false;quickArchiveSelected.add(id);}
+    renderInbox();return true;
+  }
+  function showArchiveNotice(message,refresh=false){
+    let box=document.getElementById('cg-tab-native-archive-notice');
+    if(!box){
+      box=document.createElement('div');box.id='cg-tab-native-archive-notice';box.setAttribute('role','status');box.setAttribute('aria-live','polite');
+      const label=document.createElement('span'),update=document.createElement('button'),close=document.createElement('button');
+      update.type='button';update.textContent='Обновить страницу';update.title='Обновить список; несохранённый черновик может потеряться';update.onclick=e=>{if(e.isTrusted&&confirm('Обновить страницу? Несохранённый черновик может потеряться.'))location.reload();};
+      close.type='button';close.textContent='×';close.setAttribute('aria-label','Закрыть уведомление');close.onclick=()=>box.remove();box.append(label,update,close);(document.body||root).append(box);
     }
-    const viewport=safeViewport(side,container)?container:null;
-    if(bar.viewport!==viewport){clearInboxViewport(bar.viewport);bar.viewport=viewport;}
-    bar.container=container;
-    if(viewport){
-      if(bar.el.nextElementSibling!==viewport)viewport.before(bar.el);
-      if(viewport.nextElementSibling!==bar.archive)viewport.after(bar.archive);
-      inboxAttr(viewport,'data-cg-inbox-viewport','');
-    }else{
-      // Do not constrain the entire native navigation if its structure has no safe chat-only container.
-      const direct=[...container.children].filter(el=>!inboxOwn(el)&&(inboxId(el)||nativeInboxLinks(el).length));
-      if(direct.length){
-        const first=direct[0];let last=direct.at(-1),next=last.nextElementSibling;
-        while(next&&(inboxOwn(next)||inboxLoadGroup(next))){if(!inboxOwn(next))last=next;next=next.nextElementSibling;}
-        const firstCheck=inboxRows.get(first)?.check,anchor=firstCheck?.parentElement===container?firstCheck:first;
-        if(bar.el.nextElementSibling!==anchor)anchor.before(bar.el);
-        if(last.nextElementSibling!==bar.archive)last.after(bar.archive);
-      }else{
-        if(bar.el.parentElement!==container)container.prepend(bar.el);
-        if(bar.archive.parentElement!==container)container.append(bar.archive);
-      }
+    inboxText(box.firstElementChild,message);box.children[1].hidden=!refresh;
+  }
+  async function quickArchiveSelectedChats(){
+    const scope=syncQuickArchiveWorkspace();
+    if(quickArchivePending!==null||!quickArchiveSelected.size)return false;
+    const ids=[...quickArchiveSelected].filter(id=>validInboxId(id)&&!quickArchiveVerified.has(id));
+    if(!ids.length)return false;
+    quickArchivePending=ids;renderInbox();showArchiveNotice('Архивируем выбранные: 0/'+ids.length+'…');
+    try{
+      const results=await archiveExclusive(async()=>{
+        if(archiveWorkspace()!==scope)throw Error('Рабочее пространство изменилось');
+        const api=await archiveApi();
+        return archiveRunCore(ids,api,archiveBusy,x=>markNativeArchived(x,true),
+          ()=>archiveWorkspace()!==scope,(_,n)=>showArchiveNotice('Архивируем выбранные: '+n+'/'+ids.length+'…'));
+      });
+      const done=results.filter(r=>r.status==='ok'||r.status==='already');
+      if(syncQuickArchiveWorkspace()===scope)for(const r of done){quickArchiveSelected.delete(r.id);quickArchiveVerified.add(r.id);}
+      const issues=results.filter(r=>r.status!=='ok'&&r.status!=='already');
+      const reasons=[...new Set(issues.map(r=>safeArchiveDiagnostic(r.reason||r.status)))];
+      const message='Архивировано: '+results.filter(r=>r.status==='ok').length+'; уже в архиве: '+results.filter(r=>r.status==='already').length+'; не завершено: '+(ids.length-done.length)+'.'+(reasons.length?' '+reasons.join('; ').slice(0,240)+'.':'')+(done.some(r=>r.local===false)?' Часть локальных отметок не сохранена.':'')+(done.length?' Если строки остались, обнови страницу один раз.':'');
+      showArchiveNotice(message,done.length>0);if(done.length)renderTasks(true);
+      return done.length===ids.length;
+    }catch(e){showArchiveNotice('Архивация не подтверждена: '+safeArchiveDiagnostic(e?.message||e));return false;}
+    finally{quickArchivePending=null;renderInbox();}
+  }
+  function updateNativeArchiveToolbar(bar){
+    const count=quickArchiveSelected.size,pending=quickArchivePending!==null;
+    inboxText(bar.quick,pending?'Архивация…':'В архив ('+count+')');
+    if(bar.quick.disabled!==(pending||!count))bar.quick.disabled=pending||!count;
+    if(bar.bulk.disabled!==pending)bar.bulk.disabled=pending;
+  }
+  function removeNativeHeader(bar){
+    if(bar.node?.nodeValue===bar.replacement)bar.node.nodeValue=bar.original;
+    bar.toolbar?.remove();
+  }
+  function nativeRecentHeader(side){
+    const walker=document.createTreeWalker(side,NodeFilter.SHOW_TEXT),matches=[];
+    let n;
+    while((n=walker.nextNode())){
+      const value=n.nodeValue.trim(),parent=n.parentElement;
+      if(!/^(?:Недавние|Recent|Recents|Recent chats)$/i.test(value)||!parent||parent.closest('a,[data-cg-inbox-native-toolbar],[data-cg-inbox-check],[data-cg-inbox-status],[role="group"].sidebar-item'))continue;
+      const heading=parent.closest('h1,h2,h3,h4,[role="heading"]');
+      const control=parent.closest('button,[role="button"]');
+      const anchor=control||heading||parent;
+      if(anchor===side||!side.contains(anchor)||anchor.closest('a')||nativeInboxLinks(anchor).length)continue;
+      matches.push({node:n,anchor,semantic:!!(heading||control)});
     }
-    return bar;
+    const semantic=matches.filter(x=>x.semantic),eligible=semantic.length?semantic:matches;
+    return eligible.length===1?eligible[0]:null;
   }
-  function inboxCaps(available,ratio,aNeed,bNeed,activeOpen,processedOpen,hasActive){
-    let aMax=activeOpen?(processedOpen?available*ratio:available):0;
-    if(hasActive)aMax=Math.min(aMax,aNeed);
-    const bMax=processedOpen?Math.min(bNeed,Math.max(32,available-aMax)):0;
-    return {aMax,bMax};
-  }
-  function layoutInbox(bar,sections){
-    const active=bar.viewport,ratio=bar.ratio??splitRatio();
-    const outer=bar.side.closest('#stage-sidebar,#stage-slideover-sidebar,[data-testid="sidebar"]')||bar.side.parentElement||bar.side;
-    const available=Math.max(80,Math.min(innerHeight,outer.getBoundingClientRect().bottom||innerHeight)-bar.el.getBoundingClientRect().top-bar.el.offsetHeight-bar.processed.offsetHeight-16);
-    bar.available=available;
-    if(bar.split.hidden)bar.split.hidden=false;
-    const adjustable=sections.active&&sections.processed;
-    inboxAttr(bar.split,'aria-disabled',String(!adjustable));
-    inboxAttr(bar.split,'title',!adjustable?'Раскрой обе области для изменения высоты':active?'Перетащи вверх или вниз':'Активный список не распознан: регулируется только «Отработано»');
-    bar.layoutReason=active?'native-viewport':'archive-only: unsafe active viewport';
-    inboxAttr(bar.split,'aria-valuenow',String(Math.round(ratio*100)));
-    if(active)inboxAttr(active,'data-cg-inbox-viewport-hidden',String(!sections.active&&!active.querySelector('h1,h2,h3,[role="heading"]')));
-    const aNeed=sections.active&&active?active.scrollHeight:0,bNeed=sections.processed?bar.list.scrollHeight:0;
-    const {aMax,bMax}=inboxCaps(available,ratio,aNeed,bNeed,sections.active,sections.processed,!!active);
-    if(active)inboxStyleValue(active,'--cg-inbox-active-max',!sections.active&&active.querySelector('h1,h2,h3,[role="heading"]')?'none':Math.max(32,Math.floor(aMax))+'px');
-    inboxStyleValue(bar.archive,'--cg-inbox-archive-max',Math.max(32,Math.floor(bMax))+'px');
-  }
-  function renderArchive(bar,records,expanded){
-    const sig=JSON.stringify(records.map(r=>[r.id,r.title,r.url,r.status,chatBusy(r.id)]));
-    if(bar.signature!==sig){
-      bar.signature=sig;const children=[];
-      for(const r of records){const row=document.createElement('div');row.setAttribute('data-cg-inbox-archive-row',r.id);const check=document.createElement('button');check.type='button';check.setAttribute('role','checkbox');check.setAttribute('aria-checked','true');check.setAttribute('data-cg-inbox-archive-check',r.id);check.title='Вернуть в активные чаты';check.setAttribute('aria-label',check.title+': '+r.title);check.disabled=chatBusy(r.id);check.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="m7 12 3 3 7-7"/></svg>';check.onclick=()=>setInboxDone(r.id,false);const a=document.createElement('a');a.href=r.url;a.textContent=r.title;a.title=r.title;const b=document.createElement('button');b.type='button';updateStatusButton(b,r.id);b.onclick=()=>openStatusPicker(r.id);const archiveButton=archiveSmallButton('Архивировать чат: '+r.title,()=>openNativeArchive(r.id));archiveButton.disabled=chatBusy(r.id);row.append(check,a,b,archiveButton);children.push(row);}
-      if(!children.length){const empty=document.createElement('div');empty.setAttribute('data-cg-inbox-empty','');empty.textContent='Нет отработанных чатов';children.push(empty);}bar.list.replaceChildren(...children);
-    }
-    if(bar.list.hidden===expanded)bar.list.hidden=!expanded;
-  }
-  // A row wrapper may also contain its native contextual menu. Do not hide a
-  // container that includes another chat, a section heading or unrelated controls.
-  function inboxMenuControl(el){
-    if(!el.matches('button,[role="button"]'))return false;
-    if(el.getAttribute('aria-haspopup')==='menu')return true;
-    const labels=[el.getAttribute('aria-label'),el.getAttribute('title'),el.getAttribute('data-testid')].filter(Boolean);
-    return labels.some(label=>/^(?:(?:open|show)[\s_-]+)?(?:(?:chat|conversation)[\s_-]+)?(?:menu|options|more(?:[\s_-]+actions)?|actions)(?:$|[\s_-])|^(?:меню|открыть\s+меню|дополнительн[а-яё]*\s+действи|другие\s+действия)/iu.test(label.trim()));
-  }
-  function inboxMenuSibling(el){
-    if(inboxMenuControl(el))return true;
-    if(!el.matches('div,span'))return false;
-    const controls=[...el.querySelectorAll('button,[role="button"],a,input,select,textarea,[role="link"]')];
-    return controls.length===1&&inboxMenuControl(controls[0])&&/^(?:…|⋯|\.\.\.)?$/.test(el.textContent.trim());
-  }
-  // Ascend through nested, exclusively owned row wrappers, not unrelated groups.
-  function inboxRowWrapper(link,entry,side,container){
-    const owned=node=>{
-      if(node===link||node===entry?.check||node===entry?.badge)return true;
-      if(node.nodeType===3)return !node.textContent.trim()||/^(?:…|⋯|\.\.\.)$/.test(node.textContent.trim());
-      if(node.nodeType!==1)return true;
-      if(inboxOwn(node)||node.matches(INBOX_BOUNDARY)||isLoadMore(node))return false;
-      if(node.matches(INBOX_CONTROLS))return inboxRowControl(node);
-      if(node.matches('svg,[aria-hidden="true"],.sr-only,.visually-hidden,[hidden]')&&!node.querySelector(INBOX_CONTROLS))return true;
-      // Row internals may be arbitrary noninteractive wrappers (e.g. article, span, tooltip div).
-      return !node.querySelector(INBOX_BOUNDARY)&&[...node.childNodes].every(owned);
-    };
-    let slot=null;
-    for(let p=link.parentElement;p&&p!==side&&p!==container;p=p.parentElement){
-      if(p.matches(INBOX_BOUNDARY)||p.matches('a,button,input,textarea,select')||nativeInboxLinks(p).length!==1)break;
-      if(![...p.childNodes].every(owned))break;
-      slot=p;
-    }
-    return slot;
-  }
-  function reconcileInboxAttrs(previous,next,attribute){
-    for(const el of previous)if(!next.has(el)){el.removeAttribute(attribute);previous.delete(el);}
-    for(const el of next){inboxAttr(el,attribute,'');previous.add(el);}
-  }
-  function alignInboxChecks(bar,links,measureOnly=false){
-    let sample=null;
-    for(const {link} of links){
-      const r=link.getBoundingClientRect();if(!r.height)continue;
-      if(!sample){const outer=bar.groupSlots?.get(link)?.getBoundingClientRect();sample={link,r:outer?.height?outer:r};}
-      if(measureOnly)continue;
-      const entry=inboxRows.get(link),p=entry?.check.offsetParent||link.parentElement;if(!entry||!p)continue;
-      const pr=p.getBoundingClientRect();
-      inboxStyleValue(entry.check,'--cg-check-top',(r.top-pr.top+p.scrollTop-p.clientTop+r.height/2)+'px');
-      inboxStyleValue(entry.check,'--cg-check-left',(r.left-pr.left+p.scrollLeft-p.clientLeft+4)+'px');
-    }
-    if(sample){
-      const {link,r}=sample;const text=[...link.querySelectorAll('span,div')].find(e=>e.textContent.trim()===link.textContent.trim()&&e.getClientRects().length)||link,cs=getComputedStyle(text);
-      const h=bar.side.querySelector('h2,h3,[role="heading"]'),hs=h?getComputedStyle(h):null;
-      const next=links.map(x=>(bar.groupSlots?.get(x.link)||x.link).getBoundingClientRect()).find(q=>q.height&&q.top>r.top&&q.top-r.top>=r.height-.5&&q.top-r.top<=r.height+16);
-      if(next)bar.rowGap=Math.max(0,next.top-r.top-r.height);else if(bar.groupSlots?.size)bar.rowGap=0;
-      for(const node of [bar.el,bar.archive]){
-        for(const [k,v] of [['font',cs.fontFamily],['font-size',cs.fontSize],['line-height',cs.lineHeight],['font-weight',cs.fontWeight],['heading-size',hs?.fontSize||cs.fontSize],['heading-weight',hs?.fontWeight||'600'],['row-height',Math.max(24,r.height)+'px'],['row-gap',(bar.rowGap||0)+'px']])inboxStyleValue(node,'--cg-inbox-'+k,v);
-      }
-    }
+  function decorateNativeHeader(side){
+    const prior=inboxBars.get(side);
+    if(prior&&prior.node.isConnected&&side.contains(prior.node)&&prior.node.nodeValue===prior.replacement&&prior.toolbar.isConnected){updateNativeArchiveToolbar(prior);return;}
+    if(prior){removeNativeHeader(prior);inboxBars.delete(side);}
+    const candidate=nativeRecentHeader(side);if(!candidate)return;
+    const {node,anchor}=candidate,original=node.nodeValue,replacement=original.replace(original.trim(),'Что делаем');
+    const toolbar=document.createElement('span');toolbar.setAttribute('data-cg-inbox-native-toolbar','');
+    const button=archiveSmallButton('Массовая архивация',()=>openNativeArchive(null,'done'));button.append(document.createTextNode('Архив'));const quick=document.createElement('button');quick.type='button';quick.title='Архивировать отмеченные чаты без дополнительного диалога';quick.onclick=e=>{if(e.isTrusted)void quickArchiveSelectedChats();};toolbar.append(button,quick);
+    node.nodeValue=replacement;anchor.after(toolbar);
+    const bar={node,original,replacement,toolbar,bulk:button,quick};inboxBars.set(side,bar);updateNativeArchiveToolbar(bar);
   }
   function inboxLayoutReport(){
-    const geom=el=>{const r=el.getBoundingClientRect(),c=getComputedStyle(el);return {tag:el.localName,children:el.childElementCount,display:c.display,position:c.position,height:Math.round(r.height*10)/10,top:Math.round(r.top*10)/10,scrollHeight:el.scrollHeight,clientHeight:el.clientHeight,gridRows:c.gridTemplateRows==='none'?0:c.gridTemplateRows.split(/\s+/).length,translated:c.transform!=='none'||!!(c.translate&&c.translate!=='none'),slotHidden:el.hasAttribute('data-cg-inbox-wrapper-hidden'),viewport:el.hasAttribute('data-cg-inbox-viewport')};};
-    return [...inboxBars.values()].slice(0,4).map(bar=>({mode:bar.layoutReason||'unknown',directSlots:bar.groupSlots?.size||0,completeGroup:!!bar.groupComplete,available:bar.available,ratio:bar.ratio??splitRatio(),splitVisible:!bar.split.hidden,splitDisabled:bar.split.getAttribute('aria-disabled')==='true',container:geom(bar.container||bar.side),archive:geom(bar.list),rows:nativeInboxLinks(bar.side).slice(0,80).map(({link,id})=>{const ancestors=[];for(let p=link;p&&p!==bar.side&&ancestors.length<14;p=p.parentElement)ancestors.push(geom(p));return {processed:!!inboxRecord(id),ancestors};})}));
+    return {mode:'native-sidebar',headers:inboxBars.size,rows:inboxRows.size,legacyMarks:knownArchiveIds().length,pending:quickArchivePending!==null,verified:quickArchiveVerified.size,selected:quickArchiveSelected.size};
   }
   function renderInbox(){try{if(inboxError.startsWith('Инбокс: '))inboxError='';renderInboxImpl();}catch(e){inboxError='Инбокс: '+String(e?.message||e);try{clearInbox();}catch(_){} }}
   function renderInboxImpl(){
-    if(gmRead(INBOX_ENABLED,true)===false){clearInbox();return;}
+    clearLegacySidebar();
+    syncQuickArchiveWorkspace();
+    if(gmRead(INBOX_ENABLED,true)===false){quickArchiveSelected.clear();clearInbox();return;}
     const allSides=[...document.querySelectorAll(INBOX_ROOTS)];
-    const sides=allSides.filter(side=>nativeInboxLinks(side).length||inboxBars.has(side)||side.matches('nav[aria-label="Chat history" i],nav[aria-label="История чатов" i]'));
-    const archivedIds=knownArchiveIds();if(!sides.length&&archivedIds.length&&allSides.length)sides.push(allSides[0]);
-    const roots=sides.filter(side=>!sides.some(other=>other!==side&&side.contains(other)));
-    const found=new Set(),wrappers=new Set(),checkParents=new Set(),compactRows=new Set(),compactGroups=new Set(),sections=archiveSections(),layouts=[];
-    for(const [side,bar] of inboxBars)if(!roots.includes(side)){removeInboxBar(bar);inboxBars.delete(side);}
-    if(roots.length)inboxStyle();
-    for(const side of roots){
-      const links=nativeInboxLinks(side),ids=new Set(links.map(x=>x.id)),records=new Map(),archives=new Map();
-      for(const id of archivedIds){const r=inboxRecord(id);if(r)archives.set(id,{id,...chatMeta(id),at:r.at||0,status:inboxStatus(id)});}
-      for(const {link,id} of links){const r=inboxRecord(id),nativeArchived=nativeArchiveMarker(id);records.set(id,!!r||nativeArchived);if(r&&!nativeArchived){const meta=chatMeta(id,{title:link.textContent.trim(),url:link.href});archives.set(id,{id,...meta,at:r.at||0,status:inboxStatus(id)});if(r.title!==meta.title||r.url!==meta.url)gmWrite(INBOX_PREFIX+id,{...r,...meta});}}
-      const container=inboxContainer(side,links),bar=inboxBar(side,container),slots=new Map();
-      const recognized=inboxGroupSlots(container);bar.groupSlots=recognized.slots.size>=2?recognized.slots:new Map();bar.groupComplete=recognized.complete;
-      if(!bar.measured){alignInboxChecks(bar,links,true);bar.measured=links.some(x=>x.link.getBoundingClientRect().height>0);}
-      inboxText(bar.active.querySelector('span'),'Активные чаты '+[...ids].filter(id=>!records.get(id)).length);inboxAttr(bar.active,'aria-expanded',String(sections.active));
-      inboxText(bar.processed.querySelector('span'),'Отработано '+archives.size);inboxAttr(bar.processed,'aria-expanded',String(sections.processed));
-      inboxText(bar.summary,inboxError||'');
-      for(const {link,id} of links){
-        found.add(link);let entry=inboxRows.get(link);
+    const roots=allSides.filter(side=>!allSides.some(other=>other!==side&&side.contains(other)));
+    // Select outermost matching root to retain the native headings.
+    const outer=allSides.filter(side=>!allSides.some(other=>other!==side&&other.contains(side)));
+    const sides=outer.length?outer:roots,found=new Set(),ids=new Set();
+    for(const [side,bar] of inboxBars)if(!sides.includes(side)){removeNativeHeader(bar);inboxBars.delete(side);}
+    if(sides.length)inboxStyle();
+    for(const side of sides){
+      decorateNativeHeader(side);
+      for(const {link,id} of nativeInboxLinks(side)){
+        found.add(link);ids.add(id);let entry=inboxRows.get(link);
         if(!entry){
-          const check=document.createElement('button');check.type='button';check.setAttribute('data-cg-inbox-check','');check.setAttribute('role','checkbox');check.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="m7 12 3 3 7-7"/></svg>';
-          check.onclick=e=>{e.preventDefault();e.stopPropagation();const cid=check.getAttribute('data-cg-inbox-id');if(validInboxId(cid))setInboxDone(cid,!inboxRecord(cid),{title:link.textContent.trim(),url:link.href});};entry={check,badge:null};inboxRows.set(link,entry);
+          const check=document.createElement('button');check.type='button';check.setAttribute('data-cg-inbox-check','');check.setAttribute('role','checkbox');
+          check.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="m7 12 3 3 7-7"/></svg>';
+          check.onclick=e=>{e.preventDefault();e.stopPropagation();if(!e.isTrusted)return;const cid=inboxId(link);if(cid&&link.isConnected)toggleQuickArchive(cid);};
+          entry={check,badge:null};inboxRows.set(link,entry);
         }
-        if(entry.check.nextElementSibling!==link)link.before(entry.check);
-        const done=records.get(id),hide=done||!sections.active;
-        inboxAttr(link,'data-cg-inbox-row','');inboxAttr(link,'data-cg-inbox-processed',String(done));inboxAttr(link,'data-cg-inbox-hidden',String(hide));
-        inboxAttr(entry.check,'data-cg-inbox-id',id);inboxAttr(entry.check,'data-cg-inbox-hidden',String(hide));inboxAttr(entry.check,'aria-checked',String(done));inboxAttr(entry.check,'title','Отметить чат отработанным');inboxAttr(entry.check,'aria-label','Отметить чат отработанным: '+link.textContent.trim().slice(0,180));{const busy=chatBusy(id);if(entry.check.disabled!==busy)entry.check.disabled=busy;}
-        const cp=link.parentElement;if(cp&&(inboxCheckParents.has(cp)||getComputedStyle(cp).position==='static'))checkParents.add(cp);
-        const slot=bar.groupSlots.get(link)||inboxRowWrapper(link,entry,side,container)||link;if(slot){if(hide)wrappers.add(slot);const parent=slot.parentElement;if(parent){if(!slots.has(parent))slots.set(parent,new Set());slots.get(parent).add(slot);}}
+        inboxAttr(link,'data-cg-inbox-row','');
+        // Do not force geometry on native rows: add only to an existing horizontal flex container.
+        const parent=link.parentElement,cs=parent?getComputedStyle(parent):null;
+        const inline=!!cs&&/^(?:inline-)?flex$/.test(cs.display)&&/^row/.test(cs.flexDirection);
+        if(inline){if(entry.check.nextElementSibling!==link)link.before(entry.check);}
+        else if(entry.check.isConnected)entry.check.remove();
+        const archived=quickArchiveVerified.has(id),pending=quickArchivePending?.includes(id),selected=quickArchiveSelected.has(id);
+        const label=archived?'Архивирован — обнови список':pending?'Архивация…':selected?'Снять выбор для архивации':'Выбрать для архивации';
+        inboxAttr(entry.check,'aria-checked',String(archived||selected));inboxAttr(entry.check,'aria-label',label+': '+link.textContent.trim().slice(0,180));inboxAttr(entry.check,'title',label);
+        const disabled=archived||quickArchivePending!==null||(!selected&&chatBusy(id));if(entry.check.disabled!==disabled)entry.check.disabled=disabled;
         const st=inboxStatus(id);if(INBOX_STATUS_PATHS[st]){if(!entry.badge){entry.badge=document.createElement('span');entry.badge.setAttribute('data-cg-inbox-status','');entry.badge.setAttribute('role','img');}if(entry.badge.parentElement!==link)link.append(entry.badge);if(entry.badge.getAttribute('data-state')!==st){entry.badge.innerHTML=statusSvg(st);entry.badge.setAttribute('data-state',st);entry.badge.style.color=ICON_COLORS[st]||'';}inboxAttr(entry.badge,'aria-label',STATUS_LABELS[st]);inboxAttr(entry.badge,'title',STATUS_LABELS[st]);}else if(entry.badge){entry.badge.remove();entry.badge=null;}
       }
-      // Compact only a dedicated group of recognized slots. Leave other native controls in place.
-      for(const [parent,group] of slots){
-        if((parent===side&&bar.viewport!==parent)||![...parent.children].every(el=>group.has(el)||inboxLoadGroup(el)||inboxOwn(el)||el.hasAttribute('data-cg-inbox-check')))continue;
-        const style=getComputedStyle(parent);
-        if(inboxCompactGroups.has(parent)||style.display.includes('grid')||/^space-(?:between|around|evenly)$/.test(style.justifyContent)||!!parent.style.height||!!parent.style.minHeight||[...group].some(el=>{const c=getComputedStyle(el);return c.position==='absolute'||c.transform!=='none'||(c.translate&&c.translate!=='none');})){
-          compactGroups.add(parent);for(const el of group)compactRows.add(el);
-        }
-      }
-      renderArchive(bar,[...archives.values()].sort((a,b)=>b.at-a.at||a.title.localeCompare(b.title,'ru')),sections.processed);
-      layouts.push({bar,links});
     }
     for(const [link,entry] of inboxRows)if(!found.has(link))removeInboxRow(link,entry);
-    for(const parent of inboxWrappers)if(!wrappers.has(parent)){parent.removeAttribute('data-cg-inbox-wrapper-hidden');inboxWrappers.delete(parent);}
-    for(const parent of wrappers){inboxAttr(parent,'data-cg-inbox-wrapper-hidden','true');inboxWrappers.add(parent);}
-    reconcileInboxAttrs(inboxCheckParents,checkParents,'data-cg-inbox-check-parent');
-    reconcileInboxAttrs(inboxCompactRows,compactRows,'data-cg-inbox-compact-row');
-    reconcileInboxAttrs(inboxCompactGroups,compactGroups,'data-cg-inbox-compact-group');
-    for(const {bar,links} of layouts){layoutInbox(bar,sections);alignInboxChecks(bar,links);}
+    for(const id of quickArchiveVerified)if(!ids.has(id))quickArchiveVerified.delete(id);
   }
 
   function applyTaskSize(){
@@ -1907,7 +1797,7 @@ const factories={
       <label class="check"><input id="activeSound" type="checkbox">Звук и в активной вкладке</label>
       <p>Прослушивание работает по нажатию, даже если уведомления выключены. Громкость зависит также от микшера системы.</p><hr>
       <label class="check"><input id="blink" type="checkbox">Мигание заголовка вкладки</label><label for="intensity">Интенсивность уведомлений</label><select id="intensity"><option value="quiet">Без мигания · значок</option><option value="brief">Кратко · 6 секунд</option><option value="persistent">До просмотра</option></select><label for="titleMode">Подпись вкладки</label><select id="titleMode"><option value="name">Название · статус в значке</option><option value="both">Статус и название</option><option value="status">Только статус</option><option value="active">Название активной, статус фоновых</option></select><label class="check"><input id="allTabs" type="checkbox">Оповещать во всех вкладках ChatGPT</label>
-      <hr><div class="line"><button id="renameTab" type="button">Переименовать вкладку</button><button id="resetTitle" type="button">Сбросить имя</button></div><div class="line"><button id="manualAction" type="button" style="display:inline-flex;align-items:center;gap:6px"><span style="display:inline-flex;width:18px;height:18px">${BRAIN_SVG}</span><span id="manualActionLabel">Надо подумать</span></button></div><p id="tabInfo"></p><label class="check"><input id="inboxEnabled" type="checkbox">Инбокс в боковой панели</label><p>Отработанные чаты переносятся в нижнюю область списка только визуально. История ChatGPT не изменяется.</p>
+      <hr><div class="line"><button id="renameTab" type="button">Переименовать вкладку</button><button id="resetTitle" type="button">Сбросить имя</button></div><div class="line"><button id="manualAction" type="button" style="display:inline-flex;align-items:center;gap:6px"><span style="display:inline-flex;width:18px;height:18px">${BRAIN_SVG}</span><span id="manualActionLabel">Надо подумать</span></button></div><p id="tabInfo"></p><label class="check"><input id="inboxEnabled" type="checkbox">Инбокс в боковой панели</label><p>Чекбокс выбирает чат без сетевого запроса. Кнопка «В архив» архивирует выбранные чаты без дополнительного диалога. Старые локальные отметки доступны в диалоге «Архив». Закреплённые, проектные и выполняющиеся чаты защищены.</p>
       <p>Пурпурная отметка «Надо подумать» — ручная, доступна также при ожидании действия. Снимается вручную или при новой генерации; сама не запускает звук. Синяя точка — непрочитанный ответ; после просмотра значок приглушается. Красное ожидание можно снять через «Изменить статус» → «Прочитано» без нового сообщения. Ручной статус действует до новой генерации или сброса в автоматический. Другие вкладки не меняют свой цвет и не дублируют звук. Настройки сохраняются автоматически.</p><p id="message" role="status" aria-live="polite"></p></section></div>`;
     document.documentElement.append(settingsHost);
     const el=id=>sh.getElementById(id);
@@ -2143,7 +2033,10 @@ const factories={
     const priorAssistant = lastAssistant;
     lastUser = userKey; lastAssistant = assistantKey;
     previousStop = stop || null;
-    if (ignoredStop && stop === ignoredStop) { render(); return; }
+    // A reused composer Stop can belong to the new route. Current-turn evidence overrides the stale-node guard.
+    if (ignoredStop && stop === ignoredStop && !stream && !pair.inProgress && !(newUser && sendAt > 0 && now - sendAt < 15000)) {
+      source = 'ignored-previous-route-stop'; render(); return;
+    }
     ignoredStop = null;
     if (settleConversationLimit(stop,stream,now,newUser&&sendAt>0&&now-sendAt<15000)) {
       render(); refreshTabControls(); return;
@@ -2233,9 +2126,10 @@ const factories={
   function __statusDiagnostics() {
     const stop = stopButton(), assistant = currentPair().assistant;
     const controls = [...document.querySelectorAll(CONTROL)].filter(el => visible(el) && (el.closest(COMPOSER) || el.id === 'composer-submit-button' || isStop(el))).slice(-20).map(el => ({id: el.id || '', testid: el.getAttribute('data-testid') || '', label: el.getAttribute('aria-label') || '', title: el.getAttribute('title') || ''}));
-    return {version:VERSION, state, source, visualState:displayStatus(),manualStatus:manualStatus(currentChat()),conversationLengthLimit:conversationLimitNotice(),manualLock:{busy:chatBusy(currentChat()),pairInProgress:!!currentPair().inProgress,remoteRunning:remoteRunning(currentChat()),localRunning:state==='running'},inbox:{enabled:gmRead(INBOX_ENABLED,true)!==false,sections:archiveSections(),rows:inboxRows.size,error:inboxError,layout:inboxLayoutReport()}, scans:scanCount, stop:!!stop, stream:!!streaming(assistant), newTurnFallback:fallbackRunning, iconLinks:document.head.querySelectorAll(ICON).length, ownIcon:!!ownedIcon?.isConnected, iconBlocked, titlePrefix:document.title.match(prefix)?.[0]?.trim() || '', lastError, sound:prefs.sound, notificationSettings:prefs, remoteNoticeCount:remoteNotices.length, audioState:audio?.state || 'not-initialized', controls};
+    return {version:VERSION, state, source, visualState:displayStatus(),manualStatus:manualStatus(currentChat()),conversationLengthLimit:conversationLimitNotice(),manualLock:{busy:chatBusy(currentChat()),pairInProgress:!!currentPair().inProgress,remoteRunning:remoteRunning(currentChat()),localRunning:state==='running'},inbox:{enabled:gmRead(INBOX_ENABLED,true)!==false,rows:inboxRows.size,error:inboxError,layout:inboxLayoutReport()}, scans:scanCount, stop:!!stop, ignoredPreviousStop:!!ignoredStop&&stop===ignoredStop, stream:!!streaming(assistant), newTurnFallback:fallbackRunning, iconLinks:document.head.querySelectorAll(ICON).length, ownIcon:!!ownedIcon?.isConnected, iconBlocked, titlePrefix:document.title.match(prefix)?.[0]?.trim() || '', lastError, sound:prefs.sound, notificationSettings:prefs, remoteNoticeCount:remoteNotices.length, audioState:audio?.state || 'not-initialized', controls};
   }
   __moduleDiagnostics(__statusDiagnostics);
+  GM_registerMenuCommand('Архив чатов', () => openNativeArchive(null,'done'));
   GM_registerMenuCommand('Диагностика: скопировать состояние', () => {
     const data=JSON.stringify(__statusDiagnostics(),null,2);
     try { GM_setClipboard(data, 'text'); alert('Диагностика скопирована. Вставь её в чат.'); } catch (_) { alert(data); }
@@ -2254,18 +2148,12 @@ const factories={
   'use strict';
 
   const ID = 'tm-chatgpt-go-button';
-  const NEXT_ID = 'tm-chatgpt-next-button';
   const STYLE_ID = 'tm-chatgpt-go-style';
-  // Exact terminal strings are consumed by auto-next and tab-status. No plugin detection required.
-  const RULES = `Продолжи текущую задачу с последней проверенной точки, соблюдая согласованные границы и правила активного оркестратора (если он используется). Выполни доступную работу, не повторяй готовое и не ограничивайся планом. Перед окончанием сохрани результат и, если работа не закончена, чекпоинт: что сделано и проверено, что осталось, где артефакты и следующий шаг. Не останавливайся из-за промежуточного итога.
-Только при полном выполнении, проверке и выдаче результата последней отдельной строкой без оформления напиши:
-ЗАДАЧА ПОЛНОСТЬЮ ЗАВЕРШЕНА. РЕЗУЛЬТАТ ПОЛУЧЕН.
-Только если после всей независимой работы необходимо действие пользователя, укажи какое и почему, затем последней отдельной строкой без оформления напиши:
-ТРЕБУЕТСЯ ДЕЙСТВИЕ ПОЛЬЗОВАТЕЛЯ.
-Не изменяй маркеры, не используй их одновременно или при иных состояниях.`;
-  const GO_PROMPT = `го\n\n${RULES}`;
-  const NEXT_PROMPT = `Продолжи выполнение текущей незавершённой задачи.\n\n${RULES}`;
+  const GO_PROMPT = 'го';
+  const APP = '2-orchestrator', PATH = 'app://plugins_6b1bce9235048191af5a4af4ffc41dcc';
+  const ORK = 'tm-chatgpt-ork-button';
   const EDITOR_SELECTORS = [
+    '.ProseMirror[data-composer-markdown][contenteditable="true"]',
     '[data-composer-input] [contenteditable="true"]',
     '#prompt-textarea[contenteditable="true"]',
     'form[data-type="unified-composer"] [contenteditable="true"]',
@@ -2276,7 +2164,7 @@ const factories={
     const style = document.createElement('style');
     style.id = STYLE_ID;
     style.textContent = `
-      #${ID}, #${NEXT_ID} {
+      :is(#${ID},#${ORK}){
         all: initial !important;
         box-sizing: border-box !important; position:absolute !important; z-index:25 !important;
         left:-62px !important; bottom:9px !important;
@@ -2284,28 +2172,27 @@ const factories={
         height:36px !important; min-height:36px !important; max-height:36px !important;
         display:flex !important; align-items:center !important; justify-content:center !important;
         flex:none !important; margin:0 !important; padding:0 !important;
-        border:0 !important; border-radius:9px !important;
-        background:transparent !important; color:var(--text-primary,CanvasText) !important;
+        border:1px solid color-mix(in srgb,currentColor 20%,transparent) !important; border-radius:18px !important;
+        background:var(--main-surface-primary,Canvas) !important; color:var(--text-primary,CanvasText) !important;
         font:550 13px/1 system-ui,sans-serif !important;
         white-space:nowrap !important; text-align:center !important; cursor:pointer !important;
         user-select:none !important; transition:background .15s ease !important;
       }
-      #${ID} > .tm-go-label, #${NEXT_ID} > .tm-go-label {
+      :is(#${ID},#${ORK}) > .tm-go-label{
         all:initial !important; display:block !important; flex:none !important;
         font:inherit !important; color:inherit !important; white-space:nowrap !important;
         text-align:center !important; margin:0 !important; padding:0 !important;
       }
-      #${ID}::before, #${ID}::after, #${NEXT_ID}::before, #${NEXT_ID}::after {content:none !important;}
-      #${NEXT_ID} {left:-120px !important;}
-      #${ID}:hover,#${NEXT_ID}:hover {background:color-mix(in srgb, currentColor 8%, transparent) !important;}
-      #${ID}:active,#${NEXT_ID}:active {background:color-mix(in srgb, currentColor 14%, transparent) !important;}
-      @media(prefers-reduced-motion:reduce){#${ID},#${NEXT_ID}{transition:none !important;}}
-      #${ID}:focus-visible, #${NEXT_ID}:focus-visible {outline:2px solid currentColor !important;outline-offset:2px !important;}
-      #${NEXT_ID}[data-placement="stacked"] {left:-62px !important;bottom:51px !important;}
-      #${ID}[data-placement="above"], #${NEXT_ID}[data-placement="above"] {left:0 !important;top:-44px !important;bottom:auto !important;}
-      #${NEXT_ID}[data-placement="above"] {left:58px !important;}
-      #${ID}[data-busy="true"], #${NEXT_ID}[data-busy="true"] {cursor:wait !important;opacity:.75 !important;}
-      #${ID}[data-warning="true"],#${NEXT_ID}[data-warning="true"] {background:color-mix(in srgb,#D97706 15%,transparent) !important;}
+      :is(#${ID},#${ORK})::before, :is(#${ID},#${ORK})::after{content:none !important;}
+      :is(#${ID},#${ORK}):hover{background:color-mix(in srgb, currentColor 8%, transparent) !important;}
+      :is(#${ID},#${ORK}):active{background:color-mix(in srgb, currentColor 14%, transparent) !important;}
+      @media(prefers-reduced-motion:reduce){:is(#${ID},#${ORK}){transition:none !important;}}
+      :is(#${ID},#${ORK}):focus-visible{outline:2px solid currentColor !important;outline-offset:2px !important;}
+      :is(#${ID},#${ORK})[data-busy="true"]{cursor:wait !important;opacity:.75 !important;}
+      :is(#${ID},#${ORK})[data-warning="true"]{background:color-mix(in srgb,#D97706 15%,transparent) !important;}
+      #${ORK}{bottom:50px !important;}
+      form[data-cg-go-inset]{padding-left:64px !important;box-sizing:border-box !important;}
+      form[data-cg-go-inset] > :is(#${ID},#${ORK}){left:4px !important;}
     `;
     (document.head || document.documentElement).appendChild(style);
   }
@@ -2315,7 +2202,7 @@ const factories={
   let scheduled = false;
   let busy = false;
   const warningTimers = new Map();
-  const titleFor = command => `Отправить отдельное сообщение «${command}»`;
+  const titleFor = command => command==="орк" ? "Вставить 2-orchestrator без отправки" : `Отправить отдельное сообщение «${command}»`;
   function makeButton(id, command) {
     const button = document.createElement('button');
     button.id = id;
@@ -2325,11 +2212,12 @@ const factories={
     label.textContent = command;
     button.appendChild(label);
     button.title = titleFor(command);
-    button.setAttribute('aria-label', `Отправить сообщение «${command}»`);
+    button.setAttribute('aria-label', titleFor(command));
     return button;
   }
   const button = makeButton(ID, 'го');
-  const nextButton = makeButton(NEXT_ID, 'next');
+  const ork = makeButton(ORK,'орк');
+  button.dataset.cgGoProtocol='mention-v3';
 
   const visible = el => {
     const r = el.getBoundingClientRect();
@@ -2350,9 +2238,14 @@ const factories={
     return value.replace(/[\u200B-\u200D\uFEFF]/g, '').trim();
   }
 
-  // React/ProseMirror may reserialize the same paragraphs with different blank lines.
-  const normalizedCommand = s => s.replace(/\r\n?/g, '\n').replace(/\u00a0/g, ' ').split('\n').map(l=>l.trim()).filter(Boolean).join('\n');
-  const commandMatches = (el, command) => !!el && normalizedCommand(readText(el))===normalizedCommand(command);
+  const model = el => el?.pmViewDesc?.node?.toJSON?.();
+  const target = n => n?.type==='appMention' && n.attrs?.path===PATH && n.attrs.name===APP;
+  function commandMatches(el, command) {
+    const blocks=model(el)?.content;
+    const nodes=blocks?.[0]?.content;
+    return blocks?.length===1 && blocks[0].type==='paragraph' && nodes?.length===2 &&
+      target(nodes[0]) && nodes[1].type==='text' && nodes[1].text.trim()===command;
+  }
   const textShape = el => {const t=el?readText(el):'';return {length:t.length,lines:t.split('\n').length,nonemptyLines:t.split('\n').filter(l=>l.trim()).length};};
 
   function warn(button, command, message) {
@@ -2367,12 +2260,9 @@ const factories={
   }
 
   function updatePlacement() {
-    if (!attachedForm || !button.isConnected || !nextButton.isConnected) return;
+    if (!attachedForm || !button.isConnected) return;
     const r = attachedForm.getBoundingClientRect();
-    // Проверяем фактическое свободное место слева, а не ширину экрана.
-    // Это учитывает открытую боковую панель и изменение размеров чата.
-    button.dataset.placement = r.left >= 70 ? 'left' : 'above';
-    nextButton.dataset.placement = r.left >= 128 ? 'left' : r.left >= 70 ? 'stacked' : 'above';
+    attachedForm.toggleAttribute('data-cg-go-inset', r.left < 66);
   }
 
   const resizeObserver = new ResizeObserver(updatePlacement);
@@ -2380,21 +2270,20 @@ const factories={
   function attach() {
     const editor = findEditor();
     const form = editor?.closest('form');
+    if (attachedForm && attachedForm!==form) attachedForm.removeAttribute('data-cg-go-inset');
     if (!form) {
+      ork.remove();
       if (button.isConnected) button.remove();
-      if (nextButton.isConnected) nextButton.remove();
       attachedForm = null;
       if (observedForm) resizeObserver.unobserve(observedForm);
       observedForm = null;
       return;
     }
 
-    if (attachedForm !== form || button.parentElement !== form || nextButton.parentElement !== form) {
+    if (attachedForm !== form || button.parentElement !== form || ork.parentElement !== form) {
       // Не оборачиваем и не переносим штатные элементы ChatGPT.
-      // Добавляем только две кнопки внутри самой формы.
       if (getComputedStyle(form).position === 'static') form.style.position = 'relative';
-      form.appendChild(button);
-      form.appendChild(nextButton);
+      form.append(button,ork);
       attachedForm = form;
       if (observedForm) resizeObserver.unobserve(observedForm);
       resizeObserver.observe(form);
@@ -2413,24 +2302,36 @@ const factories={
   }
 
   function insertCommand(editor, command) {
+    const doc=model(editor);
+    if (!doc || doc.content?.[0]?.type!=='paragraph') return false;
+    const mentions=[];
+    function scan(n){if(n.type==='appMention') mentions.push(n);n.content?.forEach(scan);}
+    scan(doc);
+    if(mentions.some(target)) return !command;
+    const chip=document.createElement('span');
+    const icon='data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><rect width="24" height="24" fill="#2db7be" rx="4"/><text x="12" y="16" text-anchor="middle" font-family="Arial" font-weight="700" font-size="12" fill="white">2</text></svg>');
+    for(const [key,value] of Object.entries({'app-mention-name':APP,'app-mention-display-name':APP,
+      'app-mention-path':PATH,'app-mention-icon':icon,'app-mention-description':'Управление рабочим циклом',
+      'app-mention-brand-color':'','data-prompt-link-href':PATH,'data-prompt-link-label':'$'+APP,
+      contenteditable:'false'})) chip.setAttribute(key,value);
+    chip.textContent=APP;
     editor.focus();
-    if ('value' in editor) {
-      const setter = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')?.set;
-      if (setter) setter.call(editor, command);
-      else editor.value = command;
-      editor.dispatchEvent(new InputEvent('input', { bubbles: true, data: command, inputType: 'insertText' }));
-      return readText(editor) === command;
-    }
-
-    // execCommand генерирует события редактирования, понятные ProseMirror.
-    let inserted = false;
-    try { inserted = document.execCommand('insertText', false, command); } catch (_) { /* fallback below */ }
-    if (!commandMatches(editor, command) && !readText(editor)) {
-      editor.textContent = command;
-      editor.dispatchEvent(new InputEvent('input', { bubbles: true, data: command, inputType: 'insertText' }));
-    }
-    return commandMatches(editor, command);
+    const range=document.createRange();
+    range.setStart(editor.querySelector('p')||editor,0);
+    range.collapse(true);
+    const sel=window.getSelection();
+    sel.removeAllRanges();sel.addRange(range);
+    const data=new DataTransfer();
+    data.setData('text/html',chip.outerHTML+' '+command);
+    editor.dispatchEvent(new ClipboardEvent('paste',{clipboardData:data,bubbles:true,cancelable:true}));
+    return command ? commandMatches(editor,command) : target(model(editor)?.content?.[0]?.content?.[0]);
   }
+  ork.addEventListener('click',e=>{
+    e.preventDefault();e.stopPropagation();
+    if(busy)return;
+    const editor=findEditor();
+    if(!editor || !insertCommand(editor,'')) warn(ork,'орк','Не удалось подтвердить упоминание. Выбери 2-orchestrator вручную.');
+  });
 
   const CONTROL = 'button,[role="button"],input[type="submit"]';
   const SEND_EXPLICIT = '#composer-submit-button,[data-testid="send-button"],[data-testid="composer-send-button"],[data-testid="composer-submit-button"],[data-composer-submit-button],[data-composer-send-button]';
@@ -2442,14 +2343,14 @@ const factories={
   const explicitSend = el => el.matches(SEND_EXPLICIT)||labels(el).some(v=>SEND_LABEL.test(v));
   const visibleControl = el => !!el && el.isConnected && !el.closest('[hidden],[aria-hidden="true"],[inert]') && el.getClientRects().length>0 && getComputedStyle(el).visibility!=='hidden' && getComputedStyle(el).display!=='none';
   const enabledControl = el => visibleControl(el)&&!el.disabled&&!el.matches(':disabled')&&el.getAttribute('aria-disabled')!=='true';
-  let sendDiagnostic={version:'1.7.4',state:'idle',controls:[],scopes:[],polls:0};
+  let sendDiagnostic={version:'1.8.0',state:'idle',controls:[],scopes:[],polls:0};
   function getSendButton(form, editor) {
     // The composer may place its action row beside, not inside, the editor form.
     // Only expand to a nearby ancestor containing the same editor; no page-wide click.
     const own=el=>el.form===form||(form.contains(el)&&el.closest('form')===form);
     const otherEditor=scope=>[...scope.querySelectorAll(EDITOR_SELECTORS.join(','))].some(el=>el!==editor&&visible(el)&&!editor.contains(el)&&!el.contains(editor));
     const near=el=>{const a=editor.getBoundingClientRect(),b=el.getBoundingClientRect();return Math.max(a.left-b.right,b.left-a.right,0)<=120&&Math.max(a.top-b.bottom,b.top-a.bottom,0)<=160;};
-    const safe=el=>el!==button&&el!==nextButton&&!el.closest('[data-turn-key],[data-final-response]')&&visibleControl(el);
+    const safe=el=>el!==button&&el!==ork&&!el.closest('[data-turn-key],[data-final-response]')&&visibleControl(el);
     const related=[...form.elements].filter(el=>el.matches(CONTROL));
     const found=new Set();sendDiagnostic.controls=[];sendDiagnostic.scopes=[];
     const structuralLabel=v=>SEND_LABEL.test(v)||STOP_LABEL.test(v)?v:v?'[redacted]':'';
@@ -2480,22 +2381,44 @@ const factories={
   }
   function publishSendDiagnostic(state) {
     sendDiagnostic.state=state;
-    for(const b of [button,nextButton])b.dataset.sendState=state;
+    button.dataset.sendState=state;
     // Structural only: no composer text, prompts or attachment names.
     document.documentElement.setAttribute('data-cg-go-send-diagnostic',JSON.stringify(sendDiagnostic));
   }
   const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
 
-  function bindSend(button, command, caption = command) {
+  const bindingKey=()=>location.pathname.match(/\/c\/([\w-]+)\/?$/)?.[1];
+  const routePattern=/^[\p{L}\d_.-]{1,80} https:\/\/app\.notion\.com\/p\/[a-f0-9]{32}$/iu;
+  function resolveCommand(event,command){
+    const chat=bindingKey();
+    if(!chat){if(event.shiftKey)throw Error('Сначала открой сохранённый чат');return command;}
+    const key='cg-orch-route:'+chat;
+    const route=localStorage.getItem(key)||'';
+    if(event.shiftKey){
+      const raw=prompt('ID задачи и ссылка https://app.notion.com/p/… через пробел. Пусто - снять привязку.',route);
+      if(raw===null)return null;
+      const value=raw.trim();
+      if(value&&!routePattern.test(value))throw Error('Проверь ID и ссылку на журнал');
+      if(value)localStorage.setItem(key,value);else localStorage.removeItem(key);
+      return null;
+    }
+    if(route&&!routePattern.test(route))throw Error('Проверь привязку через Shift + го');
+    return route ? command+' '+route : command;
+  }
+  function bindSend(button, baseCommand, caption = baseCommand) {
     button.addEventListener('click', async event => {
       event.preventDefault();
       event.stopPropagation();
       if (busy) return;
-      sendDiagnostic={version:'1.7.4',state:'idle',controls:[],scopes:[],polls:0,command:caption};
+      let command;
+      try{command=resolveCommand(event,baseCommand);}catch(e){return warn(button,caption,e.message);}
+      if(!command)return;
+      button.dataset.goCommand=command;
+      sendDiagnostic={version:'1.8.0',state:'idle',controls:[],scopes:[],polls:0,command:caption};
       const editor = findEditor();
       const form = editor?.closest('form');
       if (!editor || !form) {publishSendDiagnostic('editor-not-found');return warn(button, caption, 'Поле ввода не найдено');}
-      if (readText(editor)) {publishSendDiagnostic('draft-present');return warn(button, caption, 'В поле уже есть черновик. Он не изменён.');}
+      if (readText(editor) || model(editor)?.content?.length!==1 || model(editor).content[0].content?.length) {publishSendDiagnostic('draft-present');return warn(button, caption, 'В поле уже есть черновик. Он не изменён.');}
       busy = true;
       button.dataset.busy = 'true';
       const initialRoute=location.pathname;
@@ -2504,7 +2427,7 @@ const factories={
       try {
         const inserted=insertCommand(editor, command);
         sendDiagnostic.insertedShape=textShape(editor);
-        if(!inserted){publishSendDiagnostic('insert-mismatch');return warn(button, caption, 'Не удалось вставить текст команды полностью');}
+        if(!inserted){publishSendDiagnostic('insert-mismatch');return warn(button, caption, 'Не подтверждено упоминание 2-orchestrator. Отправка отменена.');}
         document.addEventListener('input',markUserEdit,true);
         publishSendDiagnostic('waiting-native');
         let failure='native-not-found';
@@ -2541,11 +2464,10 @@ const factories={
     });
   }
   bindSend(button, GO_PROMPT, 'го');
-  bindSend(nextButton, NEXT_PROMPT, 'next');
 
   const mutationObserver = new MutationObserver(() => {
     // Во время генерации ответа DOM часто меняется. Не сканируем чат без нужды.
-    if (!attachedForm?.isConnected || !button.isConnected || !nextButton.isConnected) scheduleAttach();
+    if (!attachedForm?.isConnected || !button.isConnected || !ork.isConnected) scheduleAttach();
   });
   mutationObserver.observe(document.documentElement, { childList: true, subtree: true });
   window.addEventListener('resize', updatePlacement, { passive: true });
@@ -2560,8 +2482,9 @@ const factories={
   'use strict';
   const root = document.documentElement;
   if (root.dataset.cgAutoNextInstalled) return;
-  root.dataset.cgAutoNextInstalled = '1.3.22';
-  const NEXT = '#tm-chatgpt-next-button';
+  root.dataset.cgAutoNextInstalled = '1.4.0';
+  const GO = '#tm-chatgpt-go-button';
+  const findGoButton = () => {const b=document.querySelector(GO);return b?.dataset.cgGoProtocol==='mention-v3'?b:null;};
   const CONTROL = 'button,[role="button"]';
   const COMPOSER = 'form,[data-type="unified-composer"],[data-testid="composer"],#composer-background,#composer';
   const STOP = '[data-testid="stop-button"],button[aria-label="Stop generating" i],button[aria-label="Stop streaming" i],button[aria-label="Остановить генерацию" i],button[aria-label="Остановить ответ" i]';
@@ -2580,7 +2503,7 @@ const factories={
   const bodySelector = '[data-message-content],.markdown,.whitespace-pre-wrap';
   const nodeKeys = new WeakMap(); let nodeSerial=0;
   const localKey = el => { if(!nodeKeys.has(el)) nodeKeys.set(el,'node:'+ ++nodeSerial); return nodeKeys.get(el); };
-  const EDITORS = ['[data-composer-input] [contenteditable="true"]','#prompt-textarea[contenteditable="true"]','form[data-type="unified-composer"] [contenteditable="true"]','textarea[name="prompt-textarea"]'];
+  const EDITORS = ['.ProseMirror[data-composer-markdown][contenteditable="true"]','[data-composer-input] [contenteditable="true"]','#prompt-textarea[contenteditable="true"]','form[data-type="unified-composer"] [contenteditable="true"]','textarea[name="prompt-textarea"]'];
   const ATTACH = '[data-testid*="attachment-preview" i],[data-testid*="attachment-chip" i],[data-testid*="remove-attachment" i],[data-testid*="file-preview" i],[data-testid*="upload-preview" i],[data-testid*="remove-file" i],[aria-label*="remove attachment" i],[aria-label*="удалить вложение" i]';
   const ERROR = '[data-testid="conversation-turn-error"],[data-testid="error-message"],[data-testid="retry-button"],[data-testid="message-error"],[data-testid="turn-error"]';
   const STOP_PHRASE = 'ЗАДАЧА ПОЛНОСТЬЮ ЗАВЕРШЕНА. РЕЗУЛЬТАТ ПОЛУЧЕН.';
@@ -2623,7 +2546,12 @@ const factories={
     return true;
   }
   const WAIT_NOTE = 'Ожидание решения пользователя';
-  const NEXT_PREFIX = 'Продолжи выполнение текущей незавершённой задачи.';
+  let pendingGo = null;
+  document.addEventListener('cg-go-send-intent',()=>{
+    if(phase==='confirm') pendingGo=findGoButton()?.dataset.goCommand||null;
+  });
+  const isGoCommand = value => !!pendingGo && String(value||'').replace(/[\u200B-\u200D\uFEFF]/g,'').trim()
+    .replace(/^@?\$?2-orchestrator\s*/u,'').replace(/\s+/g,' ')===pendingGo;
   const QUIET_MS = 4000, RAIL_QUIET_MS = 10000, CONFIRM_MS = 20000;
   let untilMode = true; // Panel always starts unlimited; finite mode remains available in the menu.
   let limitValue = '3';
@@ -2722,7 +2650,7 @@ const factories={
       }if(inspected>18000||totalTextNodes>60000)break;}
       const chosen=new Set([...candidates.slice(-35),...candidates.filter(x=>x.inView).slice(-45),...candidates.slice().sort((a,b)=>b.len-a.len).slice(0,12)]);
       const textBlocks=[...chosen].map(x=>({chars:x.len,inView:x.inView,path:path(x.el)}));
-      const controls=[...r.querySelectorAll(CONTROL)].filter(el=>{try{return visible(el);}catch(_){return false;}}).slice(-55).map(el=>({path:path(el),stop:isStop(el),send:el.matches(SEND),next:el.matches(NEXT),disabled:!!el.disabled||el.getAttribute('aria-disabled')==='true'}));
+      const controls=[...r.querySelectorAll(CONTROL)].filter(el=>{try{return visible(el);}catch(_){return false;}}).slice(-55).map(el=>({path:path(el),stop:isStop(el),send:el.matches(SEND),next:el.matches('#tm-chatgpt-next-button'),go:el.matches(GO),disabled:!!el.disabled||el.getAttribute('aria-disabled')==='true'}));
       const tree=[];let budget=110;function branch(el,depth){if(!el||el.nodeType!==1||budget--<=0)return null;const n={node:ref(el)};if(depth>0)n.children=[...el.children].slice(0,14).map(x=>branch(x,depth-1)).filter(Boolean);return n;}
       for(const area of areas.slice(0,3)){if(area.nodeType===1)tree.push(branch(area,4));else for(const el of [...area.children].slice(0,5))tree.push(branch(el,3));}
       return {index,kind:entry.kind,parent:entry.parent,host:entry.host||null,elementCount:r.querySelectorAll('*').length,counts,samples,textCandidates:candidates.length,textBlocks,controls,tree};
@@ -2739,9 +2667,9 @@ const factories={
     let current=null;try{current=diagProbe();}catch(e){diagFailure('export-probe',e);}
     let editorCheck=null;try{const b=buttonEditor();editorCheck={ready:!!b.button,reason:b.reason||null,attachments:b.attachments??null,uploadPending:!!b.uploadPending};}catch(e){diagFailure('export-editor-check',e);}
     const state=s?diagState(s):diagLastState;
-    return {version:'1.3.22',kind:'auto-next-extended-diagnostic',schema:1,environment:{navigation:performance.getEntriesByType('navigation')[0]?.type||null,visibility:document.visibilityState,viewport:[innerWidth,innerHeight],storageStatus,hasNext:!!document.querySelector(NEXT),hasStatusSignal:root.hasAttribute('data-cg-tab-status-signal'),hasGo:!!document.getElementById('tm-chatgpt-go-button')},state,editorCheck,goSend:last.goSend||null,panel:panelDiagnostic(),eventsDropped:diagDropped,events:diagEvents.slice(),snapshots:diagSnapshots.slice(),current,limitations:'No message text, URL, input values, raw message IDs or cookies. Closed shadow roots and cross-origin frames cannot be inspected.'};
+    return {version:'1.4.0',kind:'auto-next-extended-diagnostic',schema:1,environment:{navigation:performance.getEntriesByType('navigation')[0]?.type||null,visibility:document.visibilityState,viewport:[innerWidth,innerHeight],storageStatus,hasNext:!!document.querySelector('#tm-chatgpt-next-button'),hasTarget:!!findGoButton(),hasStatusSignal:root.hasAttribute('data-cg-tab-status-signal'),hasGo:!!document.getElementById('tm-chatgpt-go-button')},state,editorCheck,goSend:last.goSend||null,panel:panelDiagnostic(),eventsDropped:diagDropped,events:diagEvents.slice(),snapshots:diagSnapshots.slice(),current,limitations:'No message text, URL, input values, raw message IDs or cookies. Closed shadow roots and cross-origin frames cannot be inspected.'};
   }
-  function diagDownload(){try{const report=diagExport();const url=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='chatgpt_auto_next_diagnostics_v1.3.22.json';root.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);}catch(e){diagFailure('download',e);alert('Не удалось скачать журнал. Используй команду копирования расширенной диагностики.');}}
+  function diagDownload(){try{const report=diagExport();const url=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='chatgpt_auto_next_diagnostics_v1.4.0.json';root.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);}catch(e){diagFailure('download',e);alert('Не удалось скачать журнал. Используй команду копирования расширенной диагностики.');}}
 
   const identityRefs=new Map();
   function identityRef(t) {
@@ -3055,8 +2983,8 @@ const factories={
     last={busy:s.busy,stop:s.stop,stream:s.stream,matching:s.matching,complete:s.complete,error:s.error,user:turnDiagnostic(s.u),assistant:turnDiagnostic(s.a),sourceInfo,userMatches:sourceRoot.querySelectorAll(USER).length,assistantMatches:sourceRoot.querySelectorAll(ASSISTANT).length,turnContainers:document.querySelectorAll('[data-testid^="conversation-turn-"]').length,newUser:!!key(s.u)&&key(s.u)!==baselineUser,newAnswer:!!key(s.a)&&key(s.a)!==baselineAnswer,recentSend:!!sendAt&&Date.now()-sendAt<15000,sharedSignal:s.signal,sharedReady:bridgeReady(s),goSend:(()=>{try{return JSON.parse(root.getAttribute('data-cg-go-send-diagnostic')||'null');}catch(_){return null;}})()};
   }
   function buttonEditor() {
-    const button = document.querySelector(NEXT), form = button?.closest('form');
-    if (!visible(button) || !form || button.disabled || button.getAttribute('aria-disabled') === 'true' || button.dataset.busy === 'true') return {reason:'Кнопка next недоступна'};
+    const button = findGoButton(), form = button?.closest('form');
+    if (!visible(button) || !form || button.disabled || button.getAttribute('aria-disabled') === 'true' || button.dataset.busy === 'true') return {reason:'Кнопка «го» недоступна'};
     let editor;
     for (const selector of EDITORS) {
       editor = [...form.querySelectorAll(selector)].filter(visible).at(-1);
@@ -3064,16 +2992,14 @@ const factories={
     }
     if (!editor) return {reason:'Не найден редактор'};
     if (textOf(editor) || editor.querySelector('img,video,[contenteditable="false"]')) return {reason:'В редакторе есть черновик'};
-    // The user explicitly wants queued attachments sent together with next.
-    // Do not remove them, and never bypass a disabled native send control in go/next.
+    // The user explicitly wants queued attachments sent together with go.
+    // Do not remove them, and never bypass a disabled native send control in go.
     const attachmentAreas=[...form.querySelectorAll('[data-composer-attachments],'+ATTACH)].filter(visible);
     const attachmentTiles=[...form.querySelectorAll('[class*="group/composer-attachment"]')].filter(visible);
     const attachments=attachmentTiles.length||attachmentAreas.length;
     const pendingSelector='[aria-busy="true"],[role="progressbar"],progress,[data-uploading="true"]';
     const uploadPending=attachmentAreas.some(e=>e.matches(pendingSelector)||[...e.querySelectorAll(pendingSelector)].some(visible))||(!attachments&&[...form.querySelectorAll('input[type="file"]')].some(e=>e.files?.length));
     if(uploadPending)return {reason:'Ожидание загрузки вложения',uploadPending:true,attachments};
-    const go = document.getElementById('tm-chatgpt-go-button');
-    if (go?.dataset.busy === 'true') return {reason:'Кнопка го занята'};
     return {button,editor,attachments,uploadPending:false};
   }
   function off(reason) { diagRecord('off',{reason,previousPhase:phase,mode:untilMode?'until-result':'count',remaining,sent}); pendingRestore=null; creation=null; routePending=null; phase='off'; remaining=untilMode?null:0; note=reason; candidate=null; quietSince=0; renderPanel(); }
@@ -3081,7 +3007,7 @@ const factories={
     baselineUser=key(s.u); baselineUserTurn=s.u; baselineAnswer=key(s.a);
   }
   // Capture the actual pre-send turn, not the turn that happens to be mounted
-  // after a delayed go/next handler has started. A click on go/next alone is
+  // after a delayed go handler has started. A click on go alone is
   // not proof of submission: it can spend time preparing the editor.
   function recordSendIntent(kind) {
     const now=Date.now();
@@ -3106,7 +3032,7 @@ const factories={
   }
   function arm(n) {
     if (n!==null && (!Number.isInteger(n) || n<1 || n>20)) return false;
-    if (!document.querySelector(NEXT)) { alert('Не найдена кнопка next. Нужен установленный скрипт «го / next».'); return false; }
+    if (!findGoButton()) { alert('Не найдена совместимая кнопка «го». Обнови модуль «го» вместе с авто-next.'); return false; }
     const s=snapshot(); untilMode=n===null; if(n!==null) limitValue=String(n); route=location.pathname; remaining=n; sent=0; sendAt=0; creation=null; routePending=null;
     armedRun=s.signal?.kind==='running'?s.signal.run:''; consumedRun=s.signal?.kind==='done'?s.signal.run:'';
     baselineUser=key(s.u); baselineAnswer=key(s.a); baselineUserTurn=s.u; targetUser=null; candidate=null; quietSince=0; observation='Ожидание нового пользовательского сообщения';
@@ -3175,13 +3101,13 @@ const factories={
         if(s.u.source==='rail-transcript'&&clickedTurn?.source==='rail-transcript'){
           const oldStillMounted=clickedTurn.wrapper?.isConnected;
           const later=!oldStillMounted||s.u.wrapper.getBoundingClientRect().top>=clickedTurn.wrapper.getBoundingClientRect().top;
-          if(!sendAt||sendAt<deadline-CONFIRM_MS||!later){if(now>=deadline)return off('Отправка next не подтверждена; повтор заблокирован');return;}
+          if(!sendAt||sendAt<deadline-CONFIRM_MS||!later){if(now>=deadline)return off('Отправка «го» не подтверждена; повтор заблокирован');return;}
         }
-        if (!textOf(s.u.el).startsWith(NEXT_PREFIX)) return off('После next появился другой запрос');
+        if (!isGoCommand(textOf(s.u.el))) return off('После «го» появился другой запрос');
         sent++; if(!untilMode)remaining--; diagRecord('next-confirmed',{sent,remaining,mode:untilMode?'until-result':'count'}); if (!untilMode && remaining===0) return off('Лимит авто-next выполнен');
         baselineUser=key(s.u); track(s, candidate); return;
       }
-      if (now>=deadline) return off('Отправка next не подтверждена; повтор заблокирован');
+      if (now>=deadline) return off('Отправка «го» не подтверждена; повтор заблокирован');
       return;
     }
     if (phase==='waiting') {
@@ -3251,11 +3177,11 @@ const factories={
     if (!untilMode && remaining===0) return off('Лимит выполнен');
     // Lock before dispatch. No automatic retry even if the underlying script fails.
     if(s.signal?.kind==='done') consumedRun=s.signal.run;
-    clickedUser=targetUser; clickedTurn=s.u; phase='confirm'; deadline=now+CONFIRM_MS; note='Проверка отправки next';
+    pendingGo=null; clickedUser=targetUser; clickedTurn=s.u; phase='confirm'; deadline=now+CONFIRM_MS; note='Проверка отправки «го»';
     // Persist the in-flight lock synchronously BEFORE triggering the existing handler.
     persist();
     diagRecord('next-dispatch',{mode:untilMode?'until-result':'count',remaining,quietMs:now-quietSince,attachments:b.attachments??0});
-    try { b.button.click();diagRecord('next-click-returned'); } catch (e) {diagFailure('next-click',e); off('Ошибка клика next; повтор заблокирован'); }
+    try { b.button.click();diagRecord('next-click-returned'); } catch (e) {diagFailure('next-click',e); off('Ошибка клика «го»; повтор заблокирован'); }
   }
   function schedule() { if (phase!=='off' && timer===null) timer=setTimeout(()=>{try {scan();} catch(e){diagFailure('scan',e);throw e;} finally {try{renderPanel();}catch(e){diagFailure('render',e);throw e;}}},100); }
   document.addEventListener('click', e=>{
@@ -3270,10 +3196,10 @@ const factories={
       } catch (_) {}
     }
     const el=e.target.closest(CONTROL);
-    if(el&&(isStop(el)||el.matches(SEND+','+NEXT+',#tm-chatgpt-go-button')))diagRecord('control-click',{kind:isStop(el)?'stop':el.matches(NEXT)?'next':el.id==='tm-chatgpt-go-button'?'go':'send',trusted:e.isTrusted});
+    if(el&&(isStop(el)||el.matches(SEND+','+GO)))diagRecord('control-click',{kind:isStop(el)?'stop':el.matches(GO)?'go':'send',trusted:e.isTrusted});
     if (isStop(el)) off('Генерация остановлена вручную');
     else if (el?.matches(SEND)) {recordSendIntent('send-button');}
-    else if (e.isTrusted && el?.matches(NEXT+',#tm-chatgpt-go-button')) {
+    else if (e.isTrusted && el?.matches(GO)) {
       // Manual continuation during an idle reload supersedes the old restore
       // target, not the selected mode/budget. Actual send is still tracked.
       if (phase==='restoring') {
@@ -3286,20 +3212,20 @@ const factories={
         diagRecord('restore-continuation',{mode:untilMode?'until-result':'count',remaining,sent,user:diagAlias(baselineUser)});
         renderPanel();
       }
-      if (phase==='tracking' && el.matches(NEXT)) {
+      if (phase==='tracking' && el.matches(GO)) {
         const s=snapshot();
         if(!s.busy){
           // The trusted manual click takes precedence over any pending automatic click.
           // Preserve the selected mode/budget; the native send event must establish the next run.
           if(s.signal?.kind==='done')consumedRun=s.signal.run;
           setBaseline(s);targetUser=null;trackedUser=null;candidate=null;candidateText='';quietSince=0;sendAt=0;armedRun='';
-          phase='waiting';note='Ожидание нового запроса';observation='Ручной next; автомод сохранён';
+          phase='waiting';note='Ожидание нового запроса';observation='Ручной «го»; автомод сохранён';
           diagRecord('manual-next-preserved',{mode:untilMode?'until-result':'count',remaining,sent});renderPanel();
         }
       }
       if (phase==='waiting') {
         const s=snapshot();if(s.u&&!s.busy&&(!sendAt||Date.now()-sendAt>=15000))setBaseline(s);
-        diagRecord('continuation-intent',{kind:el.matches(NEXT)?'next':'go',user:diagAlias(baselineUser)});schedule();
+        diagRecord('continuation-intent',{kind:'go',user:diagAlias(baselineUser)});schedule();
       }
       else off('Ручной клик по кнопке продолжения');
     }
@@ -3341,7 +3267,7 @@ const factories={
     persist();
   }
   // Mount outside the SPA/body stacking contexts (including overflow/transform wrappers).
-  // The UI is independent of message generation and of the presence of the next button.
+  // The UI is independent of message generation and of the presence of the go button.
   let fallbackPosition=false;
   const PANEL_POSITION_KEY='cg-auto-next-panel-position-v1';
   let customPosition=null, drag=null;
@@ -3414,7 +3340,7 @@ const factories={
   for(const event of ['pointerup','pointercancel','lostpointercapture']) dragHandle.addEventListener(event,finishDrag);
   toggle.addEventListener('click',()=>{
     if(phase!=='off') { off('Выключено вручную'); return; }
-    if(!document.querySelector(NEXT)){note='Не найдена кнопка next';renderPanel();return;}
+    if(!findGoButton()){note='Не найдена совместимая кнопка «го»';renderPanel();return;}
     if(arm(null)) schedule();
   });
   restoreSettings();
@@ -3425,7 +3351,7 @@ const factories={
   __moduleDiagnostics(() => diagExport());
   GM_registerMenuCommand('Авто-next: включить (1–20 повторов)',()=>{
     if(phase!=='off'){alert('Авто-next уже включён. Сначала останови текущую цепочку.');return;}
-    const raw=prompt('Сколько раз автоматически нажать next после завершения новых ответов? Только эта вкладка. 1–20.', '3');
+    const raw=prompt('Сколько раз автоматически нажать «го» после завершения новых ответов? Только эта вкладка. 1–20.', '3');
     if(raw===null)return;
     if(!/^\d+$/.test(raw.trim())||!arm(Number(raw))) { if(!/^\d+$/.test(raw.trim())||Number(raw)<1||Number(raw)>20) alert('Введи целое число от 1 до 20.');return; }
     schedule(); alert('Авто-next включён. Лимит: '+remaining+'. Остановить: меню Tampermonkey или Escape.');
@@ -3480,7 +3406,7 @@ const factories={
     e.preventDefault();e.stopImmediatePropagation();
     if(!capture.user){capture.user=structuralPath(path);captureBanner.textContent='Теперь кликни по обычному тексту последнего ответа ChatGPT.';return;}
     capture.assistant=structuralPath(path);
-    const result={version:'1.3.22',kind:'message-structure',...capture,structure:structureSummary(),signal:statusSignal(),goSend:(()=>{try{return JSON.parse(root.getAttribute('data-cg-go-send-diagnostic')||'null');}catch(_){return null;}})()};
+    const result={version:'1.4.0',kind:'message-structure',...capture,structure:structureSummary(),signal:statusSignal(),goSend:(()=>{try{return JSON.parse(root.getAttribute('data-cg-go-send-diagnostic')||'null');}catch(_){return null;}})()};
     captureEnd();GM_setClipboard(JSON.stringify(result,null,2),'text');
     alert('Структура двух сообщений скопирована. Вставь её в чат. Текст сообщений не копируется.');
   }
@@ -3492,7 +3418,7 @@ const factories={
   GM_registerMenuCommand('Авто-next: скачать расширенную диагностику (JSON)',diagDownload);
   GM_registerMenuCommand('Авто-next: скопировать расширенную диагностику',()=>GM_setClipboard(JSON.stringify(diagExport(),null,2),'text'));
 
-  GM_registerMenuCommand('Авто-next: скопировать диагностику',()=>{observe(snapshot());GM_setClipboard(JSON.stringify({version:'1.3.22',phase,note,observation,sent,remaining,storageStatus,restorePending:!!pendingRestore,untilResult:untilMode,button:!!document.querySelector(NEXT),panel:panelDiagnostic(),structure:structureSummary(),journal:{events:diagEvents.length,dropped:diagDropped,last:diagEvents.at(-1)||null},...last},null,2),'text');});
+  GM_registerMenuCommand('Авто-next: скопировать диагностику',()=>{observe(snapshot());GM_setClipboard(JSON.stringify({version:'1.4.0',phase,note,observation,sent,remaining,storageStatus,restorePending:!!pendingRestore,untilResult:untilMode,button:!!findGoButton(),panel:panelDiagnostic(),structure:structureSummary(),journal:{events:diagEvents.length,dropped:diagDropped,last:diagEvents.at(-1)||null},...last},null,2),'text');});
 })();
 
 },
@@ -6540,7 +6466,7 @@ function importBackup(b,m){
  const inserted=[];try{for(const [k,v] of data){if(!old.has(k)){inserted.push(k);native.set(p+k,v);}if(!same(native.get(p+k),v))throw Error('Ошибка проверки записи.');}const marks=migrated();marks[m.id]={count:data.length,at:new Date().toISOString()};native.set(migrationKey,marks);if(!same(migrated()[m.id],marks[m.id]))throw Error('Не удалось проверить отметку миграции.');return true;}catch(e){for(const k of inserted){try{native.del(p+k);}catch(_){}}throw e;}}
 function needsMigration(m){return m.gm&&!migrated()[m.id];}
 function migrationLabel(m){const mark=migrated()[m.id];return !mark?'Перенос не выбран':mark.mode==='without-transfer'?'Без переноса':'Импорт выполнен';}
-function setModule(m,on,withoutTransfer=false){const cfg=settings();if(on){if(!m.available)throw Error(m.reason);if(needsMigration(m)&&!withoutTransfer)throw Error('Выбери перенос данных или запуск без переноса.');if(m.id==='auto'&&!cfg.go)throw Error('Для авто-next сначала включи кнопки «го» и next. Статусы вкладок рекомендованы для сигнала D-02.');if(!confirm((needsMigration(m)&&withoutTransfer?'Запустить модуль без переноса старых настроек? Уже имеющиеся данные сборки не удаляются. Старый скрипт сохраняет своё хранилище.\n\n':'')+'Старый скрипт «'+m.name+'» выключен во всех вкладках? Подтверди только после отключения старого скрипта. Затем обнови все вкладки.'))return false;
+function setModule(m,on,withoutTransfer=false){const cfg=settings();if(on){if(!m.available)throw Error(m.reason);if(needsMigration(m)&&!withoutTransfer)throw Error('Выбери перенос данных или запуск без переноса.');if(m.id==='auto'&&!cfg.go)throw Error('Для авто-next сначала включи кнопку «го». Статусы вкладок рекомендованы для сигнала D-02.');if(!confirm((needsMigration(m)&&withoutTransfer?'Запустить модуль без переноса старых настроек? Уже имеющиеся данные сборки не удаляются. Старый скрипт сохраняет своё хранилище.\n\n':'')+'Старый скрипт «'+m.name+'» выключен во всех вкладках? Подтверди только после отключения старого скрипта. Затем обнови все вкладки.'))return false;
  if(needsMigration(m)&&withoutTransfer){const marks=migrated();marks[m.id]={mode:'without-transfer',count:entries(m).length,at:new Date().toISOString()};native.set(migrationKey,marks);if(!same(migrated()[m.id],marks[m.id]))throw Error('Не удалось проверить отметку выбора.');}}
  if(!on&&m.id==='go'&&cfg.auto){if(!confirm('Авто-next зависит от этого модуля. Выключить также авто-next?'))return false;cfg.auto=false;}
  cfg[m.id]=on;native.set(configKey,cfg);return true;}
@@ -6594,7 +6520,7 @@ function render(){if(!box)return;box.replaceChildren();const top=node('div',unde
  if(tab==='manage'){
   box.append(node('p',scope.filter(m=>cfg[m.id]===true).length+' из '+scope.length+' модулей включено · '+scope.filter(m=>runtime.get(m.id).status==='running').length+' запущено','muted'));
   if(!CHAT)box.append(node('p','На внешнем сайте доступен только модуль сохранения HTML.','notice'));
-  for(const m of scope){const r=runtime.get(m.id),row=node('div',undefined,'row'),body=node('div',undefined,'body');body.append(node('div',m.title,'title'),node('div','v'+m.version+' · '+(m.id==='bookmarks'&&r.status==='blocked'?'Отдельный скрипт':statusNames[r.status])+(m.gm&&m.available?' · '+migrationLabel(m):''),'muted'));if(!m.available)body.append(node('div',m.reason,'muted'));if(m.id==='auto')body.append(node('div','Нужны кнопки «го» и next; статусы вкладок рекомендованы.','muted'));row.append(node('span',m.icon,'icon'),body);
+  for(const m of scope){const r=runtime.get(m.id),row=node('div',undefined,'row'),body=node('div',undefined,'body');body.append(node('div',m.title,'title'),node('div','v'+m.version+' · '+(m.id==='bookmarks'&&r.status==='blocked'?'Отдельный скрипт':statusNames[r.status])+(m.gm&&m.available?' · '+migrationLabel(m):''),'muted'));if(!m.available)body.append(node('div',m.reason,'muted'));if(m.id==='auto')body.append(node('div','Нужна кнопка «го»; статусы вкладок рекомендованы.','muted'));row.append(node('span',m.icon,'icon'),body);
    if(r.commands.length||r.provider||m.id==='status'||m.id==='time'||m.id==='auto'||m.id==='comments'||m.id==='html'){const b=button('Настройки',()=>{selected=selected===m.id?null:m.id;render();});b.disabled=r.status!=='running';row.append(b);}
    const sw=button('',()=>{const on=settings()[m.id]!==true;if(on&&needsMigration(m)){migrationChoice=m.id;message='';render();return;}if(setModule(m,on)){migrationChoice=null;message='Настройки сохранены.';render();}},'switch');sw.setAttribute('role','switch');sw.setAttribute('aria-label',m.title);sw.setAttribute('aria-checked',String(cfg[m.id]===true));sw.disabled=!m.available;row.append(sw);box.append(row);
    if(migrationChoice===m.id&&needsMigration(m)&&cfg[m.id]!==true){const choice=node('div','Первое включение: перенести настройки из старого скрипта или начать без переноса? Данные не удаляются.','notice');const actions=node('div',undefined,'bar');const transfer=button('Перенести прежние настройки',()=>chooseBackup(m,true));transfer.disabled=startup[m.id]===true;actions.append(transfer,button('Начать без переноса',()=>{if(setModule(m,true,true)){migrationChoice=null;message='Модуль включён без переноса. Обнови вкладки.';render();}}),button('Отмена',()=>{migrationChoice=null;render();}));choice.append(actions);box.append(choice);}
