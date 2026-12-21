@@ -295,7 +295,6 @@
       throw Error(msg);
     }
     guard();
-    const before=new Set(allVisible(rowSelector));
     const findPanel=()=>{
       for(const slider of allVisible(sliderSelector)){
         let root=slider.parentElement;
@@ -322,7 +321,8 @@
       guard();original.click();
       let last='',stable=0;
       const selected=await waitFor(()=>{
-        const rows=allVisible(rowSelector).filter(e=>e!==original&&!before.has(e)&&!existing.has(e)&&modelId(e));
+        const rows=[...document.querySelectorAll(rowSelector+',div,span')]
+          .filter(e=>usable(e)&&e!==original&&modelId(e)&&!panel.root.contains(e));
         const unique=rows.filter(e=>!rows.some(b=>b!==e&&e.contains(b)));
         const signature=unique.map(modelId).join('|');
         stable=last===signature?stable+1:0;last=signature;
