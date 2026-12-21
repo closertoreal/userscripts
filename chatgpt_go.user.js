@@ -267,24 +267,21 @@
     const text=[panelText(e),e.getAttribute('aria-label')||''].join('\n').replace(/(\d),(\d)/g,'$1.$2');
     const ids=new Set();
     for(const line of text.split('\n')){
-      const m=line.trim().match(/^(?:ChatGPT\s*|GPT[\s-]*)?(Astra\s*)?(\d+(?:\.\d+)?)(\s*Astra)?(?:\s*[›>✓✔])?$/iu);
-      if(m)ids.add((m[1]||m[3]?'astra:':'')+m[2]);
+      const m=line.trim().match(/^(?:ChatGPT\s*|GPT[\s-]*)?(?:(\d+(?:\.\d+)?)\s*)?(Astra|Sol|Terra|Luna)?(?:\s*[›>✓✔])?$/iu);
+      if(m&&(m[1]||m[2]))ids.add((m[2]||'model').toLowerCase()+':'+(m[1]||''));
     }
     return ids.size===1?[...ids][0]:'';
   };
-  const panelLight=e=>/^(?:Л[её]гкий|Light)$/imu.test(panelText(e));
+  const panelLight=(e,key)=>key==='ЧАТ'?/^(?:Instant)$/imu.test(panelText(e)):/^(?:Л[её]гкий|Light)$/imu.test(panelText(e));
   const rowSelector='button,[role="button"],[role="option"],[role="menuitem"],[role="menuitemradio"],[role="radio"],[data-radix-collection-item],[tabindex]';
   const sliderSelector='input[type="range"],[role="slider"]';
   const usable=e=>enabledControl(e)&&!e.closest('a[href],[data-message-author-role],article,[data-disabled]');
   const allVisible=sel=>[...document.querySelectorAll(sel)].filter(usable);
   function targetRows(rows,key){
     const models=rows.filter(e=>modelId(e));
-    if(key==='ЧАТ')return models.filter(e=>/^(?:astra:)?6\.2$/.test(modelId(e)));
+    if(key==='ЧАТ')return models.filter(e=>modelId(e)==='sol:6.2');
     if(key==='MAX')return models.filter(e=>modelId(e)==='astra:6.3');
-    const astra=models.filter(e=>modelId(e).startsWith('astra:'));
-    const n=e=>Number(modelId(e).slice(6));
-    const low=Math.min(...astra.map(n));
-    return astra.filter(e=>n(e)===low&&low<6.3);
+    return models.filter(e=>modelId(e)==='luna:');
   }
   async function changePreset(key) {
     const route=location.href, form=attachedForm;
@@ -339,7 +336,7 @@
       if(!findPanel()&&!visibleControl(selected))open();
       panel=await waitFor(()=>{const p=findPanel();return p&&modelId(p.button)===target&&p;},'Модель не подтверждена');
     }
-    if(!panelLight(panel.button)&&!panelLight(panel.root)){
+    if(!panelLight(panel.button,key)&&!panelLight(panel.root,key)){
       guard();
       const s=panel.slider;
       if(s.matches('input[type="range"]')){
@@ -352,9 +349,9 @@
     }
     await waitFor(()=>{
       const p=findPanel();
-      return p&&modelId(p.button)===target&&(panelLight(p.button)||panelLight(p.root));
+      return p&&modelId(p.button)===target&&(panelLight(p.button,key)||panelLight(p.root,key));
     },'Модель выбрана, лёгкое усилие не подтверждено');
-    return target.replace('astra:','Astra ')+' · Лёгкий';
+    return target.replace(/^([^:]+):/,(_,name)=>name==='sol'?'GPT-6.2 Sol':name==='luna'?'GPT-6 Luna':name==='terra'?'GPT-6.1 Terra':'GPT-6.3 Astra')+' · '+(key==='ЧАТ'?'Instant':'Лёгкий');
   }
   for(const [el,key,title] of presets){
     el.title=title;
