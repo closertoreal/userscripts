@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         ChatGPT: кнопки «го» и «next»
 // @namespace    https://chatgpt.com/
-// @version      1.8.0
+// @version      1.8.1
 // @description  «го» отправляет команду с 2-orchestrator, «орк» вставляет упоминание.
 // @match        https://chatgpt.com/*
 // @match        https://chat.openai.com/*
@@ -34,14 +34,14 @@
       :is(#${ID},#${ORK}){
         all: initial !important;
         box-sizing: border-box !important; position:absolute !important; z-index:25 !important;
-        left:-62px !important; bottom:9px !important;
-        width:52px !important; min-width:52px !important; max-width:52px !important;
-        height:36px !important; min-height:36px !important; max-height:36px !important;
+        left:-58px !important; bottom:9px !important;
+        width:48px !important; min-width:48px !important; max-width:48px !important;
+        height:32px !important; min-height:32px !important; max-height:32px !important;
         display:flex !important; align-items:center !important; justify-content:center !important;
         flex:none !important; margin:0 !important; padding:0 !important;
-        border:1px solid color-mix(in srgb,currentColor 20%,transparent) !important; border-radius:18px !important;
-        background:var(--main-surface-primary,Canvas) !important; color:var(--text-primary,CanvasText) !important;
-        font:550 13px/1 system-ui,sans-serif !important;
+        border:0 !important; border-radius:16px !important;
+        background:color-mix(in srgb,var(--text-primary,CanvasText) 7%,var(--main-surface-primary,Canvas)) !important; color:var(--text-primary,CanvasText) !important;
+        font:550 13px/18px system-ui,sans-serif !important;
         white-space:nowrap !important; text-align:center !important; cursor:pointer !important;
         user-select:none !important; transition:background .15s ease !important;
       }
@@ -57,9 +57,10 @@
       :is(#${ID},#${ORK}):focus-visible{outline:2px solid currentColor !important;outline-offset:2px !important;}
       :is(#${ID},#${ORK})[data-busy="true"]{cursor:wait !important;opacity:.75 !important;}
       :is(#${ID},#${ORK})[data-warning="true"]{background:color-mix(in srgb,#D97706 15%,transparent) !important;}
-      #${ORK}{bottom:50px !important;}
-      form[data-cg-go-inset]{padding-left:64px !important;box-sizing:border-box !important;}
-      form[data-cg-go-inset] > :is(#${ID},#${ORK}){left:4px !important;}
+      #${ORK}{left:-110px !important;}
+      form[data-cg-go-inset]{padding-left:112px !important;box-sizing:border-box !important;}
+      form[data-cg-go-inset] > #${ORK}{left:4px !important;}
+      form[data-cg-go-inset] > #${ID}{left:56px !important;}
     `;
     (document.head || document.documentElement).appendChild(style);
   }
@@ -129,7 +130,26 @@
   function updatePlacement() {
     if (!attachedForm || !button.isConnected) return;
     const r = attachedForm.getBoundingClientRect();
-    attachedForm.toggleAttribute('data-cg-go-inset', r.left < 66);
+    attachedForm.toggleAttribute('data-cg-go-inset', r.left < 114);
+    for(const control of [button,ork]){
+      const label=control.firstElementChild;
+      const ctx=document.createElement('canvas').getContext('2d');
+      if(!ctx||!label)continue;
+      label.style.setProperty('transform','none','important');
+      const css=getComputedStyle(label);
+      ctx.font=css.fontWeight+' '+css.fontSize+' '+css.fontFamily;
+      ctx.textAlign='center';
+      const m=ctx.measureText(label.textContent);
+      const probe=document.createElement('span');
+      probe.style.cssText='display:inline-block;width:0;height:0;vertical-align:baseline';
+      label.append(probe);
+      const baseline=probe.getBoundingClientRect().top;
+      probe.remove();
+      const r=control.getBoundingClientRect(), l=label.getBoundingClientRect();
+      const dx=r.left+r.width/2-(l.left+l.width/2+(m.actualBoundingBoxRight-m.actualBoundingBoxLeft)/2);
+      const dy=r.top+r.height/2-(baseline+(m.actualBoundingBoxDescent-m.actualBoundingBoxAscent)/2);
+      if(Number.isFinite(dx)&&Number.isFinite(dy))label.style.setProperty('transform','translate('+dx+'px,'+dy+'px)','important');
+    }
   }
 
   const resizeObserver = new ResizeObserver(updatePlacement);
@@ -210,7 +230,7 @@
   const explicitSend = el => el.matches(SEND_EXPLICIT)||labels(el).some(v=>SEND_LABEL.test(v));
   const visibleControl = el => !!el && el.isConnected && !el.closest('[hidden],[aria-hidden="true"],[inert]') && el.getClientRects().length>0 && getComputedStyle(el).visibility!=='hidden' && getComputedStyle(el).display!=='none';
   const enabledControl = el => visibleControl(el)&&!el.disabled&&!el.matches(':disabled')&&el.getAttribute('aria-disabled')!=='true';
-  let sendDiagnostic={version:'1.8.0',state:'idle',controls:[],scopes:[],polls:0};
+  let sendDiagnostic={version:'1.8.1',state:'idle',controls:[],scopes:[],polls:0};
   function getSendButton(form, editor) {
     // The composer may place its action row beside, not inside, the editor form.
     // Only expand to a nearby ancestor containing the same editor; no page-wide click.
@@ -281,7 +301,7 @@
       try{command=resolveCommand(event,baseCommand);}catch(e){return warn(button,caption,e.message);}
       if(!command)return;
       button.dataset.goCommand=command;
-      sendDiagnostic={version:'1.8.0',state:'idle',controls:[],scopes:[],polls:0,command:caption};
+      sendDiagnostic={version:'1.8.1',state:'idle',controls:[],scopes:[],polls:0,command:caption};
       const editor = findEditor();
       const form = editor?.closest('form');
       if (!editor || !form) {publishSendDiagnostic('editor-not-found');return warn(button, caption, 'Поле ввода не найдено');}
