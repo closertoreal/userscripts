@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         ChatGPT: кнопки «го» и «next»
 // @namespace    https://chatgpt.com/
-// @version      1.8.1
+// @version      1.8.5
 // @description  «го» отправляет команду с 2-orchestrator, «орк» вставляет упоминание.
 // @match        https://chatgpt.com/*
 // @match        https://chat.openai.com/*
@@ -19,6 +19,9 @@
   const GO_PROMPT = 'го';
   const APP = '2-orchestrator', PATH = 'app://plugins_6b1bce9235048191af5a4af4ffc41dcc';
   const ORK = 'tm-chatgpt-ork-button';
+  const CHAT = 'tm-chatgpt-chat-button';
+  const MIN = 'tm-chatgpt-min-button';
+  const MAX = 'tm-chatgpt-max-button';
   const EDITOR_SELECTORS = [
     '.ProseMirror[data-composer-markdown][contenteditable="true"]',
     '[data-composer-input] [contenteditable="true"]',
@@ -31,7 +34,7 @@
     const style = document.createElement('style');
     style.id = STYLE_ID;
     style.textContent = `
-      :is(#${ID},#${ORK}){
+      :is(#${ID},#${ORK},#${CHAT},#${MIN},#${MAX}){
         all: initial !important;
         box-sizing: border-box !important; position:absolute !important; z-index:25 !important;
         left:-58px !important; bottom:9px !important;
@@ -45,22 +48,28 @@
         white-space:nowrap !important; text-align:center !important; cursor:pointer !important;
         user-select:none !important; transition:background .15s ease !important;
       }
-      :is(#${ID},#${ORK}) > .tm-go-label{
+      :is(#${ID},#${ORK},#${CHAT},#${MIN},#${MAX}) > .tm-go-label{
         all:initial !important; display:block !important; flex:none !important;
         font:inherit !important; color:inherit !important; white-space:nowrap !important;
         text-align:center !important; margin:0 !important; padding:0 !important;
       }
-      :is(#${ID},#${ORK})::before, :is(#${ID},#${ORK})::after{content:none !important;}
-      :is(#${ID},#${ORK}):hover{background:color-mix(in srgb, currentColor 8%, transparent) !important;}
-      :is(#${ID},#${ORK}):active{background:color-mix(in srgb, currentColor 14%, transparent) !important;}
-      @media(prefers-reduced-motion:reduce){:is(#${ID},#${ORK}){transition:none !important;}}
-      :is(#${ID},#${ORK}):focus-visible{outline:2px solid currentColor !important;outline-offset:2px !important;}
-      :is(#${ID},#${ORK})[data-busy="true"]{cursor:wait !important;opacity:.75 !important;}
-      :is(#${ID},#${ORK})[data-warning="true"]{background:color-mix(in srgb,#D97706 15%,transparent) !important;}
-      #${ORK}{left:-110px !important;}
-      form[data-cg-go-inset]{padding-left:112px !important;box-sizing:border-box !important;}
+      :is(#${ID},#${ORK},#${CHAT},#${MIN},#${MAX})::before, :is(#${ID},#${ORK},#${CHAT},#${MIN},#${MAX})::after{content:none !important;}
+      :is(#${ID},#${ORK},#${CHAT},#${MIN},#${MAX}):hover{background:color-mix(in srgb, currentColor 8%, transparent) !important;}
+      :is(#${ID},#${ORK},#${CHAT},#${MIN},#${MAX}):active{background:color-mix(in srgb, currentColor 14%, transparent) !important;}
+      @media(prefers-reduced-motion:reduce){:is(#${ID},#${ORK},#${CHAT},#${MIN},#${MAX}){transition:none !important;}}
+      :is(#${ID},#${ORK},#${CHAT},#${MIN},#${MAX}):focus-visible{outline:2px solid currentColor !important;outline-offset:2px !important;}
+      :is(#${ID},#${ORK},#${CHAT},#${MIN},#${MAX})[data-busy="true"]{cursor:wait !important;opacity:.75 !important;}
+      :is(#${ID},#${ORK},#${CHAT},#${MIN},#${MAX})[data-warning="true"]{background:color-mix(in srgb,#D97706 15%,transparent) !important;}
+      #${ORK}{left:-266px !important;}
+      #${ID}{left:-214px !important;}
+      #${MIN}{left:-110px !important;}
+      #${CHAT}{left:-162px !important;}
+      form[data-cg-go-inset]{padding-left:268px !important;box-sizing:border-box !important;}
       form[data-cg-go-inset] > #${ORK}{left:4px !important;}
       form[data-cg-go-inset] > #${ID}{left:56px !important;}
+      form[data-cg-go-inset] > #${CHAT}{left:108px !important;}
+      form[data-cg-go-inset] > #${MIN}{left:160px !important;}
+      form[data-cg-go-inset] > #${MAX}{left:212px !important;}
     `;
     (document.head || document.documentElement).appendChild(style);
   }
@@ -85,6 +94,8 @@
   }
   const button = makeButton(ID, 'го');
   const ork = makeButton(ORK,'орк');
+  const chat = makeButton(CHAT,'ЧАТ');
+  const min = makeButton(MIN,'MIN'), max = makeButton(MAX,'MAX');
   button.dataset.cgGoProtocol='mention-v3';
 
   const visible = el => {
@@ -130,8 +141,8 @@
   function updatePlacement() {
     if (!attachedForm || !button.isConnected) return;
     const r = attachedForm.getBoundingClientRect();
-    attachedForm.toggleAttribute('data-cg-go-inset', r.left < 114);
-    for(const control of [button,ork]){
+    attachedForm.toggleAttribute('data-cg-go-inset', r.left < 270);
+    for(const control of [button,ork,chat,min,max]){
       const label=control.firstElementChild;
       const ctx=document.createElement('canvas').getContext('2d');
       if(!ctx||!label)continue;
@@ -160,6 +171,9 @@
     if (attachedForm && attachedForm!==form) attachedForm.removeAttribute('data-cg-go-inset');
     if (!form) {
       ork.remove();
+      chat.remove();
+      min.remove();
+      max.remove();
       if (button.isConnected) button.remove();
       attachedForm = null;
       if (observedForm) resizeObserver.unobserve(observedForm);
@@ -167,10 +181,10 @@
       return;
     }
 
-    if (attachedForm !== form || button.parentElement !== form || ork.parentElement !== form) {
+    if (attachedForm !== form || button.parentElement !== form || ork.parentElement !== form || chat.parentElement !== form || min.parentElement !== form || max.parentElement !== form) {
       // Не оборачиваем и не переносим штатные элементы ChatGPT.
       if (getComputedStyle(form).position === 'static') form.style.position = 'relative';
-      form.append(button,ork);
+      form.append(button,ork,chat,min,max);
       attachedForm = form;
       if (observedForm) resizeObserver.unobserve(observedForm);
       resizeObserver.observe(form);
@@ -229,15 +243,120 @@
   const runningControl = el => el.matches('[data-testid="stop-button"],[data-testid="composer-stop-button"]')||labels(el).some(v=>STOP_LABEL.test(v))||(el.matches(SEND_EXPLICIT)&&stopLike(el));
   const explicitSend = el => el.matches(SEND_EXPLICIT)||labels(el).some(v=>SEND_LABEL.test(v));
   const visibleControl = el => !!el && el.isConnected && !el.closest('[hidden],[aria-hidden="true"],[inert]') && el.getClientRects().length>0 && getComputedStyle(el).visibility!=='hidden' && getComputedStyle(el).display!=='none';
+  // S07.1: read-only discovery; never click a candidate during discovery.
+  function findModelControlCandidates(root = document) {
+    const selectors = [
+      'button[data-testid="model-switcher-dropdown-button"]',
+      'button[data-testid="model-selector"]',
+      '[role="button"][data-testid="model-switcher-dropdown-button"]',
+      'button[aria-haspopup="menu"]',
+      'button[aria-haspopup="listbox"]'
+    ];
+    const candidates = [...new Set(selectors.flatMap(selector => [...root.querySelectorAll(selector)]))];
+    return candidates.filter(el => {
+      const testid = el.getAttribute('data-testid') || '';
+      const label = [el.getAttribute('aria-label'), el.getAttribute('title')].filter(Boolean).join(' ');
+      return /^(model-switcher-dropdown-button|model-selector)$/.test(testid) ||
+        /^(?:select|choose|switch|change) (?:a |the )?model\b|^(?:выбрать|сменить|переключить) модель(?=$|[\s,:])/iu.test(label);
+    });
+  }
   const enabledControl = el => visibleControl(el)&&!el.disabled&&!el.matches(':disabled')&&el.getAttribute('aria-disabled')!=='true';
-  let sendDiagnostic={version:'1.8.1',state:'idle',controls:[],scopes:[],polls:0};
+  const presets = [[chat,'ЧАТ','Instant'],[min,'MIN','Astra с наименьшим номером · Light'],[max,'MAX','Astra 6.3 · Light']];
+  const captionOf = el => (el.innerText || el.textContent || el.getAttribute('aria-label') || '').trim().split('\n')[0].trim();
+  const family = s => s.match(/^(?:(?:Work|Работа|ChatGPT)\s*[-·:]?\s*)?Astra\s*(\d+(?:\.\d+)?)(?:\s*[-·,]?\s*(?:Light|Л[её]гкий|Standard|Стандартный|Heavy|Тяж[её]лый))?$/iu)?.[1];
+  const instant = s => /^(?:(?:ChatGPT|Chat|Чат)\s*[-·:]?\s*)?Instant$/iu.test(s);
+  const light = s => /^(?:Light|Л[её]гкий)$/iu.test(s);
+  function choose(rows,key) {
+    const choices = rows.filter(enabledControl);
+    if(key==='ЧАТ')return choices.filter(e=>instant(captionOf(e)));
+    if(key==='Light')return choices.filter(e=>light(captionOf(e)));
+    const models=choices.filter(e=>family(captionOf(e)));
+    const number=e=>family(captionOf(e));
+    const lowest=Math.min(...models.map(e=>Number(number(e))));
+    return models.filter(e=>key==='MAX'?number(e)==='6.3':Number(number(e))===lowest && lowest<6.3);
+  }
+  const one = (a,msg) => {if(a.length!==1)throw Error(msg);return a[0];};
+  const effortControls=()=>[...document.querySelectorAll('button[data-testid*="effort"],button[data-testid*="thinking-time"],button[aria-haspopup]')]
+    .filter(e=>enabledControl(e)&&(/effort|thinking-time/i.test(e.dataset.testid||'')||labels(e).some(s=>/^(?:thinking time|reasoning effort|время размышления|усилие)/iu.test(s))));
+  const currentModel=()=>one(findModelControlCandidates().filter(enabledControl),'Не удалось определить переключатель модели');
+  const menus=()=>[...document.querySelectorAll('[role="menu"],[role="listbox"]')].filter(visibleControl);
+  async function changePreset(key) {
+    const route=location.href, form=attachedForm;
+    const guard=()=>{
+      if(location.href!==route||!form?.isConnected||attachedForm!==form)throw Error('Чат изменился');
+      if([...document.querySelectorAll(CONTROL)].some(e=>visibleControl(e)&&runningControl(e))||document.querySelector('.result-streaming,[data-is-streaming="true"]'))throw Error('Дождись окончания ответа');
+      if(!findEditor()||readText(findEditor())||form.querySelector('[data-testid*="attachment"],[data-testid*="file-preview"],[data-testid*="remove-file"],[data-type="appMention"]')||[...form.querySelectorAll('input[type=file]')].some(e=>e.files?.length))throw Error('Сначала сохрани черновик или вложения');
+    };
+    async function waitFor(fn,msg){
+      for(let i=0;i<30;i++){guard();const value=fn();if(value)return value;await delay(60);}
+      throw Error(msg);
+    }
+    async function pick(trigger,mode){
+      guard();
+      if(menus().length)throw Error('Сначала закрой открытое меню');
+      trigger.click();
+      let menu=await waitFor(()=>menus().find(e=>!trigger.getAttribute('aria-controls')||trigger.getAttribute('aria-controls')===e.id),'Меню не открылось');
+      if(menus().length!==1)throw Error('Открыто несколько меню');
+      const readRows=()=>[...menu.querySelectorAll('[role="menuitem"],[role="menuitemradio"],[role="option"],button')];
+      let rows=readRows();
+      if(!choose(rows,mode).length && mode!=='Light'){
+        const group=mode==='ЧАТ'?/^(Чат|Chat)$/iu:/^(Работа|Work)$/iu;
+        const groups=rows.filter(e=>enabledControl(e)&&group.test(captionOf(e))&&e.getAttribute('aria-haspopup')==='menu');
+        if(groups.length===1){
+          const parent=menu;
+          guard();
+          groups[0].click();
+          menu=await waitFor(()=>menus().find(e=>e!==parent&&(!groups[0].getAttribute('aria-controls')||groups[0].getAttribute('aria-controls')===e.id)),'Подменю недоступно');
+          rows=readRows();
+        }
+      }
+      const row=one(choose(rows,mode),'Нет однозначного варианта '+mode);
+      const name=captionOf(row);
+      guard();
+      row.click();
+      await waitFor(()=>!visibleControl(menu),'Выбор не подтверждён');
+      return name;
+    }
+    guard();
+    const target=await pick(currentModel(),key);
+    const matches=()=>findModelControlCandidates().filter(enabledControl).length===1 &&
+      (key==='ЧАТ'?instant(captionOf(currentModel())):family(captionOf(currentModel()))===family(target));
+    await waitFor(matches,'Модель не подтверждена');
+    if(key==='ЧАТ')return target;
+    const isLight=()=>/(?:^|[\s·,])(?:Light|Л[её]гкий)$/iu.test(captionOf(currentModel()))||
+      (effortControls().length===1&&light(captionOf(effortControls()[0])));
+    if(!isLight()){
+      const effort=one(effortControls(),'Модель выбрана, переключатель Light не найден');
+      await pick(effort,'Light');
+      await waitFor(()=>matches()&&isLight(),'Проверь модель и Light');
+    }
+    return 'Astra '+family(target)+' · Light';
+  }
+  for(const [el,key,title] of presets){
+    el.title=title;
+    el.setAttribute('aria-label',key+' · '+title);
+    el.addEventListener('click',async e=>{
+      e.preventDefault();e.stopPropagation();
+      if(busy)return;
+      busy=true;el.dataset.busy='true';
+      const note=document.createElement('div');
+      note.setAttribute('role','status');
+      note.style.cssText='position:fixed;bottom:140px;left:10%;max-width:80%;background:Canvas;color:CanvasText;padding:10px;z-index:2147483646;border:1px solid;border-radius:10px';
+      try{note.textContent=key+' · '+await changePreset(key);}
+      catch(err){note.textContent=key+' · '+err.message;}
+      finally{busy=false;delete el.dataset.busy;}
+      document.body.append(note);
+      setTimeout(()=>note.remove(),5000);
+    });
+  }
+  let sendDiagnostic={version:'1.8.5',state:'idle',controls:[],scopes:[],polls:0};
   function getSendButton(form, editor) {
     // The composer may place its action row beside, not inside, the editor form.
     // Only expand to a nearby ancestor containing the same editor; no page-wide click.
     const own=el=>el.form===form||(form.contains(el)&&el.closest('form')===form);
     const otherEditor=scope=>[...scope.querySelectorAll(EDITOR_SELECTORS.join(','))].some(el=>el!==editor&&visible(el)&&!editor.contains(el)&&!el.contains(editor));
     const near=el=>{const a=editor.getBoundingClientRect(),b=el.getBoundingClientRect();return Math.max(a.left-b.right,b.left-a.right,0)<=120&&Math.max(a.top-b.bottom,b.top-a.bottom,0)<=160;};
-    const safe=el=>el!==button&&el!==ork&&!el.closest('[data-turn-key],[data-final-response]')&&visibleControl(el);
+    const safe=el=>el!==button&&el!==ork&&el!==chat&&el!==min&&el!==max&&!el.closest('[data-turn-key],[data-final-response]')&&visibleControl(el);
     const related=[...form.elements].filter(el=>el.matches(CONTROL));
     const found=new Set();sendDiagnostic.controls=[];sendDiagnostic.scopes=[];
     const structuralLabel=v=>SEND_LABEL.test(v)||STOP_LABEL.test(v)?v:v?'[redacted]':'';
@@ -301,7 +420,7 @@
       try{command=resolveCommand(event,baseCommand);}catch(e){return warn(button,caption,e.message);}
       if(!command)return;
       button.dataset.goCommand=command;
-      sendDiagnostic={version:'1.8.1',state:'idle',controls:[],scopes:[],polls:0,command:caption};
+      sendDiagnostic={version:'1.8.5',state:'idle',controls:[],scopes:[],polls:0,command:caption};
       const editor = findEditor();
       const form = editor?.closest('form');
       if (!editor || !form) {publishSendDiagnostic('editor-not-found');return warn(button, caption, 'Поле ввода не найдено');}
@@ -354,7 +473,7 @@
 
   const mutationObserver = new MutationObserver(() => {
     // Во время генерации ответа DOM часто меняется. Не сканируем чат без нужды.
-    if (!attachedForm?.isConnected || !button.isConnected || !ork.isConnected) scheduleAttach();
+    if (!attachedForm?.isConnected || !button.isConnected || !ork.isConnected || !chat.isConnected || !min.isConnected || !max.isConnected) scheduleAttach();
   });
   mutationObserver.observe(document.documentElement, { childList: true, subtree: true });
   window.addEventListener('resize', updatePlacement, { passive: true });
