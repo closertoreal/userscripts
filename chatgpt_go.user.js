@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         ChatGPT: кнопки «го» и «next»
 // @namespace    https://chatgpt.com/
-// @version      1.8.8
+// @version      1.8.9
 // @description  «го» отправляет команду с 2-orchestrator, «орк» вставляет упоминание.
 // @match        https://chatgpt.com/*
 // @match        https://chat.openai.com/*
