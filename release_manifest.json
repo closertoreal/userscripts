@@ -2,7 +2,7 @@
   "go": {
     "name": "chatgpt_go",
     "old": "1.8.5",
-    "new": "1.8.8",
+    "new": "1.8.9",
     "source_sha": "d4442fd82fe275d04326013816d67c311f0c5a01e61907d713a9645da7eea73f",
     "source_bytes": 29156,
     "source_fnv": "3a534de5",
@@ -44,7 +44,7 @@
     "source_sha": "796f880e4d08196e30dd783bba9945cdf255477e62580fb791a7da6ada7c8d33",
     "source_bytes": 583519,
     "source_fnv": "b342576b",
-    "new": "0.10.5",
+    "new": "0.10.6",
     "sha": "9624cbae0b1c67d98bf42819d99365ebae0d138bc8f8895095a435becbc9a642",
     "bytes": 584438,
     "fnv": "96808618",
