@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         ChatGPT: кнопки «го» и «next»
 // @namespace    https://chatgpt.com/
-// @version      1.8.4
+// @version      1.8.5
 // @description  «го» отправляет команду с 2-orchestrator, «орк» вставляет упоминание.
 // @match        https://chatgpt.com/*
 // @match        https://chat.openai.com/*
@@ -95,17 +95,7 @@
   const button = makeButton(ID, 'го');
   const ork = makeButton(ORK,'орк');
   const chat = makeButton(CHAT,'ЧАТ');
-  chat.disabled = true;
-  chat.title = 'ЧАТ: переключение ещё не реализовано';
-  chat.setAttribute('aria-label',chat.title);
-  const min = makeButton(MIN,'MIN');
-  min.disabled = true;
-  min.title = 'MIN: переключение ещё не реализовано';
-  min.setAttribute('aria-label',min.title);
-  const max = makeButton(MAX,'MAX');
-  max.disabled = true;
-  max.title = 'MAX: переключение ещё не реализовано';
-  max.setAttribute('aria-label',max.title);
+  const min = makeButton(MIN,'MIN'), max = makeButton(MAX,'MAX');
   button.dataset.cgGoProtocol='mention-v3';
 
   const visible = el => {
@@ -267,11 +257,99 @@
       const testid = el.getAttribute('data-testid') || '';
       const label = [el.getAttribute('aria-label'), el.getAttribute('title')].filter(Boolean).join(' ');
       return /^(model-switcher-dropdown-button|model-selector)$/.test(testid) ||
-        /^(?:select|choose|switch|change) (?:a |the )?model\b|^(?:выбрать|сменить|переключить) модель\b/iu.test(label);
+        /^(?:select|choose|switch|change) (?:a |the )?model\b|^(?:выбрать|сменить|переключить) модель(?=$|[\s,:])/iu.test(label);
     });
   }
   const enabledControl = el => visibleControl(el)&&!el.disabled&&!el.matches(':disabled')&&el.getAttribute('aria-disabled')!=='true';
-  let sendDiagnostic={version:'1.8.1',state:'idle',controls:[],scopes:[],polls:0};
+  const presets = [[chat,'ЧАТ','Instant'],[min,'MIN','Astra с наименьшим номером · Light'],[max,'MAX','Astra 6.3 · Light']];
+  const captionOf = el => (el.innerText || el.textContent || el.getAttribute('aria-label') || '').trim().split('\n')[0].trim();
+  const family = s => s.match(/^(?:(?:Work|Работа|ChatGPT)\s*[-·:]?\s*)?Astra\s*(\d+(?:\.\d+)?)(?:\s*[-·,]?\s*(?:Light|Л[её]гкий|Standard|Стандартный|Heavy|Тяж[её]лый))?$/iu)?.[1];
+  const instant = s => /^(?:(?:ChatGPT|Chat|Чат)\s*[-·:]?\s*)?Instant$/iu.test(s);
+  const light = s => /^(?:Light|Л[её]гкий)$/iu.test(s);
+  function choose(rows,key) {
+    const choices = rows.filter(enabledControl);
+    if(key==='ЧАТ')return choices.filter(e=>instant(captionOf(e)));
+    if(key==='Light')return choices.filter(e=>light(captionOf(e)));
+    const models=choices.filter(e=>family(captionOf(e)));
+    const number=e=>family(captionOf(e));
+    const lowest=Math.min(...models.map(e=>Number(number(e))));
+    return models.filter(e=>key==='MAX'?number(e)==='6.3':Number(number(e))===lowest && lowest<6.3);
+  }
+  const one = (a,msg) => {if(a.length!==1)throw Error(msg);return a[0];};
+  const effortControls=()=>[...document.querySelectorAll('button[data-testid*="effort"],button[data-testid*="thinking-time"],button[aria-haspopup]')]
+    .filter(e=>enabledControl(e)&&(/effort|thinking-time/i.test(e.dataset.testid||'')||labels(e).some(s=>/^(?:thinking time|reasoning effort|время размышления|усилие)/iu.test(s))));
+  const currentModel=()=>one(findModelControlCandidates().filter(enabledControl),'Не удалось определить переключатель модели');
+  const menus=()=>[...document.querySelectorAll('[role="menu"],[role="listbox"]')].filter(visibleControl);
+  async function changePreset(key) {
+    const route=location.href, form=attachedForm;
+    const guard=()=>{
+      if(location.href!==route||!form?.isConnected||attachedForm!==form)throw Error('Чат изменился');
+      if([...document.querySelectorAll(CONTROL)].some(e=>visibleControl(e)&&runningControl(e))||document.querySelector('.result-streaming,[data-is-streaming="true"]'))throw Error('Дождись окончания ответа');
+      if(!findEditor()||readText(findEditor())||form.querySelector('[data-testid*="attachment"],[data-testid*="file-preview"],[data-testid*="remove-file"],[data-type="appMention"]')||[...form.querySelectorAll('input[type=file]')].some(e=>e.files?.length))throw Error('Сначала сохрани черновик или вложения');
+    };
+    async function waitFor(fn,msg){
+      for(let i=0;i<30;i++){guard();const value=fn();if(value)return value;await delay(60);}
+      throw Error(msg);
+    }
+    async function pick(trigger,mode){
+      guard();
+      if(menus().length)throw Error('Сначала закрой открытое меню');
+      trigger.click();
+      let menu=await waitFor(()=>menus().find(e=>!trigger.getAttribute('aria-controls')||trigger.getAttribute('aria-controls')===e.id),'Меню не открылось');
+      if(menus().length!==1)throw Error('Открыто несколько меню');
+      const readRows=()=>[...menu.querySelectorAll('[role="menuitem"],[role="menuitemradio"],[role="option"],button')];
+      let rows=readRows();
+      if(!choose(rows,mode).length && mode!=='Light'){
+        const group=mode==='ЧАТ'?/^(Чат|Chat)$/iu:/^(Работа|Work)$/iu;
+        const groups=rows.filter(e=>enabledControl(e)&&group.test(captionOf(e))&&e.getAttribute('aria-haspopup')==='menu');
+        if(groups.length===1){
+          const parent=menu;
+          guard();
+          groups[0].click();
+          menu=await waitFor(()=>menus().find(e=>e!==parent&&(!groups[0].getAttribute('aria-controls')||groups[0].getAttribute('aria-controls')===e.id)),'Подменю недоступно');
+          rows=readRows();
+        }
+      }
+      const row=one(choose(rows,mode),'Нет однозначного варианта '+mode);
+      const name=captionOf(row);
+      guard();
+      row.click();
+      await waitFor(()=>!visibleControl(menu),'Выбор не подтверждён');
+      return name;
+    }
+    guard();
+    const target=await pick(currentModel(),key);
+    const matches=()=>findModelControlCandidates().filter(enabledControl).length===1 &&
+      (key==='ЧАТ'?instant(captionOf(currentModel())):family(captionOf(currentModel()))===family(target));
+    await waitFor(matches,'Модель не подтверждена');
+    if(key==='ЧАТ')return target;
+    const isLight=()=>/(?:^|[\s·,])(?:Light|Л[её]гкий)$/iu.test(captionOf(currentModel()))||
+      (effortControls().length===1&&light(captionOf(effortControls()[0])));
+    if(!isLight()){
+      const effort=one(effortControls(),'Модель выбрана, переключатель Light не найден');
+      await pick(effort,'Light');
+      await waitFor(()=>matches()&&isLight(),'Проверь модель и Light');
+    }
+    return 'Astra '+family(target)+' · Light';
+  }
+  for(const [el,key,title] of presets){
+    el.title=title;
+    el.setAttribute('aria-label',key+' · '+title);
+    el.addEventListener('click',async e=>{
+      e.preventDefault();e.stopPropagation();
+      if(busy)return;
+      busy=true;el.dataset.busy='true';
+      const note=document.createElement('div');
+      note.setAttribute('role','status');
+      note.style.cssText='position:fixed;bottom:140px;left:10%;max-width:80%;background:Canvas;color:CanvasText;padding:10px;z-index:2147483646;border:1px solid;border-radius:10px';
+      try{note.textContent=key+' · '+await changePreset(key);}
+      catch(err){note.textContent=key+' · '+err.message;}
+      finally{busy=false;delete el.dataset.busy;}
+      document.body.append(note);
+      setTimeout(()=>note.remove(),5000);
+    });
+  }
+  let sendDiagnostic={version:'1.8.5',state:'idle',controls:[],scopes:[],polls:0};
   function getSendButton(form, editor) {
     // The composer may place its action row beside, not inside, the editor form.
     // Only expand to a nearby ancestor containing the same editor; no page-wide click.
@@ -342,7 +420,7 @@
       try{command=resolveCommand(event,baseCommand);}catch(e){return warn(button,caption,e.message);}
       if(!command)return;
       button.dataset.goCommand=command;
-      sendDiagnostic={version:'1.8.1',state:'idle',controls:[],scopes:[],polls:0,command:caption};
+      sendDiagnostic={version:'1.8.5',state:'idle',controls:[],scopes:[],polls:0,command:caption};
       const editor = findEditor();
       const form = editor?.closest('form');
       if (!editor || !form) {publishSendDiagnostic('editor-not-found');return warn(button, caption, 'Поле ввода не найдено');}
