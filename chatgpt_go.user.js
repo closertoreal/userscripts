@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         ChatGPT: кнопки «го» и «next»
 // @namespace    https://chatgpt.com/
-// @version      1.8.5
+// @version      1.8.6
 // @description  «го» отправляет команду с 2-orchestrator, «орк» вставляет упоминание.
 // @match        https://chatgpt.com/*
 // @match        https://chat.openai.com/*
@@ -262,7 +262,20 @@
   }
   const enabledControl = el => visibleControl(el)&&!el.disabled&&!el.matches(':disabled')&&el.getAttribute('aria-disabled')!=='true';
   const presets = [[chat,'ЧАТ','Instant'],[min,'MIN','Astra с наименьшим номером · Light'],[max,'MAX','Astra 6.3 · Light']];
-  const captionOf = el => (el.innerText || el.textContent || el.getAttribute('aria-label') || '').trim().split('\n')[0].trim();
+  const captionOf = el => {
+    const raw=(el.innerText||el.textContent||'').trim();
+    const parts=[raw,el.getAttribute('aria-label'),el.getAttribute('title'),...[...(el.querySelectorAll?.('span,strong,[data-label]')||[])].map(n=>n.innerText)].filter(Boolean);
+    for(const part of parts){
+      const s=part.replace(/\s+/g,' ').replace(/(\d),(\d)/g,'$1.$2').trim();
+      const found=s.match(/(?:^|[\s·:(])(?:Astra\s*\d+(?:\.\d+)?|Instant)(?=$|[\s·,:)\-–—])/iu);
+      if(found&&!/Instant\s+Pro|Astra\s*\d+(\.\d+)?\s+(?:Pro|Max|Mini)\b/iu.test(s)){
+        const model=found[0].replace(/^[\s·:(]+/,'');
+        return /astra/i.test(model)&&/(?:^|[\s·,])(?:Light|Л[её]гкий)$/iu.test(s)?model+' Light':model;
+      }
+    }
+    const line=(raw||parts[0]||'').split('\n')[0].trim();
+    return line.replace(/^(?:Усилие|Уровень|Reasoning effort|Thinking time)\s*[:·]?\s*/iu,'');
+  };
   const family = s => s.match(/^(?:(?:Work|Работа|ChatGPT)\s*[-·:]?\s*)?Astra\s*(\d+(?:\.\d+)?)(?:\s*[-·,]?\s*(?:Light|Л[её]гкий|Standard|Стандартный|Heavy|Тяж[её]лый))?$/iu)?.[1];
   const instant = s => /^(?:(?:ChatGPT|Chat|Чат)\s*[-·:]?\s*)?Instant$/iu.test(s);
   const light = s => /^(?:Light|Л[её]гкий)$/iu.test(s);
@@ -277,9 +290,9 @@
   }
   const one = (a,msg) => {if(a.length!==1)throw Error(msg);return a[0];};
   const effortControls=()=>[...document.querySelectorAll('button[data-testid*="effort"],button[data-testid*="thinking-time"],button[aria-haspopup]')]
-    .filter(e=>enabledControl(e)&&(/effort|thinking-time/i.test(e.dataset.testid||'')||labels(e).some(s=>/^(?:thinking time|reasoning effort|время размышления|усилие)/iu.test(s))));
+    .filter(e=>enabledControl(e)&&(/effort|thinking-time/i.test(e.dataset.testid||'')||/^(?:Standard|Heavy|Light|Л[её]гкий|Стандартный|Высокий)$/iu.test(captionOf(e))||labels(e).some(s=>/^(?:thinking time|reasoning effort|время размышления|усилие)/iu.test(s))));
   const currentModel=()=>one(findModelControlCandidates().filter(enabledControl),'Не удалось определить переключатель модели');
-  const menus=()=>[...document.querySelectorAll('[role="menu"],[role="listbox"]')].filter(visibleControl);
+  const menus=()=>[...document.querySelectorAll('[role="menu"],[role="listbox"],[role="dialog"],[data-radix-popper-content-wrapper],[data-radix-menu-content],[popover][data-state="open"]')].filter(visibleControl);
   async function changePreset(key) {
     const route=location.href, form=attachedForm;
     const guard=()=>{
@@ -293,29 +306,53 @@
     }
     async function pick(trigger,mode){
       guard();
-      if(menus().length)throw Error('Сначала закрой открытое меню');
+      const previous=new Set(menus());
+      const active=()=>menus().filter(m=>!previous.has(m));
+      const selector='[role="menuitem"],[role="menuitemradio"],[role="menuitemcheckbox"],[role="radio"],[role="option"],[role="tab"],[role="button"],[data-radix-collection-item],button';
+      function rowsNow(){
+        const roots=active(), id=trigger.getAttribute('aria-controls');
+        const owned=id&&document.getElementById?.(id);
+        if(owned&&visibleControl(owned)&&!previous.has(owned))roots.push(owned);
+        const rows=[...new Set(roots.flatMap(m=>[...m.querySelectorAll(selector)]))];
+        return rows.filter(e=>enabledControl(e)&&!e.closest?.('a[href]')&&!e.hasAttribute?.('data-disabled')&&!rows.some(other=>other!==e&&other.contains?.(e)&&captionOf(other)===captionOf(e)));
+      }
+      if(previous.size)throw Error('Сначала закрой открытое меню');
       trigger.click();
-      let menu=await waitFor(()=>menus().find(e=>!trigger.getAttribute('aria-controls')||trigger.getAttribute('aria-controls')===e.id),'Меню не открылось');
-      if(menus().length!==1)throw Error('Открыто несколько меню');
-      const readRows=()=>[...menu.querySelectorAll('[role="menuitem"],[role="menuitemradio"],[role="option"],button')];
-      let rows=readRows();
-      if(!choose(rows,mode).length && mode!=='Light'){
-        const group=mode==='ЧАТ'?/^(Чат|Chat)$/iu:/^(Работа|Work)$/iu;
-        const groups=rows.filter(e=>enabledControl(e)&&group.test(captionOf(e))&&e.getAttribute('aria-haspopup')==='menu');
-        if(groups.length===1){
-          const parent=menu;
+      let opened=false, seen=0, stable='', tries=0;
+      for(let i=0;i<60;i++){
+        await delay(65);
+        guard();
+        const rows=rowsNow();
+        seen=Math.max(seen,rows.length);
+        const signature=JSON.stringify(rows.map(captionOf));
+        tries=signature===stable?tries+1:0;
+        stable=signature;
+        if(tries<2)continue;
+        const options=choose(rows,mode);
+        if(options.length>1)throw Error('Несколько вариантов '+mode);
+        if(options.length===1){
+          const row=options[0], name=captionOf(row);
           guard();
-          groups[0].click();
-          menu=await waitFor(()=>menus().find(e=>e!==parent&&(!groups[0].getAttribute('aria-controls')||groups[0].getAttribute('aria-controls')===e.id)),'Подменю недоступно');
-          rows=readRows();
+          row.click();
+          return name;
+        }
+        if(opened||mode==='Light'||tries<4)continue;
+        const pattern=mode==='ЧАТ'?/^(Чат|Chat|Режим чата|Chat mode)$/iu:/^(Работа|Work|Режим работы|Work mode)$/iu;
+        const groups=rows.filter(e=>pattern.test(captionOf(e)));
+        if(groups.length===1){
+          const group=groups[0];
+          opened=true;
+          if(group.getAttribute('aria-expanded')==='true')continue;
+          if(group.getAttribute('aria-haspopup')==='menu'&&group.dispatchEvent){
+            group.dispatchEvent(new PointerEvent('pointermove',{bubbles:true,pointerType:'mouse'}));
+            await delay(300);
+            guard();
+            if(choose(rowsNow(),mode).length||!enabledControl(group)||group.getAttribute('aria-expanded')==='true')continue;
+          }
+          group.click();
         }
       }
-      const row=one(choose(rows,mode),'Нет однозначного варианта '+mode);
-      const name=captionOf(row);
-      guard();
-      row.click();
-      await waitFor(()=>!visibleControl(menu),'Выбор не подтверждён');
-      return name;
+      throw Error('Нет однозначного варианта '+mode+' · пунктов '+seen+' · раздел '+(opened?'найден':'не найден'));
     }
     guard();
     const target=await pick(currentModel(),key);
@@ -326,6 +363,7 @@
     const isLight=()=>/(?:^|[\s·,])(?:Light|Л[её]гкий)$/iu.test(captionOf(currentModel()))||
       (effortControls().length===1&&light(captionOf(effortControls()[0])));
     if(!isLight()){
+      await waitFor(()=>effortControls().length&&!menus().length,'Модель выбрана, меню усилия недоступно');
       const effort=one(effortControls(),'Модель выбрана, переключатель Light не найден');
       await pick(effort,'Light');
       await waitFor(()=>matches()&&isLight(),'Проверь модель и Light');
@@ -349,7 +387,7 @@
       setTimeout(()=>note.remove(),5000);
     });
   }
-  let sendDiagnostic={version:'1.8.5',state:'idle',controls:[],scopes:[],polls:0};
+  let sendDiagnostic={version:'1.8.6',state:'idle',controls:[],scopes:[],polls:0};
   function getSendButton(form, editor) {
     // The composer may place its action row beside, not inside, the editor form.
     // Only expand to a nearby ancestor containing the same editor; no page-wide click.
@@ -420,7 +458,7 @@
       try{command=resolveCommand(event,baseCommand);}catch(e){return warn(button,caption,e.message);}
       if(!command)return;
       button.dataset.goCommand=command;
-      sendDiagnostic={version:'1.8.5',state:'idle',controls:[],scopes:[],polls:0,command:caption};
+      sendDiagnostic={version:'1.8.6',state:'idle',controls:[],scopes:[],polls:0,command:caption};
       const editor = findEditor();
       const form = editor?.closest('form');
       if (!editor || !form) {publishSendDiagnostic('editor-not-found');return warn(button, caption, 'Поле ввода не найдено');}
