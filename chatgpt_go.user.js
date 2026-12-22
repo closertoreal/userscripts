@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         ChatGPT: кнопки «го» и «next»
 // @namespace    https://chatgpt.com/
-// @version      1.8.9
+// @version      1.8.10
 // @description  «го» отправляет команду с 2-orchestrator, «орк» вставляет упоминание.
 // @match        https://chatgpt.com/*
 // @match        https://chat.openai.com/*
@@ -288,7 +288,6 @@
     const guard=()=>{
       if(location.href!==route||!form?.isConnected||attachedForm!==form)throw Error('Чат изменился');
       if([...document.querySelectorAll(CONTROL)].some(e=>visibleControl(e)&&runningControl(e))||document.querySelector('.result-streaming,[data-is-streaming="true"]'))throw Error('Дождись окончания ответа');
-      if(!findEditor()||readText(findEditor())||form.querySelector('[data-testid*="attachment"],[data-testid*="file-preview"],[data-testid*="remove-file"],[data-type="appMention"]')||[...form.querySelectorAll('input[type=file]')].some(e=>e.files?.length))throw Error('Сначала сохрани черновик или вложения');
     };
     async function waitFor(fn,msg){
       for(let i=0;i<30;i++){guard();const value=fn();if(value)return value;await delay(60);}
@@ -370,7 +369,7 @@
       setTimeout(()=>note.remove(),5000);
     });
   }
-  let sendDiagnostic={version:'1.8.7',state:'idle',controls:[],scopes:[],polls:0};
+  let sendDiagnostic={version:'1.8.10',state:'idle',controls:[],scopes:[],polls:0};
   function getSendButton(form, editor) {
     // The composer may place its action row beside, not inside, the editor form.
     // Only expand to a nearby ancestor containing the same editor; no page-wide click.
@@ -441,7 +440,7 @@
       try{command=resolveCommand(event,baseCommand);}catch(e){return warn(button,caption,e.message);}
       if(!command)return;
       button.dataset.goCommand=command;
-      sendDiagnostic={version:'1.8.7',state:'idle',controls:[],scopes:[],polls:0,command:caption};
+      sendDiagnostic={version:'1.8.10',state:'idle',controls:[],scopes:[],polls:0,command:caption};
       const editor = findEditor();
       const form = editor?.closest('form');
       if (!editor || !form) {publishSendDiagnostic('editor-not-found');return warn(button, caption, 'Поле ввода не найдено');}
