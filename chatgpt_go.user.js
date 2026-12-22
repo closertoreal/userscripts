@@ -329,9 +329,10 @@
       if(!editor.contains(document.activeElement))throw Error('Фокус не вернулся в поле ввода');
       return target+' · Лёгкий';
     }
+    try {
     guard();
     const t=await waitFor(trigger,'Не найдена кнопка выбора модели');
-    if(t.getAttribute('aria-expanded')!=='true'&&matches(t)&&light(t))return finishPreset();
+    if(t.getAttribute('aria-expanded')!=='true'&&matches(t)&&light(t))return await finishPreset();
     if(t.getAttribute('aria-expanded')!=='true')t.click();
     let r=await waitFor(row,'Не найден пункт выбора модели');
     if(!matches(r)){
@@ -354,7 +355,19 @@
     }
     await waitFor(()=>{const e=row();return e&&matches(e)&&light(e);},'Лёгкое усилие не подтверждено');
     const close=trigger();if(close?.getAttribute('aria-expanded')==='true')close.click();
-    return finishPreset();
+    return await finishPreset();
+    } finally {
+      if(key==='ЧАТ'&&location.href===route&&form?.isConnected&&attachedForm===form){
+        const t=trigger();
+        if(t?.getAttribute('aria-expanded')==='true')t.click();
+        await delay(100);
+        const e=findEditor();
+        if(e?.closest('form')===form){
+          e.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerType:'mouse',isPrimary:true,button:0,buttons:1}));
+          e.focus({preventScroll:true});e.click();
+        }
+      }
+    }
   }
   for(const [el,key,title] of presets){
     el.title=title;
