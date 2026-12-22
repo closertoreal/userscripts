@@ -2,15 +2,15 @@
   "go": {
     "name": "chatgpt_go",
     "old": "1.8.5",
-    "new": "1.8.10",
+    "new": "1.8.11",
     "source_sha": "d4442fd82fe275d04326013816d67c311f0c5a01e61907d713a9645da7eea73f",
     "source_bytes": 29156,
     "source_fnv": "3a534de5",
-    "sha": "7c02d4200946d590c5bdad40cf4359d8cd3d66578a0fe049d07e7985dfa8d86d",
-    "bytes": 29736,
-    "fnv": "f52d03f1",
-    "gitsha": "e8d960020e97df1de45d498794b9f93aa73b05d6",
-    "lines": 502
+    "sha": "9588b5df40428ba9c2a9def39583b61eb2acaad96c2b253822fb512eed1fc2df",
+    "bytes": 27660,
+    "fnv": "19d2dd06",
+    "gitsha": "ca105022e07c61dccb8b8f87f53a2590cb54d8a4",
+    "lines": 463
   },
   "auto": {
     "name": "chatgpt_auto_next",
@@ -44,12 +44,12 @@
     "source_sha": "796f880e4d08196e30dd783bba9945cdf255477e62580fb791a7da6ada7c8d33",
     "source_bytes": 583519,
     "source_fnv": "b342576b",
-    "new": "0.10.8",
-    "sha": "748a426eda6d92e3f8c21b2137384aea8ccafeb7769174f5b29e814658d1e3d2",
-    "bytes": 584100,
-    "fnv": "8099cc17",
-    "lines": 6714,
-    "gitsha": "6e7c3d3f980201dd75f4171a23fd724c3951cdcd"
+    "new": "0.10.9",
+    "sha": "1dec22c670f4fa9e88749bca1da295b84c17736674a0573a34c7d59eb25e263f",
+    "bytes": 582024,
+    "fnv": "5c6f1599",
+    "lines": 6675,
+    "gitsha": "f59e0812b98f8e7fe7d043016461d79b9f564eb4"
   },
   "bookmarks": {
     "name": "chatgpt_reading_bookmarks",

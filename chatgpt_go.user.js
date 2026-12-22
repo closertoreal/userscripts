@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         ChatGPT: кнопки «го» и «next»
 // @namespace    https://chatgpt.com/
-// @version      1.8.10
+// @version 1.8.11
 // @description  «го» отправляет команду с 2-orchestrator, «орк» вставляет упоминание.
 // @match        https://chatgpt.com/*
 // @match        https://chat.openai.com/*
@@ -261,96 +261,57 @@
     });
   }
   const enabledControl = el => visibleControl(el)&&!el.disabled&&!el.matches(':disabled')&&el.getAttribute('aria-disabled')!=='true';
-  const presets = [[chat,'ЧАТ','6.2 · Лёгкий'],[min,'MIN','Младшая Astra · Лёгкий'],[max,'MAX','6.3 Astra · Лёгкий']];
-  const panelText=e=>(e?.innerText||e?.textContent||'').trim();
-  const modelId=e=>{
-    const text=[panelText(e),e.getAttribute('aria-label')||''].join('\n').replace(/(\d),(\d)/g,'$1.$2');
-    const ids=new Set();
-    for(const line of text.split('\n')){
-      const m=line.trim().match(/^(?:ChatGPT\s*|GPT[\s-]*)?(?:(\d+(?:\.\d+)?)\s*)?(Astra|Sol|Terra|Luna)?(?:\s*[›>✓✔])?$/iu);
-      if(m&&(m[1]||m[2]))ids.add((m[2]||'model').toLowerCase()+':'+(m[1]||''));
-    }
-    return ids.size===1?[...ids][0]:'';
-  };
-  const panelLight=(e,key)=>key==='ЧАТ'?/^(?:Instant)$/imu.test(panelText(e)):/^(?:Л[её]гкий|Light)$/imu.test(panelText(e));
-  const rowSelector='button,[role="button"],[role="option"],[role="menuitem"],[role="menuitemradio"],[role="radio"],[data-radix-collection-item],[tabindex]';
-  const sliderSelector='input[type="range"],[role="slider"]';
-  const usable=e=>enabledControl(e)&&!e.closest('a[href],[data-message-author-role],article,[data-disabled]');
-  const allVisible=sel=>[...document.querySelectorAll(sel)].filter(usable);
-  function targetRows(rows,key){
-    const models=rows.filter(e=>modelId(e));
-    if(key==='ЧАТ')return models.filter(e=>modelId(e)==='sol:6.2');
-    if(key==='MAX')return models.filter(e=>modelId(e)==='astra:6.3');
-    return models.filter(e=>modelId(e)==='luna:');
-  }
+  const presets = [[chat,'ЧАТ','6.2 Sol · Лёгкий'],[min,'MIN','6.1 Terra · Лёгкий'],[max,'MAX','6.3 Astra · Лёгкий']];
+  const panelText=e=>(e?.innerText||e?.textContent||'').trim().replace(/\s+/g,' ');
+  const usable=e=>enabledControl(e)&&!e.closest('[data-message-author-role],article,[data-disabled]');
   async function changePreset(key) {
     const route=location.href, form=attachedForm;
+    const target={'ЧАТ':'6.2 Sol',MIN:'6.1 Terra',MAX:'6.3 Astra'}[key];
+    const matches=e=>panelText(e).toLowerCase().includes(target.toLowerCase());
+    const light=e=>/(?:Л[её]гкий|Light)/iu.test(panelText(e));
     const guard=()=>{
       if(location.href!==route||!form?.isConnected||attachedForm!==form)throw Error('Чат изменился');
       if([...document.querySelectorAll(CONTROL)].some(e=>visibleControl(e)&&runningControl(e))||document.querySelector('.result-streaming,[data-is-streaming="true"]'))throw Error('Дождись окончания ответа');
     };
+    const one=(root,sel,filter=()=>true)=>{
+      const found=[...root.querySelectorAll(sel)].filter(e=>usable(e)&&filter(e));
+      return found.length===1?found[0]:null;
+    };
     async function waitFor(fn,msg){
-      for(let i=0;i<30;i++){guard();const value=fn();if(value)return value;await delay(60);}
+      for(let i=0;i<60;i++){guard();const v=fn();if(v)return v;await delay(50);}
       throw Error(msg);
     }
+    const trigger=()=>one(document,'button[aria-label="Выбрать модель ChatGPT"]');
+    const menu=()=>one(document,'[role="menu"][data-state="open"]',e=>!!e.querySelector('[role="menuitem"][aria-label="Выбрать модель"]'));
+    const row=()=>{const m=menu();return m&&one(m,'[role="menuitem"][aria-label="Выбрать модель"]');};
+    const slider=()=>{const m=menu();return m&&one(m,'[role="slider"]');};
     guard();
-    const findPanel=()=>{
-      for(const slider of allVisible(sliderSelector)){
-        let root=slider.parentElement;
-        for(let i=0;root&&i<8&&root!==document.body&&root!==form;i++,root=root.parentElement){
-          const buttons=[...root.querySelectorAll(rowSelector+',div,span')].filter(e=>usable(e)&&modelId(e)&&!e.contains(slider));
-          const clickable=buttons.filter(e=>e.matches?.(rowSelector));
-          const inner=(clickable.length?clickable:buttons).filter(e=>!(clickable.length?clickable:buttons).some(b=>b!==e&&e.contains(b)));
-          if(inner.length===1)return {root,slider,button:inner[0]};
-        }
-      }
-    };
-    const open=()=>{
-      const controls=allVisible('button,[role="button"]').filter(e=>[panelText(e),...labels(e)].some(v=>/^(?:Выберите усилие|Choose effort|Select effort|Л[её]гкий|Light)$/iu.test(v.trim()))&&(form.contains(e)||e.hasAttribute('aria-haspopup')||/effort/i.test(e.dataset.testid||'')));
-      const choices=controls.length?controls:findModelControlCandidates().filter(usable);
-      if(choices.length!==1)throw Error('Не найден однозначный выбор усилия');
-      guard();choices[0].click();
-    };
-    if(!findPanel())open();
-    let panel=await waitFor(findPanel,'Не вижу ползунок и название модели');
-    let target=modelId(panel.button);
-    if(key==='MIN'||!targetRows([panel.button],key).length){
-      const original=panel.button;
-      const existing=new Set(allVisible(rowSelector));
-      guard();original.click();
-      let last='',stable=0;
-      const selected=await waitFor(()=>{
-        const rows=[...document.querySelectorAll(rowSelector+',div,span')]
-          .filter(e=>usable(e)&&e!==original&&modelId(e)&&!panel.root.contains(e));
-        const unique=rows.filter(e=>!rows.some(b=>b!==e&&e.contains(b)));
-        const signature=unique.map(modelId).join('|');
-        stable=last===signature?stable+1:0;last=signature;
-        const matches=targetRows(unique,key);
-        return stable>=3&&matches.length===1&&matches[0];
-      },'Не удалось выбрать '+key).catch(err=>{if(err.message.startsWith('Не удалось выбрать'))throw Error(err.message+' · модели '+(last||'—'));throw err;});
-      target=modelId(selected);
-      guard();selected.click();
-      await delay(350);
-      guard();
-      if(!findPanel()&&!visibleControl(selected))open();
-      panel=await waitFor(()=>{const p=findPanel();return p&&modelId(p.button)===target&&p;},'Модель не подтверждена');
+    const t=await waitFor(trigger,'Не найдена кнопка выбора модели');
+    if(t.getAttribute('aria-expanded')!=='true'&&matches(t)&&light(t))return target+' · Лёгкий';
+    if(t.getAttribute('aria-expanded')!=='true')t.click();
+    let r=await waitFor(row,'Не найден пункт выбора модели');
+    if(!matches(r)){
+      r.click();
+      const option=await waitFor(()=>{const m=menu();return m&&one(m,'[role="menuitemradio"]',matches);},'Не найден вариант '+target);
+      option.click();
+      r=await waitFor(()=>{const e=row();return e&&matches(e)&&e;},'Модель не подтверждена');
     }
-    if(!panelLight(panel.button,key)&&!panelLight(panel.root,key)){
-      guard();
-      const s=panel.slider;
-      if(s.matches('input[type="range"]')){
-        const set=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set;
-        set.call(s,s.min||'0');
-        for(const type of ['input','change'])s.dispatchEvent(new Event(type,{bubbles:true}));
-      }else{
-        for(const type of ['keydown','keyup'])s.dispatchEvent(new KeyboardEvent(type,{key:'Home',code:'Home',bubbles:true,cancelable:true}));
+    if(!light(r)){
+      const s=await waitFor(slider,'Не найден ползунок усилия');
+      const desired=key==='ЧАТ'?1:0;
+      const current=Number(s.getAttribute('aria-valuenow'));
+      if(!Number.isInteger(current)||desired>Number(s.getAttribute('aria-valuemax')))throw Error('Неизвестная шкала усилия');
+      for(let i=0;i<Math.abs(desired-current);i++){
+        const thumb=await waitFor(slider,'Ползунок исчез');
+        const arrow=desired>current?'ArrowRight':'ArrowLeft';
+        thumb.focus();thumb.dispatchEvent(new KeyboardEvent('keydown',{key:arrow,code:arrow,bubbles:true,cancelable:true}));
+        await delay(100);
       }
     }
-    await waitFor(()=>{
-      const p=findPanel();
-      return p&&modelId(p.button)===target&&(panelLight(p.button,key)||panelLight(p.root,key));
-    },'Модель выбрана, лёгкое усилие не подтверждено');
-    return target.replace(/^([^:]+):/,(_,name)=>name==='sol'?'GPT-6.2 Sol':name==='luna'?'GPT-6 Luna':name==='terra'?'GPT-6.1 Terra':'GPT-6.3 Astra')+' · '+(key==='ЧАТ'?'Instant':'Лёгкий');
+    await waitFor(()=>{const e=row();return e&&matches(e)&&light(e);},'Лёгкое усилие не подтверждено');
+    const close=trigger();if(close?.getAttribute('aria-expanded')==='true')close.click();
+    await waitFor(()=>{const e=trigger();return e&&e.getAttribute('aria-expanded')==='false'&&matches(e)&&light(e);},'Итоговые параметры не подтверждены');
+    return target+' · Лёгкий';
   }
   for(const [el,key,title] of presets){
     el.title=title;
@@ -369,7 +330,7 @@
       setTimeout(()=>note.remove(),5000);
     });
   }
-  let sendDiagnostic={version:'1.8.10',state:'idle',controls:[],scopes:[],polls:0};
+  let sendDiagnostic={version:'1.8.11',state:'idle',controls:[],scopes:[],polls:0};
   function getSendButton(form, editor) {
     // The composer may place its action row beside, not inside, the editor form.
     // Only expand to a nearby ancestor containing the same editor; no page-wide click.
@@ -440,7 +401,7 @@
       try{command=resolveCommand(event,baseCommand);}catch(e){return warn(button,caption,e.message);}
       if(!command)return;
       button.dataset.goCommand=command;
-      sendDiagnostic={version:'1.8.10',state:'idle',controls:[],scopes:[],polls:0,command:caption};
+      sendDiagnostic={version:'1.8.11',state:'idle',controls:[],scopes:[],polls:0,command:caption};
       const editor = findEditor();
       const form = editor?.closest('form');
       if (!editor || !form) {publishSendDiagnostic('editor-not-found');return warn(button, caption, 'Поле ввода не найдено');}
