@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         ChatGPT Tools
 // @namespace    local.chatgpt.tools
-// @version      0.10.4
+// @version      0.10.6
 // @description  Модульное управление ChatGPT; предварительная сборка, исходники закладок пока недоступны.
 // @match        https://*/*
 // @match        http://*/*
