@@ -44,12 +44,12 @@
     "source_sha": "796f880e4d08196e30dd783bba9945cdf255477e62580fb791a7da6ada7c8d33",
     "source_bytes": 583519,
     "source_fnv": "b342576b",
-    "new": "0.10.7",
-    "sha": "c7841670c955b3d896dc9ee703f1f7259b9412cf266cab29e332f42f21568c33",
+    "new": "0.10.8",
+    "sha": "748a426eda6d92e3f8c21b2137384aea8ccafeb7769174f5b29e814658d1e3d2",
     "bytes": 584100,
-    "fnv": "726787e1",
+    "fnv": "8099cc17",
     "lines": 6714,
-    "gitsha": "75f17f2568b87b91cd98a6a2b396fd886c9d540c"
+    "gitsha": "6e7c3d3f980201dd75f4171a23fd724c3951cdcd"
   },
   "bookmarks": {
     "name": "chatgpt_reading_bookmarks",
