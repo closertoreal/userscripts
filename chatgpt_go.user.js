@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         ChatGPT: кнопки «го» и «next»
 // @namespace    https://chatgpt.com/
-// @version 1.8.13
+// @version 1.8.14
 // @description  «го» отправляет команду с 2-orchestrator, «орк» вставляет упоминание.
 // @match        https://chatgpt.com/*
 // @match        https://chat.openai.com/*
@@ -261,14 +261,15 @@
     });
   }
   const enabledControl = el => visibleControl(el)&&!el.disabled&&!el.matches(':disabled')&&el.getAttribute('aria-disabled')!=='true';
-  const presets = [[chat,'ЧАТ','6.2 Sol · Лёгкий'],[min,'MIN','6.1 Terra · Лёгкий'],[max,'MAX','6.3 Astra · Лёгкий']];
+  const presets = [[chat,'ЧАТ','6.2 Sol · Instant'],[min,'MIN','6.1 Terra · Лёгкий'],[max,'MAX','6.3 Astra · Лёгкий']];
   const panelText=e=>(e?.innerText||e?.textContent||'').trim().replace(/\s+/g,' ');
   const usable=e=>enabledControl(e)&&!e.closest('[data-message-author-role],article,[data-disabled]');
   async function changePreset(key) {
     const route=location.href, form=attachedForm;
     const target={'ЧАТ':'6.2 Sol',MIN:'6.1 Terra',MAX:'6.3 Astra'}[key];
     const matches=e=>panelText(e).toLowerCase().includes(target.toLowerCase());
-    const light=e=>/(?:Л[её]гкий|Light)/iu.test(panelText(e));
+    const light=e=>key==='ЧАТ'?/\bInstant\b/iu.test(panelText(e)):/(?:Л[её]гкий|Light)/iu.test(panelText(e));
+    const effort=key==='ЧАТ'?'Instant':'Лёгкий';
     const guard=()=>{
       if(location.href!==route||!form?.isConnected||attachedForm!==form)throw Error('Чат изменился');
       if([...document.querySelectorAll(CONTROL)].some(e=>visibleControl(e)&&runningControl(e))||document.querySelector('.result-streaming,[data-is-streaming="true"]'))throw Error('Дождись окончания ответа');
@@ -287,7 +288,7 @@
     const slider=()=>{const m=menu();return m&&one(m,'[role="slider"]');};
     async function finishPreset(){
       // Popovers can restore focus to their trigger after dismissal.
-      await delay(50);
+      if(key!=='ЧАТ')await delay(50);
       const editor=await waitFor(()=>{
         const e=findEditor();
         return e?.closest('form')===form&&visibleControl(e)&&!e.disabled&&e;
@@ -304,7 +305,7 @@
       if(key==='ЧАТ'){
         // Instant/Sol may reopen the effort popover after the first dismissal.
         for(let attempt=0;attempt<3;attempt++){
-          await delay(150);guard();
+          guard();
           const t=trigger();
           if(!menu()&&t?.getAttribute('aria-expanded')==='false')break;
           const active=document.activeElement;
@@ -327,7 +328,7 @@
       guard();
       if(editor.isConnected&&document.activeElement===trigger())editor.focus({preventScroll:true});
       if(!editor.contains(document.activeElement))throw Error('Фокус не вернулся в поле ввода');
-      return target+' · Лёгкий';
+      return target+' · '+effort;
     }
     try {
     guard();
@@ -353,11 +354,11 @@
         await delay(100);
       }
     }
-    await waitFor(()=>{const e=row();return e&&matches(e)&&light(e);},'Лёгкое усилие не подтверждено');
+    await waitFor(()=>{const e=row();return e&&matches(e)&&light(e);},'Режим '+effort+' не подтверждён');
     const close=trigger();if(close?.getAttribute('aria-expanded')==='true')close.click();
     return await finishPreset();
     } finally {
-      if(key==='ЧАТ'&&location.href===route&&form?.isConnected&&attachedForm===form){
+      if(key==='ЧАТ'&&(menu()||trigger()?.getAttribute('aria-expanded')==='true')&&location.href===route&&form?.isConnected&&attachedForm===form){
         const t=trigger();
         if(t?.getAttribute('aria-expanded')==='true')t.click();
         await delay(100);
@@ -386,7 +387,7 @@
       setTimeout(()=>note.remove(),5000);
     });
   }
-  let sendDiagnostic={version:'1.8.13',state:'idle',controls:[],scopes:[],polls:0};
+  let sendDiagnostic={version:'1.8.14',state:'idle',controls:[],scopes:[],polls:0};
   function getSendButton(form, editor) {
     // The composer may place its action row beside, not inside, the editor form.
     // Only expand to a nearby ancestor containing the same editor; no page-wide click.
@@ -457,7 +458,7 @@
       try{command=resolveCommand(event,baseCommand);}catch(e){return warn(button,caption,e.message);}
       if(!command)return;
       button.dataset.goCommand=command;
-      sendDiagnostic={version:'1.8.13',state:'idle',controls:[],scopes:[],polls:0,command:caption};
+      sendDiagnostic={version:'1.8.14',state:'idle',controls:[],scopes:[],polls:0,command:caption};
       const editor = findEditor();
       const form = editor?.closest('form');
       if (!editor || !form) {publishSendDiagnostic('editor-not-found');return warn(button, caption, 'Поле ввода не найдено');}
