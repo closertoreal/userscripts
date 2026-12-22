@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         ChatGPT: кнопки «го» и «next»
 // @namespace    https://chatgpt.com/
-// @version 1.8.12
+// @version 1.8.13
 // @description  «го» отправляет команду с 2-orchestrator, «орк» вставляет упоминание.
 // @match        https://chatgpt.com/*
 // @match        https://chat.openai.com/*
@@ -301,6 +301,24 @@
       if(!editor.isConnected)throw Error('Поле ввода изменилось');
       editor.focus({preventScroll:true});
       editor.click();
+      if(key==='ЧАТ'){
+        // Instant/Sol may reopen the effort popover after the first dismissal.
+        for(let attempt=0;attempt<3;attempt++){
+          await delay(150);guard();
+          const t=trigger();
+          if(!menu()&&t?.getAttribute('aria-expanded')==='false')break;
+          const active=document.activeElement;
+          (active||t)?.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',code:'Escape',bubbles:true,cancelable:true}));
+          await delay(50);
+          if(trigger()?.getAttribute('aria-expanded')==='true')trigger().click();
+          await delay(50);guard();
+          const e=findEditor();
+          if(e?.closest('form')!==form)throw Error('Поле ввода изменилось');
+          e.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerType:'mouse',isPrimary:true,button:0,buttons:1}));
+          e.dispatchEvent(new MouseEvent('mousedown',{bubbles:true,cancelable:true,button:0,buttons:1}));
+          e.focus({preventScroll:true});e.click();
+        }
+      }
       await waitFor(()=>{
         const e=trigger();
         return e&&e.getAttribute('aria-expanded')==='false'&&!menu()&&matches(e)&&light(e);
@@ -355,7 +373,7 @@
       setTimeout(()=>note.remove(),5000);
     });
   }
-  let sendDiagnostic={version:'1.8.12',state:'idle',controls:[],scopes:[],polls:0};
+  let sendDiagnostic={version:'1.8.13',state:'idle',controls:[],scopes:[],polls:0};
   function getSendButton(form, editor) {
     // The composer may place its action row beside, not inside, the editor form.
     // Only expand to a nearby ancestor containing the same editor; no page-wide click.
@@ -426,7 +444,7 @@
       try{command=resolveCommand(event,baseCommand);}catch(e){return warn(button,caption,e.message);}
       if(!command)return;
       button.dataset.goCommand=command;
-      sendDiagnostic={version:'1.8.12',state:'idle',controls:[],scopes:[],polls:0,command:caption};
+      sendDiagnostic={version:'1.8.13',state:'idle',controls:[],scopes:[],polls:0,command:caption};
       const editor = findEditor();
       const form = editor?.closest('form');
       if (!editor || !form) {publishSendDiagnostic('editor-not-found');return warn(button, caption, 'Поле ввода не найдено');}
