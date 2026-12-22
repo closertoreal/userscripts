@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         ChatGPT: кнопки «го» и «next»
 // @namespace    https://chatgpt.com/
-// @version 1.8.11
+// @version 1.8.12
 // @description  «го» отправляет команду с 2-orchestrator, «орк» вставляет упоминание.
 // @match        https://chatgpt.com/*
 // @match        https://chat.openai.com/*
@@ -285,9 +285,35 @@
     const menu=()=>one(document,'[role="menu"][data-state="open"]',e=>!!e.querySelector('[role="menuitem"][aria-label="Выбрать модель"]'));
     const row=()=>{const m=menu();return m&&one(m,'[role="menuitem"][aria-label="Выбрать модель"]');};
     const slider=()=>{const m=menu();return m&&one(m,'[role="slider"]');};
+    async function finishPreset(){
+      // Popovers can restore focus to their trigger after dismissal.
+      await delay(50);
+      const editor=await waitFor(()=>{
+        const e=findEditor();
+        return e?.closest('form')===form&&visibleControl(e)&&!e.disabled&&e;
+      },'Поле ввода недоступно');
+      if(menu()||trigger()?.getAttribute('aria-expanded')==='true'){
+        for(const type of ['pointerdown','pointerup']){
+          editor.dispatchEvent(new PointerEvent(type,{bubbles:true,cancelable:true,pointerType:'mouse',isPrimary:true}));
+        }
+      }
+      guard();
+      if(!editor.isConnected)throw Error('Поле ввода изменилось');
+      editor.focus({preventScroll:true});
+      editor.click();
+      await waitFor(()=>{
+        const e=trigger();
+        return e&&e.getAttribute('aria-expanded')==='false'&&!menu()&&matches(e)&&light(e);
+      },'Меню не закрыто или параметры не подтверждены');
+      await delay(100);
+      guard();
+      if(editor.isConnected&&document.activeElement===trigger())editor.focus({preventScroll:true});
+      if(!editor.contains(document.activeElement))throw Error('Фокус не вернулся в поле ввода');
+      return target+' · Лёгкий';
+    }
     guard();
     const t=await waitFor(trigger,'Не найдена кнопка выбора модели');
-    if(t.getAttribute('aria-expanded')!=='true'&&matches(t)&&light(t))return target+' · Лёгкий';
+    if(t.getAttribute('aria-expanded')!=='true'&&matches(t)&&light(t))return finishPreset();
     if(t.getAttribute('aria-expanded')!=='true')t.click();
     let r=await waitFor(row,'Не найден пункт выбора модели');
     if(!matches(r)){
@@ -310,8 +336,7 @@
     }
     await waitFor(()=>{const e=row();return e&&matches(e)&&light(e);},'Лёгкое усилие не подтверждено');
     const close=trigger();if(close?.getAttribute('aria-expanded')==='true')close.click();
-    await waitFor(()=>{const e=trigger();return e&&e.getAttribute('aria-expanded')==='false'&&matches(e)&&light(e);},'Итоговые параметры не подтверждены');
-    return target+' · Лёгкий';
+    return finishPreset();
   }
   for(const [el,key,title] of presets){
     el.title=title;
@@ -330,7 +355,7 @@
       setTimeout(()=>note.remove(),5000);
     });
   }
-  let sendDiagnostic={version:'1.8.11',state:'idle',controls:[],scopes:[],polls:0};
+  let sendDiagnostic={version:'1.8.12',state:'idle',controls:[],scopes:[],polls:0};
   function getSendButton(form, editor) {
     // The composer may place its action row beside, not inside, the editor form.
     // Only expand to a nearby ancestor containing the same editor; no page-wide click.
@@ -401,7 +426,7 @@
       try{command=resolveCommand(event,baseCommand);}catch(e){return warn(button,caption,e.message);}
       if(!command)return;
       button.dataset.goCommand=command;
-      sendDiagnostic={version:'1.8.11',state:'idle',controls:[],scopes:[],polls:0,command:caption};
+      sendDiagnostic={version:'1.8.12',state:'idle',controls:[],scopes:[],polls:0,command:caption};
       const editor = findEditor();
       const form = editor?.closest('form');
       if (!editor || !form) {publishSendDiagnostic('editor-not-found');return warn(button, caption, 'Поле ввода не найдено');}
