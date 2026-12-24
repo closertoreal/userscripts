@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         ChatGPT: кнопки «го» и «next»
 // @namespace    https://chatgpt.com/
-// @version 1.8.15
+// @version 1.8.16
 // @description  «го» отправляет команду с 2-orchestrator, «орк» вставляет упоминание.
 // @match        https://chatgpt.com/*
 // @match        https://chat.openai.com/*
@@ -292,6 +292,27 @@
       do{guard();const v=fn();if(v)return v;await delay(40);}while(Date.now()<deadline);
       throw Error(msg);
     }
+    async function closeMenu(){
+      if(location.href!==route||!form?.isConnected||attachedForm!==form)return;
+      const editor=findEditor();
+      for(let i=0;i<4;i++){
+        const t=trigger();
+        if(!menu()&&t?.getAttribute('aria-expanded')==='false')break;
+        const active=document.activeElement;
+        (active||t)?.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',code:'Escape',bubbles:true,cancelable:true}));
+        await delay(70);
+        if(trigger()?.getAttribute('aria-expanded')==='true'&&editor?.closest('form')===form){
+          editor.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerType:'mouse',isPrimary:true,button:0,buttons:1}));
+          editor.dispatchEvent(new MouseEvent('mousedown',{bubbles:true,cancelable:true,button:0,buttons:1}));
+          editor.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,cancelable:true,pointerType:'mouse',isPrimary:true,button:0,buttons:0}));
+          editor.click();
+          await delay(70);
+        }
+        if(trigger()?.getAttribute('aria-expanded')==='true')trigger().click();
+        await delay(70);
+      }
+      if(editor?.closest('form')===form)editor.focus({preventScroll:true});
+    }
     try {
       guard();
       const t=await waitFor(trigger,'Не найдена кнопка выбора модели');
@@ -332,8 +353,7 @@
         }
       }
       if(!selected()||state()!==effort)throw Error('Модель или усилие не подтверждены');
-      const closeTrigger=trigger();
-      if(closeTrigger?.getAttribute('aria-expanded')==='true')closeTrigger.click();
+      await closeMenu();
       await waitFor(()=>trigger()?.getAttribute('aria-expanded')==='false'&&!menu(),'Меню не закрылось');
       const editor=findEditor();
       if(editor?.closest('form')!==form)throw Error('Поле ввода недоступно');
@@ -346,11 +366,7 @@
       if(!finalModel||state()!==effort||menu())throw Error('Итоговое состояние не подтверждено');
       return target+' · '+(effort==='none'?'Instant':'Light');
     } finally {
-      // Dismiss only the model menu opened or used by this operation.
-      if(location.href===route&&form?.isConnected&&menu()){
-        const t=trigger();
-        if(t?.getAttribute('aria-expanded')==='true')t.click();
-      }
+      await closeMenu();
     }
   }
   for(const [el,key,title] of presets){
@@ -370,7 +386,7 @@
       setTimeout(()=>note.remove(),5000);
     });
   }
-  let sendDiagnostic={version:'1.8.15',state:'idle',controls:[],scopes:[],polls:0};
+  let sendDiagnostic={version:'1.8.16',state:'idle',controls:[],scopes:[],polls:0};
   function getSendButton(form, editor) {
     // The composer may place its action row beside, not inside, the editor form.
     // Only expand to a nearby ancestor containing the same editor; no page-wide click.
@@ -441,7 +457,7 @@
       try{command=resolveCommand(event,baseCommand);}catch(e){return warn(button,caption,e.message);}
       if(!command)return;
       button.dataset.goCommand=command;
-      sendDiagnostic={version:'1.8.15',state:'idle',controls:[],scopes:[],polls:0,command:caption};
+      sendDiagnostic={version:'1.8.16',state:'idle',controls:[],scopes:[],polls:0,command:caption};
       const editor = findEditor();
       const form = editor?.closest('form');
       if (!editor || !form) {publishSendDiagnostic('editor-not-found');return warn(button, caption, 'Поле ввода не найдено');}
@@ -501,3 +517,4 @@
   document.addEventListener('scroll', updatePlacement, true);
   scheduleAttach();
 })();
+
