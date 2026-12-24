@@ -28,7 +28,9 @@ async function run(lang,from,to,scenario='normal'){
  const render=()=>{t.innerText=model==='chat'?'Instant':names[model]+' '+power;t.attrs['data-selected-reasoning-effort']=power;t.attrs['aria-expanded']=String(!!menu)};
  t.attrs['aria-label']=lang==='en'?'Select ChatGPT model':'Выбрать модель ChatGPT';
  root.children.push(t);
- t.onClick=()=>{if(menu){root.children=root.children.filter(x=>x!==menu);menu=null;render();return}
+ const dismiss=()=>{root.children=root.children.filter(x=>x!==menu);menu=null;render()};
+ editor.onKey=e=>{if(e.type==='pointerdown'&&menu)dismiss()};
+ t.onClick=()=>{if(menu){if(scenario!=='stubborn')dismiss();return}
   opens++;menu=new Element('menu');root.children.push(menu);
   const row=new Element('row',{'aria-label':lang==='en'?'Select model':'Выбрать модель'},names[model]);menu.children.push(row);
   row.onClick=()=>{for(const [k,n] of Object.entries(names)){
@@ -37,21 +39,23 @@ async function run(lang,from,to,scenario='normal'){
    o.onClick=()=>{model=k;power=k==='chat'?'none':'medium';row.innerText=n;render()};menu.children.push(o);
   }};
   const p=new Element('power');menu.children.push(p);
-  p.onKey=e=>{const a=['none','low','medium','high','xhigh','max'];power=a[a.indexOf(power)+(e.key==='ArrowRight'?1:-1)]??power;render()};
+  p.onKey=e=>{if(!['ArrowLeft','ArrowRight'].includes(e.key))return;const a=['none','low','medium','high','xhigh','max'];power=a[a.indexOf(power)+(e.key==='ArrowRight'?1:-1)]??power;render()};
   render();
  };
  render();
  const ctx={document,location:{href:'https://chatgpt.com/c/test'},attachedForm:form,CONTROL:'control',
   visibleControl:()=>false,runningControl:()=>false,usable:()=>true,panelText:e=>e?.innerText||'',
   delay:ms=>new Promise(r=>setTimeout(r,Math.min(ms,1))),findEditor:()=>editor,
-  KeyboardEvent:class{constructor(type,o){Object.assign(this,o)}},Date};
+  KeyboardEvent:class{constructor(type,o){this.type=type;Object.assign(this,o)}},PointerEvent:class{constructor(type,o){this.type=type;Object.assign(this,o)}},MouseEvent:class{constructor(type,o){this.type=type;Object.assign(this,o)}},Date};
  const change=vm.runInNewContext(fn+';changePreset',ctx);
- if(scenario!=='normal'){await assert.rejects(change(to==='chat'?'ЧАТ':to.toUpperCase()));return}
- await change(to==='chat'?'ЧАТ':to.toUpperCase());
+ if(scenario==='stream'||scenario==='missing'){await assert.rejects(change(to==='chat'?'ЧАТ':to.toUpperCase()));assert.equal(menu,null);return}
+ try { await change(to==='chat'?'ЧАТ':to.toUpperCase()); } catch(e) {console.error({lang,from,to,scenario,model,power,menu:!!menu,opens});throw e;}
  assert.equal(model,to);assert.equal(power,eff[to]);assert.equal(menu,null);assert.equal(document.activeElement,editor);
  if(from===to)assert.equal(opens,from==='chat'?1:0);
 }
 (async()=>{for(const lang of ['en','ru'])for(const a of ['chat','min','max'])for(const b of ['chat','min','max'])await run(lang,a,b);
+ for(const to of ['chat','min','max'])await run('en',to==='chat'?'max':'chat',to,'stubborn');
  await run('en','chat','max','stream');await run('en','chat','max','missing');
- console.log('PASS 18/18 simulated transitions + 2 negative cases');
+ console.log('PASS 18/18 simulated transitions + 3 stubborn menus + 2 negative cases');
 })().catch(e=>{console.error(e);process.exitCode=1});
+

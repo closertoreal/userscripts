@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         ChatGPT Tools
 // @namespace    local.chatgpt.tools
-// @version 0.10.13
+// @version 0.10.14
 // @description  Модульное управление ChatGPT; предварительная сборка, исходники закладок пока недоступны.
 // @match        https://*/*
 // @match        http://*/*
@@ -42,7 +42,7 @@
 (() => {
 'use strict';
 if (window.top!==window.self) return;
-const VERSION='0.10.13', MANIFEST=[{"id":"files","title":"Копирование и скачивание","icon":"⇩","version":"1.4.8","file":"chatgpt_file_actions_1.4.8.txt","gm":false,"marker":"[data-cg-file-actions-instance]","available":true,"scope":"chat","runAt":"document-start","name":"ChatGPT — действия с файлами","namespace":"local.chatgpt.fileactions","sha256":"b6b53dcf3cf251035fda3a8c2f76a218ad8b4bf730e9260e72f133fafdaff2a0","menuCalls":["File Actions 1.4.8 — диагностика"],"bytes":43376},{"id":"newchat","title":"Новый чат в новой вкладке","icon":"↗","version":"1.0.0","file":"chatgpt_new_chat_tab_1.0.0.txt","gm":false,"marker":"","available":true,"scope":"chat","runAt":"document-start","name":"ChatGPT - Новый чат в новой вкладке","namespace":"local.chatgpt.new-chat-tab","sha256":"8956841db8b4eeb77fd6974ee2166743d0f0c2134b03d17c8e634db4f35469d9","menuCalls":[],"bytes":2442},{"id":"status","title":"Статус ответа во вкладке","icon":"◉","version":"1.2.18","file":"chatgpt_tab_status.user.js","gm":true,"marker":"[data-cg-tab-status-installed]","available":true,"scope":"chat","runAt":"document-idle","name":"ChatGPT — статус ответа во вкладке","namespace":"local.chatgpt.tab-status","sha256":"a334a1f8cf37b1621c5ec9121cf17c06ad272c8dbb0e0ba99cad9d0d46d2381a","menuCalls":["Переименовать вкладку","Нужно действие / снять отметку","Настройки уведомлений: звук, мелодии, мигание","Вернуть кнопки уведомлений под заголовок","Звук: включить","Звук: выключить","Проверить звук (после клика в чате)","Проверить индикатор (8 секунд)","Диагностика: скопировать состояние","Архив чатов"],"bytes":134978,"updatedAt":"2026-12-17","updatedVersion":"1.2.18"},{"id":"go","title":"Кнопки «го» и «орк»","icon":"»","version":"1.8.15","file":"chatgpt_go.user.js","gm":false,"marker":"#tm-chatgpt-go-style,#tm-chatgpt-go-button","available":true,"scope":"chat","runAt":"document-idle","name":"ChatGPT: кнопки «го» и «next»","namespace":"https://chatgpt.com/","sha256":"2c9bc2af6f35337c08a6ef2ca38ed1c9ad81d4badb4e275c5d8c75acd4d9da70","menuCalls":[],"bytes":29850,"updatedAt":"2026-12-24","updatedVersion":"1.8.15"},{"id":"auto","title":"Авто-next","icon":"↻","version":"1.4.0","file":"chatgpt_auto_next.user.js","gm":false,"marker":"[data-cg-auto-next-installed]","available":true,"scope":"chat","runAt":"document-idle","name":"ChatGPT — авто-next после ответа","namespace":"local.chatgpt.auto-next","sha256":"ab8d7b6ab2d66d50df28787e77381c3be067c8e10d641290ffbdb54e74b87093","menuCalls":["Авто-next: включить (1–20 повторов)","Авто-next: включить до результата","Авто-next: выключить","Авто-next: состояние","Авто-next: показать панель справа","Авто-next: вернуть панель под заголовок","Авто-next: снять разметку двух сообщений","Авто-next: скачать расширенную диагностику (JSON)","Авто-next: скопировать расширенную диагностику","Авто-next: скопировать диагностику"],"bytes":85614,"updatedAt":"2026-12-20","updatedVersion":"1.4.0"},{"id":"comments","title":"На будущее · комментарии","icon":"✎","version":"1.2.3","file":"chatgpt_comments_v123.txt","gm":true,"marker":"#gpt-threads-root","available":true,"scope":"chat","runAt":"document-idle","name":"ChatGPT · Комментарии к абзацам и ветки","namespace":"local.chatgpt.inline-threads","sha256":"11c6ccddcb4f11088d89c1bf53c21b32343abb1a7300f25f6a2014aa9926b809","menuCalls":["На будущее: открыть список","Комментарии: прежний интерфейс (перезагрузка)","На будущее: диагностика","На будущее: простой интерфейс (перезагрузка)","Комментарии: диагностика производительности","Комментарии: список и история","Комментарии: перенести в поле ввода","Комментарии: экспорт JSON","Исследование: открыть / закрыть панель"],"bytes":160141},{"id":"time","title":"Время сообщений","icon":"◷","version":"1.4.16","file":"chatgpt_message_timestamps_1.4.16.txt","gm":false,"marker":"#cgpt-clock-debug","available":true,"scope":"chat","runAt":"document-idle","name":"ChatGPT — время сообщений","namespace":"local.chatgpt.timestamps","sha256":"0ae18fc620417d4bd7dcfa31dd5adaf8c88962d6237163d9ae9165e4ffb4fa20","menuCalls":[],"bytes":54033},{"id":"html","title":"Сохранение внешнего HTML","icon":"▤","version":"1.4.0","file":"chatgpt_save_external_html_v1.4.0.txt","gm":true,"marker":"#tm-save-external-html-v1","available":true,"scope":"all-http","runAt":"document-idle","name":"ChatGPT — сохранить внешний HTML","namespace":"local.chatgpt.ntd","sha256":"85ef7a2da7c2633b24711636f2452e4cc3f1bdc91b4f9dc3f95b477b22b082c7","menuCalls":["HTML: сохранить открытый документ","HTML: последний отчёт","HTML: последняя сверка папки"],"bytes":42792},{"id":"bookmarks","title":"Место чтения и закладки","icon":"⚑","version":"1.0.2","file":null,"gm":true,"marker":"","available":false,"scope":"chat","runAt":"document-idle","reason":"Отдельный скрипт в GitHub: chatgpt_reading_bookmarks.user.js. Используется вместе со сборкой без миграции данных.","updatedAt":"2026-12-13T11:56:32Z","updatedVersion":"1.0.2"}];
+const VERSION='0.10.14', MANIFEST=[{"id":"files","title":"Копирование и скачивание","icon":"⇩","version":"1.4.8","file":"chatgpt_file_actions_1.4.8.txt","gm":false,"marker":"[data-cg-file-actions-instance]","available":true,"scope":"chat","runAt":"document-start","name":"ChatGPT — действия с файлами","namespace":"local.chatgpt.fileactions","sha256":"b6b53dcf3cf251035fda3a8c2f76a218ad8b4bf730e9260e72f133fafdaff2a0","menuCalls":["File Actions 1.4.8 — диагностика"],"bytes":43376},{"id":"newchat","title":"Новый чат в новой вкладке","icon":"↗","version":"1.0.0","file":"chatgpt_new_chat_tab_1.0.0.txt","gm":false,"marker":"","available":true,"scope":"chat","runAt":"document-start","name":"ChatGPT - Новый чат в новой вкладке","namespace":"local.chatgpt.new-chat-tab","sha256":"8956841db8b4eeb77fd6974ee2166743d0f0c2134b03d17c8e634db4f35469d9","menuCalls":[],"bytes":2442},{"id":"status","title":"Статус ответа во вкладке","icon":"◉","version":"1.2.18","file":"chatgpt_tab_status.user.js","gm":true,"marker":"[data-cg-tab-status-installed]","available":true,"scope":"chat","runAt":"document-idle","name":"ChatGPT — статус ответа во вкладке","namespace":"local.chatgpt.tab-status","sha256":"a334a1f8cf37b1621c5ec9121cf17c06ad272c8dbb0e0ba99cad9d0d46d2381a","menuCalls":["Переименовать вкладку","Нужно действие / снять отметку","Настройки уведомлений: звук, мелодии, мигание","Вернуть кнопки уведомлений под заголовок","Звук: включить","Звук: выключить","Проверить звук (после клика в чате)","Проверить индикатор (8 секунд)","Диагностика: скопировать состояние","Архив чатов"],"bytes":134978,"updatedAt":"2026-12-17","updatedVersion":"1.2.18"},{"id":"go","title":"Кнопки «го» и «орк»","icon":"»","version":"1.8.16","file":"chatgpt_go.user.js","gm":false,"marker":"#tm-chatgpt-go-style,#tm-chatgpt-go-button","available":true,"scope":"chat","runAt":"document-idle","name":"ChatGPT: кнопки «го» и «next»","namespace":"https://chatgpt.com/","sha256":"2ba85ce972177847c6984e0fce5387714c86bcada5370bd20fb749297105b42e","menuCalls":[],"bytes":30777,"updatedAt":"2026-12-24","updatedVersion":"1.8.16"},{"id":"auto","title":"Авто-next","icon":"↻","version":"1.4.0","file":"chatgpt_auto_next.user.js","gm":false,"marker":"[data-cg-auto-next-installed]","available":true,"scope":"chat","runAt":"document-idle","name":"ChatGPT — авто-next после ответа","namespace":"local.chatgpt.auto-next","sha256":"ab8d7b6ab2d66d50df28787e77381c3be067c8e10d641290ffbdb54e74b87093","menuCalls":["Авто-next: включить (1–20 повторов)","Авто-next: включить до результата","Авто-next: выключить","Авто-next: состояние","Авто-next: показать панель справа","Авто-next: вернуть панель под заголовок","Авто-next: снять разметку двух сообщений","Авто-next: скачать расширенную диагностику (JSON)","Авто-next: скопировать расширенную диагностику","Авто-next: скопировать диагностику"],"bytes":85614,"updatedAt":"2026-12-20","updatedVersion":"1.4.0"},{"id":"comments","title":"На будущее · комментарии","icon":"✎","version":"1.2.3","file":"chatgpt_comments_v123.txt","gm":true,"marker":"#gpt-threads-root","available":true,"scope":"chat","runAt":"document-idle","name":"ChatGPT · Комментарии к абзацам и ветки","namespace":"local.chatgpt.inline-threads","sha256":"11c6ccddcb4f11088d89c1bf53c21b32343abb1a7300f25f6a2014aa9926b809","menuCalls":["На будущее: открыть список","Комментарии: прежний интерфейс (перезагрузка)","На будущее: диагностика","На будущее: простой интерфейс (перезагрузка)","Комментарии: диагностика производительности","Комментарии: список и история","Комментарии: перенести в поле ввода","Комментарии: экспорт JSON","Исследование: открыть / закрыть панель"],"bytes":160141},{"id":"time","title":"Время сообщений","icon":"◷","version":"1.4.16","file":"chatgpt_message_timestamps_1.4.16.txt","gm":false,"marker":"#cgpt-clock-debug","available":true,"scope":"chat","runAt":"document-idle","name":"ChatGPT — время сообщений","namespace":"local.chatgpt.timestamps","sha256":"0ae18fc620417d4bd7dcfa31dd5adaf8c88962d6237163d9ae9165e4ffb4fa20","menuCalls":[],"bytes":54033},{"id":"html","title":"Сохранение внешнего HTML","icon":"▤","version":"1.4.0","file":"chatgpt_save_external_html_v1.4.0.txt","gm":true,"marker":"#tm-save-external-html-v1","available":true,"scope":"all-http","runAt":"document-idle","name":"ChatGPT — сохранить внешний HTML","namespace":"local.chatgpt.ntd","sha256":"85ef7a2da7c2633b24711636f2452e4cc3f1bdc91b4f9dc3f95b477b22b082c7","menuCalls":["HTML: сохранить открытый документ","HTML: последний отчёт","HTML: последняя сверка папки"],"bytes":42792},{"id":"bookmarks","title":"Место чтения и закладки","icon":"⚑","version":"1.0.2","file":null,"gm":true,"marker":"","available":false,"scope":"chat","runAt":"document-idle","reason":"Отдельный скрипт в GitHub: chatgpt_reading_bookmarks.user.js. Используется вместе со сборкой без миграции данных.","updatedAt":"2026-12-13T11:56:32Z","updatedVersion":"1.0.2"}];
 const factories={
 "files": function(api){
   const {GM_getValue,GM_setValue,GM_listValues,GM_deleteValue,GM_addValueChangeListener,GM_removeValueChangeListener,GM_registerMenuCommand,__moduleDiagnostics,__moduleCommand,setTimeout,setInterval,requestAnimationFrame,MutationObserver,ResizeObserver,IntersectionObserver}=api;
@@ -2425,6 +2425,27 @@ const factories={
       do{guard();const v=fn();if(v)return v;await delay(40);}while(Date.now()<deadline);
       throw Error(msg);
     }
+    async function closeMenu(){
+      if(location.href!==route||!form?.isConnected||attachedForm!==form)return;
+      const editor=findEditor();
+      for(let i=0;i<4;i++){
+        const t=trigger();
+        if(!menu()&&t?.getAttribute('aria-expanded')==='false')break;
+        const active=document.activeElement;
+        (active||t)?.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',code:'Escape',bubbles:true,cancelable:true}));
+        await delay(70);
+        if(trigger()?.getAttribute('aria-expanded')==='true'&&editor?.closest('form')===form){
+          editor.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerType:'mouse',isPrimary:true,button:0,buttons:1}));
+          editor.dispatchEvent(new MouseEvent('mousedown',{bubbles:true,cancelable:true,button:0,buttons:1}));
+          editor.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,cancelable:true,pointerType:'mouse',isPrimary:true,button:0,buttons:0}));
+          editor.click();
+          await delay(70);
+        }
+        if(trigger()?.getAttribute('aria-expanded')==='true')trigger().click();
+        await delay(70);
+      }
+      if(editor?.closest('form')===form)editor.focus({preventScroll:true});
+    }
     try {
       guard();
       const t=await waitFor(trigger,'Не найдена кнопка выбора модели');
@@ -2465,8 +2486,7 @@ const factories={
         }
       }
       if(!selected()||state()!==effort)throw Error('Модель или усилие не подтверждены');
-      const closeTrigger=trigger();
-      if(closeTrigger?.getAttribute('aria-expanded')==='true')closeTrigger.click();
+      await closeMenu();
       await waitFor(()=>trigger()?.getAttribute('aria-expanded')==='false'&&!menu(),'Меню не закрылось');
       const editor=findEditor();
       if(editor?.closest('form')!==form)throw Error('Поле ввода недоступно');
@@ -2479,11 +2499,7 @@ const factories={
       if(!finalModel||state()!==effort||menu())throw Error('Итоговое состояние не подтверждено');
       return target+' · '+(effort==='none'?'Instant':'Light');
     } finally {
-      // Dismiss only the model menu opened or used by this operation.
-      if(location.href===route&&form?.isConnected&&menu()){
-        const t=trigger();
-        if(t?.getAttribute('aria-expanded')==='true')t.click();
-      }
+      await closeMenu();
     }
   }
   for(const [el,key,title] of presets){
@@ -2503,7 +2519,7 @@ const factories={
       setTimeout(()=>note.remove(),5000);
     });
   }
-  let sendDiagnostic={version:'1.8.15',state:'idle',controls:[],scopes:[],polls:0};
+  let sendDiagnostic={version:'1.8.16',state:'idle',controls:[],scopes:[],polls:0};
   function getSendButton(form, editor) {
     // The composer may place its action row beside, not inside, the editor form.
     // Only expand to a nearby ancestor containing the same editor; no page-wide click.
@@ -2574,7 +2590,7 @@ const factories={
       try{command=resolveCommand(event,baseCommand);}catch(e){return warn(button,caption,e.message);}
       if(!command)return;
       button.dataset.goCommand=command;
-      sendDiagnostic={version:'1.8.15',state:'idle',controls:[],scopes:[],polls:0,command:caption};
+      sendDiagnostic={version:'1.8.16',state:'idle',controls:[],scopes:[],polls:0,command:caption};
       const editor = findEditor();
       const form = editor?.closest('form');
       if (!editor || !form) {publishSendDiagnostic('editor-not-found');return warn(button, caption, 'Поле ввода не найдено');}
@@ -6713,3 +6729,4 @@ native.menu('Управление модулями',()=>open('manage'));
 native.menu('Диагностика',()=>open('diag'));
 native.menu('Обновить скрипт',openScriptUpdate);
 })();
+
